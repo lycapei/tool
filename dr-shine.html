@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <!-- 阻擋搜尋引擎建立索引與追蹤 -->
   <meta name="robots" content="noindex, nofollow">
-  
   <title>光澤療程紀錄表</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -106,6 +104,7 @@
     .form-control {
       display: block;
       width: 100%;
+      max-width: 100%; /* 防止 iOS 撐破邊界 */
       box-sizing: border-box;
       height: 48px;
       padding: 0 14px;
@@ -118,11 +117,27 @@
       transition: border-color 0.2s;
       font-family: inherit;
       color: var(--primary-text);
+      -webkit-appearance: none; /* 移除 iOS 預設樣式 */
+      appearance: none;
     }
     .form-control:focus { border-color: var(--accent-color); }
 
+    /* 針對 iOS 日期選擇器文字置中的特化設定 */
+    input[type="date"].form-control {
+      text-align: center;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: center;
+      margin: 0;
+    }
+    input[type="date"]::-webkit-datetime-edit {
+      display: block;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* 下拉選單小箭頭 */
     select.form-control {
-      appearance: none;
       background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%237A7A7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
       background-repeat: no-repeat;
       background-position: right 14px center;
@@ -249,8 +264,8 @@
       border-bottom: 1px dashed #EAEAEA;
     }
     .list-item:last-child { border-bottom: none; }
-    .list-item .title { font-weight: 500; font-size: 16px; }
-    .list-item .count { color: var(--accent-color); font-weight: 700; font-size: 20px; }
+    .list-item .title { font-weight: 500; font-size: 15px; } /* 已縮小對齊 History */
+    .list-item .count { color: var(--accent-color); font-weight: 700; font-size: 18px; } /* 已縮小對齊 History */
     .empty-state { text-align: center; color: var(--secondary-text); padding: 20px 0; font-size: 15px;}
 
     /* 歷史紀錄專用樣式 */
@@ -387,7 +402,7 @@
     </div>
     <div class="nav-item active" onclick="switchTab('use')">
       <div class="nav-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1-1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
       </div>
       <span>Use</span>
     </div>
@@ -412,8 +427,6 @@
     import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, increment, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // ==========================================
-    // 請將這裡替換成你自己的 Firebase Config
-    // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyACTCcnwXoY5hkKEHIUPPiNzm59Uf1MQ6o",
       authDomain: "lycapei-dr-shine.firebaseapp.com",
@@ -424,18 +437,15 @@
     };
     // ==========================================
 
-    // 系統變數初始化
     let db, auth, currentUser;
     let unsubscribeInventory = null;
     let buyCart = [];
     
-    // 用於渲染 Stock 頁面的前端即時庫存快取
     let realtimeInventoryState = {
       "Pei": {},
       "Guan": {}
     };
 
-    // UI 控制函數
     window.showMessage = function(msg, isError = false) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
@@ -469,48 +479,37 @@
       document.getElementById(targetInputId).value = name;
     }
 
-    // 預設日期為今日
     const today = new Date().toISOString().split('T')[0];
     document.getElementById('buy-date').value = today;
     document.getElementById('use-date').value = today;
 
-    // Firebase 初始化與身分驗證
     async function initApp() {
       try {
-        if (firebaseConfig.apiKey === "YOUR_API_KEY") {
-          window.showMessage("請先填寫 Firebase Config", true);
-          return;
-        }
-        
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // 使用匿名登入
         await signInAnonymously(auth);
 
         onAuthStateChanged(auth, (user) => {
           if (user) {
             currentUser = user;
-            setupRealtimeInventory(); // 登入後啟動庫存監聽
+            setupRealtimeInventory(); 
           } else {
             currentUser = null;
             if(unsubscribeInventory) unsubscribeInventory();
           }
         });
-
       } catch (error) {
         console.error("Firebase 初始化失敗:", error);
         window.showMessage("系統連線異常，請稍後再試", true);
       }
     }
 
-    // 取得資料庫路徑工具 (直接使用根目錄 collections)
     const getSafeId = (str) => str.trim().replace(/\//g, '-').replace(/\s/g, '');
     const getInventoryRef = (person, item) => doc(db, 'inventory', getSafeId(`${person}_${item}`));
     const getHistoryCol = () => collection(db, 'history');
 
-    /* --- 買進 (In) 邏輯 --- */
     window.addBuyItem = function() {
       const itemSelect = document.getElementById('buy-item');
       const item = itemSelect.value;
@@ -553,7 +552,6 @@
       });
     }
 
-    // 寫入買進資料至 Firebase
     window.submitBuy = async function() {
       if (!currentUser) return window.showMessage("尚未完成登入，請稍候", true);
       if (buyCart.length === 0) return window.showMessage("請先加入購買明細", true);
@@ -569,13 +567,11 @@
       btn.textContent = "處理中...";
 
       try {
-        // 寫入歷史紀錄
         await addDoc(getHistoryCol(), {
           type: "buy", buyer, items: buyCart, price, date, timestamp: new Date().toISOString(),
-          uid: currentUser.uid // 記錄是誰操作的
+          uid: currentUser.uid 
         });
 
-        // 更新 Firebase 庫存 (原子操作)
         for (const cartItem of buyCart) {
           const invRef = getInventoryRef(buyer, cartItem.item);
           const invSnap = await getDoc(invRef);
@@ -601,7 +597,6 @@
       }
     }
 
-    /* --- 使用 (Use) 邏輯 --- */
     window.submitUse = async function() {
       if (!currentUser) return window.showMessage("尚未完成登入，請稍候", true);
 
@@ -622,7 +617,6 @@
         const invRef = getInventoryRef(name, item);
         const invSnap = await getDoc(invRef);
 
-        // 確認該使用者的 Firebase 庫存是否足夠
         if (!invSnap.exists() || invSnap.data().remaining < qty) {
           window.showMessage(`⚠️ 該項目剩餘堂數不足或無紀錄！`, true);
           btn.disabled = false;
@@ -630,13 +624,11 @@
           return;
         }
 
-        // 寫入歷史紀錄
         await addDoc(getHistoryCol(), {
           type: "use", user: name, item, quantity: qty, date, timestamp: new Date().toISOString(),
-          uid: currentUser.uid // 記錄是誰操作的
+          uid: currentUser.uid 
         });
 
-        // 扣除 Firebase 庫存
         await updateDoc(invRef, { remaining: increment(-qty) });
         
         window.showMessage(`✅ ${name} 已成功使用 ${item} ${qty} 堂`);
@@ -652,7 +644,6 @@
       }
     }
 
-    /* --- 歷史紀錄 (History) 載入與渲染 --- */
     window.loadHistory = async function() {
       if (!currentUser) return;
       
@@ -663,7 +654,6 @@
         const querySnapshot = await getDocs(getHistoryCol());
         let historyList = [];
 
-        // 統一整理歷史資料
         querySnapshot.forEach(docSnap => {
           const data = docSnap.data();
           if (data.type === 'use') {
@@ -671,18 +661,17 @@
               date: data.date,
               person: data.user,
               item: data.item,
-              qty: -data.quantity, // 使用為扣除 (負數)
+              qty: -data.quantity, 
               timestamp: data.timestamp
             });
           } else if (data.type === 'buy') {
-            // 買進紀錄可能包含多個項目，需要展開
             if (data.items && Array.isArray(data.items)) {
               data.items.forEach(i => {
                 historyList.push({
                   date: data.date,
                   person: data.buyer,
                   item: i.item,
-                  qty: i.qty, // 買進為增加 (正數)
+                  qty: i.qty, 
                   timestamp: data.timestamp
                 });
               });
@@ -690,22 +679,13 @@
           }
         });
 
-        // 依照時間排序 (DESC)
-        // 1. 首要比對: 畫面上選擇的日期 (date)
-        // 2. 次要比對: 如果日期相同，比較實際操作時間戳記 (timestamp)
+        // 排序邏輯：1. 先比對選擇的日期(新到舊) 2. 相同日期再比對精確時間(新到舊)
         historyList.sort((a, b) => {
-          // 先比較日期字串 (YYYY-MM-DD)，可以直接用字串比較或轉成時間戳記
-          const dateA = new Date(a.date).getTime();
-          const dateB = new Date(b.date).getTime();
-
-          if (dateB !== dateA) {
-            return dateB - dateA; // 日期不同的話，由新到舊 (DESC)
-          } else {
-            // 如果日期相同，再比較精確的操作時間 (timestamp)
-            const timeA = new Date(a.timestamp).getTime();
-            const timeB = new Date(b.timestamp).getTime();
-            return timeB - timeA; // 時間晚的在上面
-          }
+          if (a.date > b.date) return -1;
+          if (a.date < b.date) return 1;
+          if (a.timestamp > b.timestamp) return -1;
+          if (a.timestamp < b.timestamp) return 1;
+          return 0;
         });
 
         container.innerHTML = '';
@@ -714,7 +694,6 @@
           return;
         }
 
-        // 渲染畫面
         historyList.forEach(record => {
           const isPositive = record.qty > 0;
           const qtyText = isPositive ? `+${record.qty}` : `${record.qty}`;
@@ -737,14 +716,12 @@
       }
     };
 
-    /* --- 剩餘 (Stock) 即時監聽與渲染 --- */
     function setupRealtimeInventory() {
       if (!currentUser) return;
       
       const invCol = collection(db, 'inventory');
       
       unsubscribeInventory = onSnapshot(invCol, (snapshot) => {
-        // 重置本地快取
         realtimeInventoryState = { "Pei": {}, "Guan": {} };
         
         snapshot.forEach((docSnap) => {
@@ -754,7 +731,6 @@
           }
         });
 
-        // 即時重繪畫面
         window.renderInventory();
       }, (error) => {
         console.error("讀取失敗:", error);
@@ -772,13 +748,12 @@
       users.forEach(user => {
         let cardHtml = `
           <div class="card" style="margin-bottom: 16px;">
-            <h3 style="margin: 0 0 16px 0; font-size: 18px; color: var(--accent-color); border-bottom: 2px solid #EAEAEA; padding-bottom: 8px;">
+            <h3 style="margin: 0 0 16px 0; font-size: 16px; color: var(--accent-color); border-bottom: 2px solid #EAEAEA; padding-bottom: 8px;">
               ${user} 的剩餘療程
             </h3>
         `;
         
         itemsOrder.forEach((itemName) => {
-          // 如果資料庫中還沒有這個項目，則預設為 0
           const remaining = realtimeInventoryState[user][itemName] || 0;
           cardHtml += `
             <div class="list-item">
@@ -793,7 +768,6 @@
       });
     }
 
-    // 啟動應用程式
     initApp();
 
   </script>
