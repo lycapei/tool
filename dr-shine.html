@@ -12,7 +12,7 @@
       --surface-color: #FFFFFF;
       --primary-text: #333333;
       --secondary-text: #7A7A7A;
-      --accent-color: #8C7A6B; /* 日系低飽和大地色 */
+      --accent-color: #8C7A6B;
       --error-color: #D67D7B;
       --border-radius: 16px;
     }
@@ -30,7 +30,6 @@
       padding-bottom: calc(100px + env(safe-area-inset-bottom));
     }
 
-    /* 頂部通知浮窗 */
     #toast {
       position: fixed;
       top: 0;
@@ -47,7 +46,6 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.1);
     }
 
-    /* 頂部 Logo 區域 */
     .header {
       padding-top: env(safe-area-inset-top);
       background: var(--surface-color);
@@ -100,11 +98,10 @@
       margin-bottom: 8px;
     }
     
-    /* 統一所有輸入框與下拉選單的樣式 */
     .form-control {
       display: block;
       width: 100%;
-      max-width: 100%; /* 防止 iOS 撐破邊界 */
+      max-width: 100%;
       box-sizing: border-box;
       height: 48px;
       padding: 0 14px;
@@ -117,15 +114,13 @@
       transition: border-color 0.2s;
       font-family: inherit;
       color: var(--primary-text);
-      -webkit-appearance: none; /* 移除 iOS 預設樣式 */
+      -webkit-appearance: none;
       appearance: none;
     }
     .form-control:focus { border-color: var(--accent-color); }
 
-    /* 針對 iOS 日期選擇器文字置中的特化設定 */
     input[type="date"].form-control {
       text-align: center;
-      /* 透過 flexbox 強制垂直水平置中 */
       display: flex;
       align-items: center;
       justify-content: center;
@@ -154,7 +149,6 @@
       padding: 0;
     }
 
-    /* 下拉選單小箭頭 */
     select.form-control {
       background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%237A7A7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
       background-repeat: no-repeat;
@@ -162,7 +156,6 @@
       background-size: 16px;
     }
 
-    /* 按鈕樣式分類 */
     .btn-primary {
       width: 100%;
       padding: 16px;
@@ -193,7 +186,6 @@
     }
     .btn-secondary:active { background: var(--bg-color); }
 
-    /* 使用者人名 Chips */
     .chip-group {
       display: flex;
       gap: 12px;
@@ -215,7 +207,6 @@
       border-color: var(--accent-color);
     }
 
-    /* 購物車清單樣式 */
     .cart-container { margin: 16px 0; }
     .cart-item {
       display: flex;
@@ -232,7 +223,6 @@
     .cart-item-qty { color: var(--accent-color); font-weight: 700; margin-left: 8px;}
     .cart-item-del { color: var(--error-color); cursor: pointer; padding: 4px; font-weight: bold; }
 
-    /* 底部導航列設計 */
     .bottom-nav {
       position: fixed;
       bottom: 24px;
@@ -273,7 +263,6 @@
     }
     .nav-icon svg { width: 22px; height: 22px; stroke-width: 2.5; }
     
-    /* 庫存與歷史清單樣式 */
     .list-item {
       display: flex;
       justify-content: space-between;
@@ -286,7 +275,6 @@
     .list-item .count { color: var(--accent-color); font-weight: 700; font-size: 18px; } 
     .empty-state { text-align: center; color: var(--secondary-text); padding: 20px 0; font-size: 15px;}
 
-    /* 歷史紀錄專用樣式 */
     .history-item {
       display: flex;
       justify-content: space-between;
@@ -299,15 +287,14 @@
     .history-date { font-size: 13px; color: var(--secondary-text); }
     .history-main { font-size: 15px; font-weight: 500; }
     .history-qty { font-size: 18px; font-weight: 700; }
-    .qty-positive { color: #648B76; /* 柔和的綠色表示增加 */ }
-    .qty-negative { color: var(--error-color); /* 柔和的紅色表示扣除 */ }
+    .qty-positive { color: #648B76; }
+    .qty-negative { color: var(--error-color); }
   </style>
 </head>
 <body>
 
   <div id="toast">訊息通知</div>
 
-  <!-- 頂部 Logo -->
   <div class="header">
     <div class="header-content">
       <img src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
@@ -324,7 +311,7 @@
         </div>
         
         <div class="form-group">
-          <label>購買人</label>
+          <label>購買人 (寫入誰的帳戶)</label>
           <div class="chip-group">
             <div class="chip active" onclick="selectUser(this, 'Pei', 'buy-name')">Pei</div>
             <div class="chip" onclick="selectUser(this, 'Guan', 'buy-name')">Guan</div>
@@ -351,7 +338,6 @@
         
         <button type="button" class="btn-secondary" onclick="addBuyItem()">+ 加入明細</button>
 
-        <!-- 購物車明細 -->
         <div class="cart-container" id="buy-cart-list"></div>
 
         <div class="form-group" style="margin-top: 24px;">
@@ -369,6 +355,8 @@
           <label>使用日期</label>
           <input type="date" id="use-date" class="form-control">
         </div>
+
+        <!-- 獨立分開：使用者 vs 扣除誰的課程 -->
         <div class="form-group">
           <label>使用者</label>
           <div class="chip-group">
@@ -377,6 +365,16 @@
           </div>
           <input type="hidden" id="use-name" value="Pei">
         </div>
+        
+        <div class="form-group">
+          <label>扣除課程</label>
+          <div class="chip-group">
+            <div class="chip active" onclick="selectUser(this, 'Pei', 'use-owner')">Pei</div>
+            <div class="chip" onclick="selectUser(this, 'Guan', 'use-owner')">Guan</div>
+          </div>
+          <input type="hidden" id="use-owner" value="Pei">
+        </div>
+
         <div class="form-group">
           <label>療程項目</label>
           <select id="use-item" class="form-control">
@@ -410,7 +408,6 @@
     </div>
   </div>
 
-  <!-- 底部導航 (SVG Icons) -->
   <div class="bottom-nav">
     <div class="nav-item" onclick="switchTab('in')">
       <div class="nav-icon">
@@ -438,13 +435,11 @@
     </div>
   </div>
 
-  <!-- Firebase V11.6.1 SDK 模組整合 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, increment, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyACTCcnwXoY5hkKEHIUPPiNzm59Uf1MQ6o",
       authDomain: "lycapei-dr-shine.firebaseapp.com",
@@ -453,7 +448,6 @@
       messagingSenderId: "147601059912",
       appId: "1:147601059912:web:a357a73b0e215e4b65287d"
     };
-    // ==========================================
 
     let db, auth, currentUser;
     let unsubscribeInventory = null;
@@ -619,6 +613,7 @@
       if (!currentUser) return window.showMessage("尚未完成登入，請稍候", true);
 
       const name = document.getElementById('use-name').value;
+      const owner = document.getElementById('use-owner').value; // 新增：扣除對象
       const itemSelect = document.getElementById('use-item');
       const item = itemSelect.value;
       const qty = parseInt(document.getElementById('use-qty').value);
@@ -632,24 +627,28 @@
       btn.textContent = "處理中...";
 
       try {
-        const invRef = getInventoryRef(name, item);
+        // 向資料庫扣除時，對準 owner (扣除課程帳戶)
+        const invRef = getInventoryRef(owner, item);
         const invSnap = await getDoc(invRef);
 
         if (!invSnap.exists() || invSnap.data().remaining < qty) {
-          window.showMessage(`⚠️ 該項目剩餘堂數不足或無紀錄！`, true);
+          window.showMessage(`⚠️ ${owner} 的該項目剩餘堂數不足！`, true);
           btn.disabled = false;
           btn.textContent = "紀錄使用";
           return;
         }
 
+        // 紀錄歷史：記錄 user (實際使用者) 以及 owner (扣除誰的帳戶)
         await addDoc(getHistoryCol(), {
-          type: "use", user: name, item, quantity: qty, date, timestamp: new Date().toISOString(),
+          type: "use", user: name, owner: owner, item, quantity: qty, date, timestamp: new Date().toISOString(),
           uid: currentUser.uid 
         });
 
         await updateDoc(invRef, { remaining: increment(-qty) });
         
-        window.showMessage(`✅ ${name} 已成功使用 ${item} ${qty} 堂`);
+        let msg = name === owner ? `✅ ${name} 成功使用 ${item} ${qty} 堂` : `✅ ${name} 成功使用 ${item} ${qty} 堂 (扣除 ${owner})`;
+        window.showMessage(msg);
+        
         itemSelect.value = "";
         document.getElementById('use-qty').value = "1";
 
@@ -676,8 +675,10 @@
           const data = docSnap.data();
           if (data.type === 'use') {
             historyList.push({
+              type: 'use',
               date: data.date,
               person: data.user,
+              owner: data.owner || data.user, // 相容舊資料，若無 owner 則視為 user 本人
               item: data.item,
               qty: -data.quantity, 
               timestamp: data.timestamp
@@ -686,6 +687,7 @@
             if (data.items && Array.isArray(data.items)) {
               data.items.forEach(i => {
                 historyList.push({
+                  type: 'buy',
                   date: data.date,
                   person: data.buyer,
                   item: i.item,
@@ -697,7 +699,6 @@
           }
         });
 
-        // 排序邏輯：1. 先比對選擇的日期(新到舊) 2. 相同日期再比對精確時間(新到舊)
         historyList.sort((a, b) => {
           if (a.date > b.date) return -1;
           if (a.date < b.date) return 1;
@@ -717,10 +718,16 @@
           const qtyText = isPositive ? `+${record.qty}` : `${record.qty}`;
           const qtyClass = isPositive ? 'qty-positive' : 'qty-negative';
           
+          // 如果是使用紀錄，且使用者與扣除帳戶不同，顯示跨人扣除提示
+          let displayPersonText = record.person;
+          if (record.type === 'use' && record.owner && record.owner !== record.person) {
+            displayPersonText = `${record.person} <span style="font-size:11px; opacity:0.8;">(扣 ${record.owner})</span>`;
+          }
+          
           container.innerHTML += `
             <div class="history-item">
               <div class="history-info">
-                <span class="history-date">${record.date} ｜ ${record.person}</span>
+                <span class="history-date">${record.date} ｜ ${displayPersonText}</span>
                 <span class="history-main">${record.item}</span>
               </div>
               <span class="history-qty ${qtyClass}">${qtyText}</span>
