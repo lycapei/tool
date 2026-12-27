@@ -646,17 +646,63 @@
     .cat-edit-row:last-child { border-bottom: none; }
     .cat-mini-input { width: 76px; height: 34px; border: 1px solid var(--border-color); border-radius: 8px; padding: 0 8px; font-size: 13px; background: var(--bg-color); text-align: right; }
     .member-row { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+
+    .ico {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      vertical-align: -2.5px;
+      flex-shrink: 0;
+    }
+    .ico-sm { width: 13px; height: 13px; vertical-align: -2px; }
+    .ico-lg { width: 36px; height: 36px; color: var(--accent-color); }
+    .inline-ico {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .denied-icon-wrap {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    #toast {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
   </style>
 </head>
 <body>
   <div class="status-bar-cap" aria-hidden="true">&nbsp;</div>
+  
+  <svg style="display:none;" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="ico-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="ico-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="ico-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+    <symbol id="ico-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="ico-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="ico-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="ico-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  </svg>
   <div id="toast">訊息通知</div>
 
   <div class="mobile-shell">
     <header class="app-header">
       <img class="header-logo" src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
       <div class="header-right">
-        <button type="button" class="header-btn" id="btn-admin-modal" style="display:none;" onclick="openAdminModal('members')">⚙ 管理</button>
+        <button type="button" class="header-btn inline-ico" id="btn-admin-modal" style="display:none;" onclick="openAdminModal('members')"><svg class="ico ico-sm"><use href="#ico-settings"/></svg><span>管理</span></button>
         <button type="button" class="user-chip-btn" id="btn-user-account" style="display:none;" onclick="handleSignOutClick()">
           <span class="user-avatar" id="user-avatar">P</span>
           <span id="user-label">登入中</span>
@@ -686,7 +732,7 @@
         <!-- 未在白名單畫面 -->
         <div id="denied-screen" class="auth-screen">
           <div class="auth-card">
-            <div style="font-size:32px; margin-bottom:10px;">🔒</div>
+            <div class="denied-icon-wrap"><svg class="ico-lg"><use href="#ico-lock"/></svg></div>
             <div style="font-size:17px; font-weight:700; margin-bottom:8px;">此 Gmail 尚未開通權限</div>
             <div style="font-size:13px; color:var(--secondary-text); line-height:1.6; margin-bottom:18px;">
               目前登入帳號：<strong id="denied-email" style="color:var(--primary-text);"></strong><br>
@@ -702,7 +748,7 @@
           <!-- 管理員專屬：切換視角列 -->
           <div id="admin-persona-bar" class="admin-bar">
             <div class="admin-bar-head">
-              <span>👁 管理員切換身份視角</span>
+              <span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-eye"/></svg><span>管理員切換身份視角</span></span>
               <span id="admin-view-status" style="font-weight:500;">目前檢視：Pei</span>
             </div>
             <div class="persona-pills" id="persona-pills"></div>
@@ -790,11 +836,11 @@
 
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
                 <div>
-                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">💰 付款人（誰出錢）</label>
+                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;"><span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-wallet"/></svg><span>付款人（誰出錢）</span></span></label>
                   <select id="buy-payer" class="form-control" onchange="updateBuyCrossNotice()"></select>
                 </div>
                 <div>
-                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">🏷️ 掛帳人（診所記誰名下）</label>
+                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;"><span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-tag"/></svg><span>掛帳人（診所記誰名下）</span></span></label>
                   <select id="buy-holder" class="form-control" onchange="updateBuyCrossNotice()"></select>
                 </div>
               </div>
@@ -848,12 +894,12 @@
               </div>
 
               <div class="form-group">
-                <label>🙋 實際使用者（誰去打掉這堂課）</label>
+                <label><span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-user"/></svg><span>實際使用者（誰去打掉這堂課）</span></span></label>
                 <select id="use-user" class="form-control" onchange="updateUseNotice()"></select>
               </div>
 
               <div class="form-group">
-                <label>📋 扣除哪一筆課程（標明「掛帳帳戶 / 付款人」）</label>
+                <label><span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-clipboard"/></svg><span>扣除哪一筆課程（標明「掛帳帳戶 / 付款人」）</span></span></label>
                 <select id="use-holding" class="form-control" onchange="updateUseNotice()"></select>
               </div>
 
@@ -934,7 +980,7 @@
     <div class="modal-sheet">
       <div class="modal-head">
         <div class="modal-title">管理員設定</div>
-        <button type="button" class="modal-close" onclick="closeAdminModal()">✕</button>
+        <button type="button" class="modal-close" onclick="closeAdminModal()" aria-label="關閉"><svg class="ico"><use href="#ico-x"/></svg></button>
       </div>
       <div class="modal-tabs">
         <button type="button" class="modal-tab-btn active" id="mtab-members" onclick="switchAdminModalTab('members')">成員與 Gmail 白名單</button>
@@ -1050,7 +1096,8 @@
 
     window.showMessage = function(msg, isError = false) {
       const toast = document.getElementById('toast');
-      toast.textContent = msg;
+      const iconId = isError ? 'ico-alert' : 'ico-check';
+      toast.innerHTML = `<svg class="ico"><use href="#${iconId}"/></svg><span>${escHtml(msg)}</span>`;
       toast.style.backgroundColor = isError ? 'var(--error-color)' : 'var(--accent-dark)';
       toast.style.transform = 'translate(-50%, 0)';
       toast.style.opacity = '1';
@@ -1252,7 +1299,7 @@
       renderInventory();
       renderUseHoldingOptions();
       renderHistory();
-      window.showMessage(target === 'ALL' ? '👁 已切換為全體總覽視角' : `👁 已切換為 ${memberName(target)} 的視角`);
+      window.showMessage(target === 'ALL' ? '已切換為全體總覽視角' : `已切換為 ${memberName(target)} 的視角`);
     };
 
     // ========= Tabs =========
@@ -1308,7 +1355,7 @@
             : underM.map(h => {
                 const isOther = h.payer !== h.holder;
                 const badge = isOther
-                  ? `<span class="pill-tag pill-red" style="margin-left:4px;">🔒 ${escHtml(memberName(h.payer))} 付費</span>`
+                  ? `<span class="pill-tag pill-red inline-ico" style="margin-left:4px;"><svg class="ico ico-sm"><use href="#ico-lock"/></svg><span>${escHtml(memberName(h.payer))} 付費</span></span>`
                   : `<span class="pill-tag pill-green" style="margin-left:4px;">本人付費</span>`;
                 return `
                   <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
@@ -1347,7 +1394,7 @@
       html += `
         <div class="card">
           <div class="stock-group-title" style="color:var(--accent-dark);">
-            <span>✅ 我的可用療程</span>
+            <span class="inline-ico"><svg class="ico"><use href="#ico-check"/></svg><span>我的可用療程</span></span>
             <span style="font-size:12px; color:var(--secondary-text); font-weight:500;">${ownCourses.length} 項</span>
           </div>
           ${ownCourses.length === 0
@@ -1370,7 +1417,7 @@
         html += `
           <div class="card card-gold">
             <div class="stock-group-title" style="color:var(--gold-color); border-bottom-color:#E5D1B6;">
-              <span>🏷️ 我付費・掛在別人名下（可用）</span>
+              <span class="inline-ico"><svg class="ico"><use href="#ico-tag"/></svg><span>我付費・掛在別人名下（可用）</span></span>
               <span style="font-size:12px; font-weight:600;">${paidOnOthers.length} 項</span>
             </div>
             ${paidOnOthers.map(h => `
@@ -1391,7 +1438,7 @@
         html += `
           <div class="card card-warn">
             <div class="stock-group-title" style="color:var(--error-color); border-bottom-color:#EBCACA;">
-              <span>🔒 掛在我名下・別人買的（請勿誤用）</span>
+              <span class="inline-ico"><svg class="ico"><use href="#ico-lock"/></svg><span>掛在我名下・別人買的（請勿誤用）</span></span>
               <span style="font-size:12px; font-weight:600;">${heldForOthers.length} 項</span>
             </div>
             ${heldForOthers.map(h => `
@@ -1653,13 +1700,13 @@
       if (!myProfile?.isAdmin && p !== myProfile?.memberId && h !== myProfile?.memberId) {
         box.className = 'info-callout warn';
         box.style.display = 'block';
-        box.textContent = `⚠️ 付款人或掛帳人至少其中一位必須是本人（${memberName(myProfile.memberId)}）`;
+        box.innerHTML = `<span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-alert"/></svg><span>付款人或掛帳人至少其中一位必須是本人（${escHtml(memberName(myProfile.memberId))}）</span></span>`;
         return;
       }
       if (p && h && p !== h) {
         box.className = 'info-callout gold';
         box.style.display = 'block';
-        box.innerHTML = `🏷️ <strong>跨人掛帳</strong>：由 <strong>${escHtml(memberName(p))}</strong> 付費，診所記在 <strong>${escHtml(memberName(h))}</strong> 名下。系統會自動在雙方庫存分開標示，避免誤用！`;
+        box.innerHTML = `<svg class="ico ico-sm" style="margin-right:4px;"><use href="#ico-tag"/></svg><strong>跨人掛帳</strong>：由 <strong>${escHtml(memberName(p))}</strong> 付費，診所記在 <strong>${escHtml(memberName(h))}</strong> 名下。系統會自動在雙方庫存分開標示，避免誤用！`;
       } else {
         box.style.display = 'none';
       }
@@ -1709,7 +1756,7 @@
         <div class="cart-card">
           <div class="cart-top">
             <div><span class="cart-name">${escHtml(c.item)}</span><span class="cart-qty">× ${c.qty} 堂</span></div>
-            <span class="cart-del" onclick="removeBuyItem(${idx})">✕</span>
+            <span class="cart-del" onclick="removeBuyItem(${idx})" aria-label="移除"><svg class="ico ico-sm"><use href="#ico-x"/></svg></span>
           </div>
           <div class="mode-pills">
             <span style="font-size:11.5px; color:var(--secondary-text);">攤提：</span>
@@ -1847,7 +1894,7 @@
         }
 
         await batch.commit();
-        window.showMessage(`✅ 已紀錄購買（${memberName(payer)} 付費／掛 ${memberName(holder)} 名下，實付 ${fmtMoney(net)}）`);
+        window.showMessage(`已紀錄購買（${memberName(payer)} 付費／掛 ${memberName(holder)} 名下，實付 ${fmtMoney(net)}）`);
         buyCart = [];
         renderBuyCart();
         document.getElementById('buy-gross').value = '';
@@ -1881,18 +1928,18 @@
 
       let html = '<option value="" disabled selected>請選擇要扣除的課程</option>';
       if (own.length > 0) {
-        html += `<optgroup label="✅ 本人自有課程">` + own.map(h =>
+        html += `<optgroup label="[本人自有課程]">` + own.map(h =>
           `<option value="${escHtml(h.id)}">${escHtml(h.itemName)}（掛 ${escHtml(memberName(h.holder))}｜剩 ${h.remaining} 堂）</option>`
         ).join('') + `</optgroup>`;
       }
       if (paidOthers.length > 0) {
-        html += `<optgroup label="🏷️ 我付費・掛在別人名下">` + paidOthers.map(h =>
+        html += `<optgroup label="[我付費・掛在別人名下]">` + paidOthers.map(h =>
           `<option value="${escHtml(h.id)}">${escHtml(h.itemName)}（掛 ${escHtml(memberName(h.holder))} 名下｜剩 ${h.remaining} 堂）</option>`
         ).join('') + `</optgroup>`;
       }
       if (allowOthers && heldOthers.length > 0) {
-        html += `<optgroup label="🔒 掛在我名下・別人付費（請確認再扣）">` + heldOthers.map(h =>
-          `<option value="${escHtml(h.id)}">⚠️ ${escHtml(h.itemName)}（${escHtml(memberName(h.payer))} 付費｜剩 ${h.remaining} 堂）</option>`
+        html += `<optgroup label="[掛在我名下・別人付費，請確認再扣]">` + heldOthers.map(h =>
+          `<option value="${escHtml(h.id)}">[他人付費] ${escHtml(h.itemName)}（${escHtml(memberName(h.payer))} 付費｜剩 ${h.remaining} 堂）</option>`
         ).join('') + `</optgroup>`;
       }
       sel.innerHTML = html;
@@ -1910,11 +1957,11 @@
       if (h.payer !== me && h.holder === me) {
         box.className = 'info-callout warn';
         box.style.display = 'block';
-        box.innerHTML = `⚠️ <strong>注意防誤用</strong>：這堂課是 <strong>${escHtml(memberName(h.payer))}</strong> 付費購買、僅掛在你名下！確定由 ${escHtml(memberName(user))} 使用嗎？`;
+        box.innerHTML = `<svg class="ico ico-sm" style="margin-right:4px;"><use href="#ico-alert"/></svg><strong>注意防誤用</strong>：這堂課是 <strong>${escHtml(memberName(h.payer))}</strong> 付費購買、僅掛在你名下！確定由 ${escHtml(memberName(user))} 使用嗎？`;
       } else if (h.holder !== user || h.payer !== user) {
         box.className = 'info-callout gold';
         box.style.display = 'block';
-        box.innerHTML = `📌 <strong>跨人使用／扣課明細</strong>：由 <strong>${escHtml(memberName(user))}</strong> 使用，扣除 <strong>${escHtml(memberName(h.payer))}</strong> 付費的課程（診所請報 <strong>${escHtml(memberName(h.holder))}</strong> 名下扣堂）。`;
+        box.innerHTML = `<svg class="ico ico-sm" style="margin-right:4px;"><use href="#ico-info"/></svg><strong>跨人使用／扣課明細</strong>：由 <strong>${escHtml(memberName(user))}</strong> 使用，扣除 <strong>${escHtml(memberName(h.payer))}</strong> 付費的課程（診所請報 <strong>${escHtml(memberName(h.holder))}</strong> 名下扣堂）。`;
       } else {
         box.style.display = 'none';
       }
@@ -1935,7 +1982,7 @@
 
       const me = activePersonaId();
       if (h.payer !== me && h.holder === me) {
-        if (!confirm(`⚠️ 這是「${memberName(h.payer)}」付費的課程（僅掛在 ${memberName(h.holder)} 名下），確定要扣除嗎？`)) return;
+        if (!confirm(`注意：這是「${memberName(h.payer)}」付費的課程（僅掛在 ${memberName(h.holder)} 名下），確定要扣除嗎？`)) return;
       }
 
       const btn = document.getElementById('btn-use');
@@ -1960,7 +2007,7 @@
         });
         await batch.commit();
 
-        window.showMessage(`✅ 已紀錄 ${memberName(user)} 使用 ${h.itemName} ${qty} 堂`);
+        window.showMessage(`已紀錄 ${memberName(user)} 使用 ${h.itemName} ${qty} 堂`);
         document.getElementById('use-qty').value = '1';
         document.getElementById('use-note').value = '';
       } catch (e) {
@@ -2013,7 +2060,7 @@
         }
         batch.delete(doc(db, 'transactions', tx.id));
         await batch.commit();
-        window.showMessage("✅ 已刪除紀錄並同步更新庫存");
+        window.showMessage("已刪除紀錄並同步更新庫存");
       } catch (e) {
         logFirestoreError('delete', `transactions/${txId}`, e);
         window.showMessage(`刪除失敗：${e.message}`, true);
@@ -2147,7 +2194,7 @@
           });
         }
         await batch.commit();
-        window.showMessage(`✅ 已更新 ${newName} 的設定與白名單`);
+        window.showMessage(`已更新 ${newName} 的設定與白名單`);
       } catch (e) {
         logFirestoreError('write', `members/${memberId}`, e);
         window.showMessage(`儲存失敗：${e.message}`, true);
@@ -2171,7 +2218,7 @@
       const cur = catalogMap[itemName] || { itemName, category: itemName.split(' - ')[0] || '其他', listPrice: 0, halfRef: null, sortOrder: 100 };
       try {
         await setDoc(doc(db, 'catalog', safeId(itemName)), { ...cur, [field]: val });
-        window.showMessage(`✅ 已更新「${itemName}」定價`);
+        window.showMessage(`已更新「${itemName}」定價`);
       } catch (e) {
         logFirestoreError('write', `catalog/${safeId(itemName)}`, e);
         window.showMessage("更新失敗", true);
@@ -2192,7 +2239,7 @@
         document.getElementById('new-cat-name').value = '';
         document.getElementById('new-cat-list').value = '';
         document.getElementById('new-cat-half').value = '';
-        window.showMessage(`✅ 已新增「${fullName}」`);
+        window.showMessage(`已新增「${fullName}」`);
       } catch (e) {
         logFirestoreError('write', `catalog/${safeId(fullName)}`, e);
         window.showMessage("新增失敗", true);
