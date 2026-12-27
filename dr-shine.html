@@ -2,443 +2,980 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="robots" content="noindex, nofollow">
-  <title>光澤療程紀錄表</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://www.dr-shine.com.tw/favicon.ico">
+  <title>光澤療程紀錄與比價</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-color: #F9F8F6;
+      --bg-color: #F7F5F2;
       --surface-color: #FFFFFF;
-      --primary-text: #333333;
-      --secondary-text: #7A7A7A;
+      --primary-text: #2D2A27;
+      --secondary-text: #7A746D;
+      --muted-text: #A59E96;
       --accent-color: #8C7A6B;
-      --error-color: #D67D7B;
+      --accent-dark: #6D5C4E;
+      --accent-soft: rgba(140, 122, 107, 0.12);
+      --gold-color: #B87B4B;
+      --gold-soft: #FBF4EB;
+      --green-color: #4D8266;
+      --green-soft: #EDF5F0;
+      --error-color: #C96A67;
+      --error-soft: #FCF0EF;
+      --border-color: #EBE7E1;
       --border-radius: 16px;
     }
 
-    * { 
-      box-sizing: border-box; 
-      font-family: 'Noto Sans TC', sans-serif; 
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    
-    body {
+
+    html, body {
       margin: 0;
+      padding: 0;
+      height: 100%;
       background-color: var(--bg-color);
       color: var(--primary-text);
-      padding-bottom: calc(100px + env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+
+    /* iOS 26/27 Home Screen PWA solid status bar cap (clickable, NO pointer-events: none) */
+    .status-bar-cap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: env(safe-area-inset-top, 0px);
+      background-color: #FFFFFF;
+      z-index: 35;
+      font-size: 1px;
+      line-height: 1px;
+      color: transparent;
+      user-select: none;
+    }
+
+    .mobile-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: 60px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-color);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 10px;
+    }
+
+    .header-logo {
+      height: 21px;
+      width: auto;
+      display: block;
+      max-width: calc(100% - 92px);
+      object-fit: contain;
+    }
+
+    .header-action {
+      flex-shrink: 0;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 60px + 14px);
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body, .mobile-shell { height: 100vh; }
+      .status-bar-cap { min-height: 10px; }
     }
 
     #toast {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      padding: 16px env(safe-area-inset-right) 16px env(safe-area-inset-left);
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      left: 50%;
+      transform: translate(-50%, -160%);
+      width: calc(100% - 32px);
+      max-width: 520px;
+      padding: 13px 18px;
+      border-radius: 12px;
       color: white;
       text-align: center;
+      font-size: 14px;
       font-weight: 500;
-      transform: translateY(-100%);
       opacity: 0;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 1000;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-
-    .header {
-      padding-top: env(safe-area-inset-top);
-      background: var(--surface-color);
-      border-bottom: 1px solid #EAEAEA;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    
-    .header-content {
-      height: 64px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .header-content img {
-      height: 24px;
-      width: auto;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.14);
     }
 
     .container {
-      padding: 20px;
-      max-width: 600px;
+      padding: 0 16px;
+      max-width: 580px;
       margin: 0 auto;
     }
 
-    .tab-content { display: none; animation: fadeIn 0.3s ease; }
+    .tab-content { display: none; animation: fadeIn 0.22s ease; }
     .tab-content.active { display: block; }
-
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .card {
       background: var(--surface-color);
-      padding: 24px 20px;
+      padding: 18px 18px;
       border-radius: var(--border-radius);
-      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
-      margin-bottom: 16px;
+      box-shadow: 0 2px 12px rgba(45, 40, 34, 0.04);
+      border: 1px solid rgba(235, 231, 225, 0.75);
+      margin-bottom: 14px;
     }
 
-    .form-group { margin-bottom: 20px; }
-    .form-group label {
-      display: block;
-      font-size: 14px;
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--secondary-text);
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Item Pill Selector on Price Tab */
+    .item-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .item-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
       font-weight: 500;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      color: var(--secondary-text);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .item-pill.active {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(140, 122, 107, 0.24);
+    }
+
+    /* Range Selector */
+    .range-tabs {
+      display: inline-flex;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .range-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--secondary-text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .range-btn.active {
+      background: #FFFFFF;
+      color: var(--accent-dark);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* KPI 3-column grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin: 12px 0 14px 0;
+    }
+    .kpi-box {
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .kpi-box.highlight-low {
+      background: var(--green-soft);
+      border-color: #CCE2D5;
+    }
+    .kpi-box.highlight-latest {
+      background: var(--gold-soft);
+      border-color: #EBD8C1;
+    }
+    .kpi-title {
+      font-size: 11px;
+      color: var(--secondary-text);
+      margin-bottom: 3px;
+    }
+    .kpi-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .kpi-box.highlight-low .kpi-val { color: var(--green-color); }
+    .kpi-box.highlight-latest .kpi-val { color: var(--gold-color); }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--secondary-text);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Chart Area (supports fixed Y-axis + horizontal scrolling when many records!) */
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .chart-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-text);
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
       color: var(--secondary-text);
       margin-bottom: 8px;
+      align-items: center;
     }
-    
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .legend-line {
+      width: 14px;
+      height: 2px;
+      display: inline-block;
+    }
+    .legend-line.dashed-list { border-top: 2px dashed #C96A67; }
+    .legend-line.dashed-half { border-top: 2px dashed #C49562; }
+    .legend-line.solid-price { background: #8C7A6B; height: 2.5px; }
+
+    .chart-scroll-shell {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+    }
+    .chart-y-fixed {
+      width: 50px;
+      flex-shrink: 0;
+    }
+    .chart-x-scroll {
+      flex: 1;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .chart-svg {
+      display: block;
+      height: 220px;
+      overflow: visible;
+    }
+    .scroll-hint {
+      font-size: 11px;
+      color: var(--muted-text);
+      text-align: right;
+      margin-top: 2px;
+    }
+
+    /* Selected Point Inspector */
+    .point-inspector {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--bg-color);
+      border-left: 3.5px solid var(--accent-color);
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .point-inspector-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .point-price-big {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--gold-color);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-left: 4px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .pill-green { background: var(--green-soft); color: var(--green-color); }
+    .pill-gold { background: var(--gold-soft); color: var(--gold-color); }
+    .pill-red { background: var(--error-soft); color: var(--error-color); }
+    .pill-gray { background: #EFECE7; color: var(--secondary-text); }
+
+    /* Price Timeline Rows */
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 6px;
+      border-bottom: 1px dashed var(--border-color);
+      cursor: pointer;
+      transition: background 0.15s;
+      border-radius: 8px;
+      gap: 10px;
+    }
+    .price-row:last-child { border-bottom: none; }
+    .price-row.selected-row { background: #F5F0E8; }
+    .price-row-left { min-width: 0; flex: 1; }
+    .price-row-date { font-size: 12px; color: var(--secondary-text); margin-bottom: 2px; }
+    .price-row-note {
+      font-size: 13px;
+      color: var(--primary-text);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .price-row-right { text-align: right; flex-shrink: 0; }
+    .price-row-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-text);
+      font-variant-numeric: tabular-nums;
+    }
+    .price-row-disc { font-size: 11px; color: var(--secondary-text); }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 15px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--secondary-text);
+      margin-bottom: 6px;
+    }
     .form-control {
       display: block;
       width: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
-      height: 48px;
-      padding: 0 14px;
-      margin: 0;
-      border: 1px solid #EAEAEA;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border-color);
       border-radius: 10px;
-      font-size: 16px;
+      font-size: 15px;
       background: var(--bg-color);
       outline: none;
-      transition: border-color 0.2s;
-      font-family: inherit;
       color: var(--primary-text);
       -webkit-appearance: none;
       appearance: none;
     }
-    .form-control:focus { border-color: var(--accent-color); }
-
-    input[type="date"].form-control {
-      text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding-top: 0;
-      padding-bottom: 0;
-    }
-    input[type="date"]::-webkit-datetime-edit {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      padding: 0;
-      margin: 0;
-      line-height: 1;
-    }
-    input[type="date"]::-webkit-datetime-edit-fields-wrapper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      margin: 0;
-    }
-    input[type="date"]::-webkit-date-and-time-value {
-      margin: 0;
-      padding: 0;
-    }
-
+    .form-control:focus { border-color: var(--accent-color); background: #FFF; }
     select.form-control {
       background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%237A7A7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>');
       background-repeat: no-repeat;
-      background-position: right 14px center;
-      background-size: 16px;
+      background-position: right 12px center;
+      padding-right: 34px;
+    }
+
+    .chip-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 8px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--secondary-text);
+      background: var(--bg-color);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-color);
+      color: #FFF;
+      border-color: var(--accent-color);
     }
 
     .btn-primary {
       width: 100%;
-      padding: 16px;
+      padding: 14px;
       background: var(--accent-color);
       color: white;
       border: none;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 500;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
-      transition: opacity 0.2s;
-      margin-top: 8px;
     }
-    .btn-primary:active { opacity: 0.8; }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-
     .btn-secondary {
       width: 100%;
-      padding: 12px;
+      padding: 11px;
       background: transparent;
       color: var(--accent-color);
-      border: 1px solid var(--accent-color);
+      border: 1px dashed var(--accent-color);
       border-radius: 10px;
-      font-size: 15px;
-      font-weight: 500;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
     }
-    .btn-secondary:active { background: var(--bg-color); }
 
-    .chip-group {
-      display: flex;
-      gap: 12px;
-    }
-    .chip {
-      padding: 12px 24px;
-      border: 1px solid #EAEAEA;
-      border-radius: 24px;
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--secondary-text);
-      cursor: pointer;
-      transition: all 0.2s;
+    /* Buy Calculator Cart Items */
+    .cart-card {
       background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
     }
-    .chip.active {
-      background: var(--accent-color);
-      color: white;
-      border-color: var(--accent-color);
-    }
-
-    .cart-container { margin: 16px 0; }
-    .cart-item {
+    .cart-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 16px;
-      background: var(--bg-color);
-      border-radius: 10px;
       margin-bottom: 8px;
-      font-size: 15px;
-      border: 1px solid #EAEAEA;
     }
-    .cart-item-name { font-weight: 500; }
-    .cart-item-qty { color: var(--accent-color); font-weight: 700; margin-left: 8px;}
-    .cart-item-del { color: var(--error-color); cursor: pointer; padding: 4px; font-weight: bold; }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 32px);
-      max-width: 560px;
-      background: var(--surface-color);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px;
-      border-radius: 24px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-      border: 1px solid #EAEAEA;
-      z-index: 100;
-      gap: 4px;
-    }
-
-    .nav-item {
-      text-align: center;
+    .cart-name { font-size: 14px; font-weight: 600; }
+    .cart-qty { color: var(--accent-color); font-weight: 700; margin-left: 6px; }
+    .cart-del { color: var(--error-color); font-weight: 700; cursor: pointer; padding: 2px 6px; }
+    .mode-pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .mode-btn {
+      padding: 4px 10px;
       font-size: 12px;
-      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: #FFF;
       color: var(--secondary-text);
       cursor: pointer;
-      flex: 1;
+    }
+    .mode-btn.active {
+      background: var(--accent-dark);
+      color: #FFF;
+      border-color: var(--accent-dark);
+    }
+    .fixed-input {
+      width: 82px;
+      height: 28px;
+      font-size: 13px;
+      padding: 0 8px;
+      border: 1px solid var(--gold-color);
+      border-radius: 6px;
+      background: #FFF;
+      color: var(--primary-text);
+    }
+
+    /* Live Preview Allocation Card */
+    .calc-preview {
+      background: linear-gradient(180deg, #FCF9F4 0%, #F7F1E8 100%);
+      border: 1.5px solid #DFC9AE;
+      border-radius: 14px;
+      padding: 14px 15px;
+      margin: 14px 0;
+    }
+    .calc-preview-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-color);
+      margin-bottom: 10px;
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
       align-items: center;
-      gap: 4px;
-      padding: 10px 0;
-      border-radius: 16px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      gap: 6px;
     }
-    .nav-item.active { 
-      color: var(--accent-color); 
-      font-weight: 700; 
-      background-color: rgba(140, 122, 107, 0.12);
+    .calc-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed #E4D4BE;
+      gap: 8px;
     }
-    .nav-icon svg { width: 22px; height: 22px; stroke-width: 2.5; }
-    
+    .calc-item-row:last-child { border-bottom: none; }
+    .calc-item-left { font-size: 13px; font-weight: 600; }
+    .calc-item-sub { font-size: 11px; color: var(--secondary-text); font-weight: 400; margin-top: 2px; }
+    .calc-item-right { text-align: right; flex-shrink: 0; }
+    .calc-unit-price { font-size: 16px; font-weight: 700; color: var(--primary-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Stock & History Lists */
     .list-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px 0;
-      border-bottom: 1px dashed #EAEAEA;
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--border-color);
+      cursor: pointer;
     }
     .list-item:last-child { border-bottom: none; }
-    .list-item .title { font-weight: 500; font-size: 15px; } 
-    .list-item .count { color: var(--accent-color); font-weight: 700; font-size: 18px; } 
-    .empty-state { text-align: center; color: var(--secondary-text); padding: 20px 0; font-size: 15px;}
+    .list-item-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .list-item .title { font-weight: 600; font-size: 14px; }
+    .list-item .meta { font-size: 11.5px; color: var(--secondary-text); }
+    .list-item .count { color: var(--accent-color); font-weight: 700; font-size: 17px; white-space: nowrap; margin-left: 8px; }
 
     .history-item {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 16px 0;
-      border-bottom: 1px dashed #EAEAEA;
+      align-items: flex-start;
+      padding: 13px 0;
+      border-bottom: 1px dashed var(--border-color);
+      gap: 10px;
     }
     .history-item:last-child { border-bottom: none; }
-    .history-info { display: flex; flex-direction: column; gap: 6px; }
-    .history-date { font-size: 13px; color: var(--secondary-text); }
-    .history-main { font-size: 15px; font-weight: 500; }
-    .history-qty { font-size: 18px; font-weight: 700; }
-    .qty-positive { color: #648B76; }
-    .qty-negative { color: var(--error-color); }
+    .history-info { flex: 1; min-width: 0; }
+    .history-date { font-size: 12px; color: var(--secondary-text); }
+    .history-main { font-size: 14px; font-weight: 600; margin: 3px 0; }
+    .history-note { font-size: 12px; color: var(--secondary-text); line-height: 1.4; }
+    .history-right { text-align: right; flex-shrink: 0; }
+    .qty-positive { color: var(--green-color); font-size: 15px; font-weight: 700; }
+    .qty-negative { color: var(--error-color); font-size: 15px; font-weight: 700; }
+    .history-price { font-size: 12px; color: var(--gold-color); font-weight: 600; margin-top: 2px; white-space: nowrap; }
+    .history-del-btn {
+      margin-top: 6px;
+      border: 1px solid #EBD4D3;
+      background: var(--error-soft);
+      color: var(--error-color);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--secondary-text);
+      padding: 24px 12px;
+      font-size: 14px;
+    }
+
+    /* Floating Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 556px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px;
+      border-radius: 22px;
+      box-shadow: 0 8px 24px rgba(45, 38, 30, 0.10);
+      border: 1px solid var(--border-color);
+      z-index: 100;
+      gap: 2px;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 0;
+      border-radius: 15px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--secondary-text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-item.active {
+      color: var(--accent-dark);
+      font-weight: 700;
+      background: var(--accent-soft);
+    }
+    .nav-icon svg { width: 20px; height: 20px; stroke-width: 2.2; }
+
+    /* Modal for Catalog Management */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 26, 22, 0.45);
+      z-index: 500;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 580px;
+      max-height: 82vh;
+      background: #FFFFFF;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px)) 18px;
+      overflow-y: auto;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.16);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-close {
+      border: none;
+      background: var(--bg-color);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--secondary-text);
+    }
+    .cat-edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border-color);
+    }
+    .cat-edit-row:last-child { border-bottom: none; }
+    .cat-mini-input {
+      width: 78px;
+      height: 34px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0 8px;
+      font-size: 13px;
+      background: var(--bg-color);
+      text-align: right;
+    }
   </style>
 </head>
 <body>
-
+  <div class="status-bar-cap" aria-hidden="true">&nbsp;</div>
   <div id="toast">訊息通知</div>
 
-  <div class="header">
-    <div class="header-content">
-      <img src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
-    </div>
+  <div class="mobile-shell">
+    <header class="app-header">
+      <img class="header-logo" src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
+      <button type="button" class="header-action" onclick="openCatalogModal()">⚙ 定價表</button>
+    </header>
+
+    <main class="scroll-area" id="main-scroll">
+      <div class="container">
+
+        <!-- 分頁 1: 查價與歷史折線圖 (Price) -->
+        <div id="price-tab" class="tab-content active">
+          <div class="section-label">
+            <span>點選任一療程，隨時查看歷次單價走勢</span>
+          </div>
+          <div class="item-pills" id="price-item-pills">
+            <div class="empty-state" style="padding:10px 0; width:100%;">連線載入中...</div>
+          </div>
+
+          <div class="card" id="price-chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title" id="chart-item-name">載入中...</div>
+                <div style="font-size:12px; color:var(--secondary-text); margin-top:2px;" id="chart-item-subtitle"></div>
+              </div>
+              <div class="range-tabs" id="range-tabs">
+                <button type="button" class="range-btn" data-range="2y" onclick="setPriceRange('2y')">近2年</button>
+                <button type="button" class="range-btn" data-range="5y" onclick="setPriceRange('5y')">近5年</button>
+                <button type="button" class="range-btn active" data-range="all" onclick="setPriceRange('all')">全部</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-title">常態定價</div>
+                <div class="kpi-val" id="kpi-list">—</div>
+                <div class="kpi-sub" id="kpi-half">—</div>
+              </div>
+              <div class="kpi-box highlight-low">
+                <div class="kpi-title" id="kpi-min-title">區間最低</div>
+                <div class="kpi-val" id="kpi-min">—</div>
+                <div class="kpi-sub" id="kpi-min-sub">—</div>
+              </div>
+              <div class="kpi-box highlight-latest">
+                <div class="kpi-title">最近購入</div>
+                <div class="kpi-val" id="kpi-latest">—</div>
+                <div class="kpi-sub" id="kpi-latest-sub">—</div>
+              </div>
+            </div>
+
+            <div class="chart-legend">
+              <span class="legend-dot"><span class="legend-line solid-price"></span>歷次單價</span>
+              <span class="legend-dot"><span class="legend-line dashed-list"></span>常態定價</span>
+              <span class="legend-dot"><span class="legend-line dashed-half"></span>折半參考</span>
+            </div>
+
+            <div id="price-chart-wrap">
+              <div class="empty-state">連線載入中...</div>
+            </div>
+
+            <div class="point-inspector" id="point-inspector" style="display:none;"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-label" style="margin-bottom:6px;">
+              <span>歷次購買單價明細（點擊可定位折線圖）</span>
+              <span id="price-record-count"></span>
+            </div>
+            <div id="price-history-rows">
+              <div class="empty-state">連線載入中...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分頁 2: 買進試算與入帳 (In) -->
+        <div id="in-tab" class="tab-content">
+          <div class="card">
+            <div class="section-label">
+              <span>買前即時攤提試算 ＋ 紀錄購買</span>
+              <button type="button" style="border:none; background:none; color:var(--gold-color); font-size:12px; font-weight:600; cursor:pointer;" onclick="openCatalogModal()">+ 新增療程</button>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-bottom:14px;">
+              <div style="flex:1;">
+                <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">購買日期</label>
+                <input type="date" id="buy-date" class="form-control">
+              </div>
+              <div style="flex:1;">
+                <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">購買人</label>
+                <div class="chip-group" style="margin-top:2px;">
+                  <div class="chip active" style="padding:9px 12px; flex:1; text-align:center;" onclick="selectUser(this,'Pei','buy-name')">Pei</div>
+                  <div class="chip" style="padding:9px 12px; flex:1; text-align:center;" onclick="selectUser(this,'Guan','buy-name')">Guan</div>
+                </div>
+                <input type="hidden" id="buy-name" value="Pei">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>活動名稱 / 備註（方便日後回查）</label>
+              <input type="text" id="buy-note" class="form-control" placeholder="例：[2027母親節] 粉刺套組 / 滿萬券折$1,000">
+            </div>
+
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <div style="flex:2.2;">
+                <select id="buy-item" class="form-control"></select>
+              </div>
+              <div style="flex:0.85;">
+                <input type="number" id="buy-qty" class="form-control" value="1" min="1" placeholder="堂數">
+              </div>
+            </div>
+            <button type="button" class="btn-secondary" onclick="addBuyItem()">+ 加入套組明細</button>
+
+            <div id="buy-cart-list" style="margin-top:12px;"></div>
+
+            <div style="display:flex; gap:10px; margin-top:14px;">
+              <div style="flex:1;">
+                <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">套組活動價（折前）</label>
+                <input type="number" id="buy-gross" class="form-control" placeholder="輸入金額" min="0" oninput="renderBuyPreview()">
+              </div>
+              <div style="flex:1;">
+                <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">抵用券折抵</label>
+                <input type="number" id="buy-discount" class="form-control" value="0" min="0" oninput="renderBuyPreview()">
+              </div>
+            </div>
+
+            <div class="calc-preview" id="buy-calc-preview"></div>
+
+            <button class="btn-primary" id="btn-buy" onclick="submitBuy()">確認紀錄購買</button>
+          </div>
+        </div>
+
+        <!-- 分頁 3: 使用課程 (Use) -->
+        <div id="use-tab" class="tab-content">
+          <div class="card">
+            <div class="form-group">
+              <label>使用日期</label>
+              <input type="date" id="use-date" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label>實際使用者</label>
+              <div class="chip-group">
+                <div class="chip active" onclick="selectUser(this, 'Pei', 'use-name')">Pei</div>
+                <div class="chip" onclick="selectUser(this, 'Guan', 'use-name')">Guan</div>
+              </div>
+              <input type="hidden" id="use-name" value="Pei">
+            </div>
+
+            <div class="form-group">
+              <label>扣除誰的帳戶</label>
+              <div class="chip-group">
+                <div class="chip active" onclick="selectUser(this, 'Pei', 'use-owner'); renderUseItemOptions();">Pei</div>
+                <div class="chip" onclick="selectUser(this, 'Guan', 'use-owner'); renderUseItemOptions();">Guan</div>
+              </div>
+              <input type="hidden" id="use-owner" value="Pei">
+            </div>
+
+            <div class="form-group">
+              <label>療程項目（自動顯示有剩餘堂數的項目）</label>
+              <select id="use-item" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label>使用堂數</label>
+              <input type="number" id="use-qty" class="form-control" value="1" min="1">
+            </div>
+            <button class="btn-primary" id="btn-use" onclick="submitUse()">紀錄使用</button>
+          </div>
+        </div>
+
+        <!-- 分頁 4: 剩餘查詢 (Stock) -->
+        <div id="stock-tab" class="tab-content">
+          <div class="section-label">
+            <span>點擊任一療程可直接跳轉看歷史單價折線圖</span>
+          </div>
+          <div id="inventory-list">
+            <div class="empty-state">連線載入中...</div>
+          </div>
+        </div>
+
+        <!-- 分頁 5: 歷史紀錄 (History) -->
+        <div id="history-tab" class="tab-content">
+          <div class="chip-group" style="margin-bottom:12px;">
+            <div class="chip active" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'all')">全部</div>
+            <div class="chip" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'buy')">買進</div>
+            <div class="chip" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'use')">使用</div>
+            <div class="chip" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'Pei')">Pei</div>
+            <div class="chip" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'Guan')">Guan</div>
+          </div>
+          <div class="card" id="history-list-container">
+            <div class="empty-state">連線載入中...</div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="nav-item active" data-tab="price" onclick="switchTab('price', this)">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </div>
+        <span>查價</span>
+      </div>
+      <div class="nav-item" data-tab="in" onclick="switchTab('in', this)">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        </div>
+        <span>買進試算</span>
+      </div>
+      <div class="nav-item" data-tab="use" onclick="switchTab('use', this)">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+        </div>
+        <span>使用</span>
+      </div>
+      <div class="nav-item" data-tab="stock" onclick="switchTab('stock', this)">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+        </div>
+        <span>剩餘</span>
+      </div>
+      <div class="nav-item" data-tab="history" onclick="switchTab('history', this)">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <span>紀錄</span>
+      </div>
+    </nav>
   </div>
 
-  <div class="container">
-    <!-- 分頁 1: 買進課程 (In) -->
-    <div id="in-tab" class="tab-content">
-      <div class="card">
-        <div class="form-group">
-          <label>購買日期</label>
-          <input type="date" id="buy-date" class="form-control">
-        </div>
-        
-        <div class="form-group">
-          <label>購買人 (寫入誰的帳戶)</label>
-          <div class="chip-group">
-            <div class="chip active" onclick="selectUser(this, 'Pei', 'buy-name')">Pei</div>
-            <div class="chip" onclick="selectUser(this, 'Guan', 'buy-name')">Guan</div>
-          </div>
-          <input type="hidden" id="buy-name" value="Pei">
-        </div>
-
-        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
-          <div style="flex: 2;">
-            <label style="font-size: 13px; color: var(--secondary-text); margin-bottom: 4px; display: block;">選擇項目</label>
-            <select id="buy-item" class="form-control">
-              <option value="" disabled selected>請選擇療程</option>
-              <option value="美療 - AB酸">美療 - AB酸</option>
-              <option value="美療 - 超音波導入">美療 - 超音波導入</option>
-              <option value="育髮 - 養護">育髮 - 養護</option>
-              <option value="雷射 - 保養型雷射">雷射 - 保養型雷射</option>
-            </select>
-          </div>
-          <div style="flex: 1;">
-            <label style="font-size: 13px; color: var(--secondary-text); margin-bottom: 4px; display: block;">數量</label>
-            <input type="number" id="buy-qty" class="form-control" value="1" min="1">
-          </div>
-        </div>
-        
-        <button type="button" class="btn-secondary" onclick="addBuyItem()">+ 加入明細</button>
-
-        <div class="cart-container" id="buy-cart-list"></div>
-
-        <div class="form-group" style="margin-top: 24px;">
-          <label>本次總金額</label>
-          <input type="number" id="buy-price" class="form-control" placeholder="輸入總金額" min="0">
-        </div>
-        <button class="btn-primary" id="btn-buy" onclick="submitBuy()">紀錄購買</button>
+  <!-- 定價表管理彈窗 -->
+  <div class="modal-backdrop" id="catalog-modal" onclick="if(event.target===this) closeCatalogModal()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">常態定價表管理</div>
+        <button type="button" class="modal-close" onclick="closeCatalogModal()">✕</button>
       </div>
-    </div>
-
-    <!-- 分頁 2: 使用課程 (Use) -->
-    <div id="use-tab" class="tab-content active">
-      <div class="card">
-        <div class="form-group">
-          <label>使用日期</label>
-          <input type="date" id="use-date" class="form-control">
-        </div>
-
-        <!-- 獨立分開：使用者 vs 扣除誰的課程 -->
-        <div class="form-group">
-          <label>使用者</label>
-          <div class="chip-group">
-            <div class="chip active" onclick="selectUser(this, 'Pei', 'use-name')">Pei</div>
-            <div class="chip" onclick="selectUser(this, 'Guan', 'use-name')">Guan</div>
-          </div>
-          <input type="hidden" id="use-name" value="Pei">
-        </div>
-        
-        <div class="form-group">
-          <label>扣除課程</label>
-          <div class="chip-group">
-            <div class="chip active" onclick="selectUser(this, 'Pei', 'use-owner')">Pei</div>
-            <div class="chip" onclick="selectUser(this, 'Guan', 'use-owner')">Guan</div>
-          </div>
-          <input type="hidden" id="use-owner" value="Pei">
-        </div>
-
-        <div class="form-group">
-          <label>療程項目</label>
-          <select id="use-item" class="form-control">
-            <option value="" disabled selected>請選擇療程</option>
-            <option value="美療 - AB酸">美療 - AB酸</option>
-            <option value="美療 - 超音波導入">美療 - 超音波導入</option>
-            <option value="育髮 - 養護">育髮 - 養護</option>
-            <option value="雷射 - 保養型雷射">雷射 - 保養型雷射</option>
+      <div style="background:var(--bg-color); padding:12px; border-radius:12px; margin-bottom:14px;">
+        <div style="font-size:12.5px; font-weight:700; color:var(--accent-dark); margin-bottom:8px;">+ 新增療程與常態定價</div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <select id="new-cat-group" class="form-control" style="flex:0.85; height:38px; font-size:13.5px;">
+            <option value="美療">美療</option>
+            <option value="雷射">雷射</option>
+            <option value="微整">微整</option>
+            <option value="電音波">電音波</option>
+            <option value="育髮">育髮</option>
+            <option value="體雕">體雕</option>
           </select>
+          <input type="text" id="new-cat-name" class="form-control" style="flex:1.6; height:38px; font-size:13.5px;" placeholder="療程名稱 (例：粉餅雷射)">
         </div>
-        <div class="form-group">
-          <label>使用堂數</label>
-          <input type="number" id="use-qty" class="form-control" value="1" min="1">
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="number" id="new-cat-list" class="form-control" style="flex:1; height:38px; font-size:13.5px;" placeholder="常態定價">
+          <input type="number" id="new-cat-half" class="form-control" style="flex:1; height:38px; font-size:13.5px;" placeholder="折半參考(選填)">
+          <button type="button" class="btn-primary" style="width:auto; padding:0 16px; height:38px; font-size:13px;" onclick="addCatalogItem()">新增</button>
         </div>
-        <button class="btn-primary" id="btn-use" onclick="submitUse()">紀錄使用</button>
       </div>
-    </div>
-
-    <!-- 分頁 3: 剩餘查詢 (Stock) -->
-    <div id="stock-tab" class="tab-content">
-      <div id="inventory-list">
-        <div class="empty-state">連線載入中...</div>
+      <div style="font-size:12px; color:var(--secondary-text); margin-bottom:6px; display:flex; justify-content:space-between;">
+        <span>現有療程（修改數字會自動儲存）</span>
+        <span>常態價 / 折半參考</span>
       </div>
-    </div>
-
-    <!-- 分頁 4: 歷史紀錄 (History) -->
-    <div id="history-tab" class="tab-content">
-      <div class="card" id="history-list-container">
-        <div class="empty-state">連線載入中...</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="bottom-nav">
-    <div class="nav-item" onclick="switchTab('in')">
-      <div class="nav-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-      </div>
-      <span>In</span>
-    </div>
-    <div class="nav-item active" onclick="switchTab('use')">
-      <div class="nav-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
-      </div>
-      <span>Use</span>
-    </div>
-    <div class="nav-item" onclick="switchTab('stock')">
-      <div class="nav-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
-      </div>
-      <span>Stock</span>
-    </div>
-    <div class="nav-item" onclick="switchTab('history')">
-      <div class="nav-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      </div>
-      <span>History</span>
+      <div id="catalog-edit-list"></div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, increment, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, getDoc, setDoc, updateDoc, increment, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyACTCcnwXoY5hkKEHIUPPiNzm59Uf1MQ6o",
@@ -449,130 +986,551 @@
       appId: "1:147601059912:web:a357a73b0e215e4b65287d"
     };
 
-    let db, auth, currentUser;
-    let unsubscribeInventory = null;
-    let buyCart = [];
-    
-    let realtimeInventoryState = {
-      "Pei": {},
-      "Guan": {}
+    const FALLBACK_CATALOG = {
+      "美療 - AB酸": { itemName: "美療 - AB酸", category: "美療", listPrice: 2000, halfRef: 1000, sortOrder: 10 },
+      "美療 - 超音波導入": { itemName: "美療 - 超音波導入", category: "美療", listPrice: 1500, halfRef: 800, sortOrder: 20 },
+      "美療 - 動力光": { itemName: "美療 - 動力光", category: "美療", listPrice: 1000, halfRef: 500, sortOrder: 30 },
+      "雷射 - 亞波奇300發": { itemName: "雷射 - 亞波奇300發", category: "雷射", listPrice: 3000, halfRef: 1500, sortOrder: 40 },
+      "雷射 - 淨膚雷射": { itemName: "雷射 - 淨膚雷射", category: "雷射", listPrice: 3000, halfRef: 1500, sortOrder: 50 },
+      "雷射 - 彩衝光": { itemName: "雷射 - 彩衝光", category: "雷射", listPrice: 3000, halfRef: 1500, sortOrder: 60 },
+      "雷射 - 保養型雷射": { itemName: "雷射 - 保養型雷射", category: "雷射", listPrice: 3000, halfRef: 1500, sortOrder: 65 },
+      "雷射 - 皮秒雷射": { itemName: "雷射 - 皮秒雷射", category: "雷射", listPrice: 20000, halfRef: 10000, sortOrder: 70 },
+      "微整 - 肉毒獨享瓶": { itemName: "微整 - 肉毒獨享瓶", category: "微整", listPrice: 13000, halfRef: 7000, sortOrder: 80 },
+      "育髮 - 光梭雷射 + PRP": { itemName: "育髮 - 光梭雷射 + PRP", category: "育髮", listPrice: 11400, halfRef: null, sortOrder: 90 },
+      "育髮 - 養護": { itemName: "育髮 - 養護", category: "育髮", listPrice: 8400, halfRef: null, sortOrder: 95 }
     };
+
+    let db, auth, currentUser;
+    let unsubInv = null, unsubHist = null, unsubCat = null;
+
+    let catalogMap = { ...FALLBACK_CATALOG };
+    let realtimeInventory = { Pei: {}, Guan: {} };
+    let rawHistoryDocs = [];
+    let buyCart = [];
+
+    let selectedPriceItem = "美療 - AB酸";
+    let priceRange = "all"; // '2y' | '5y' | 'all'
+    let selectedPointIdx = null;
+    let historyFilter = "all";
+
+    const getSafeId = (str) => str.trim().replace(/\//g, '-').replace(/\s/g, '');
+    const getInventoryRef = (person, item) => doc(db, 'inventory', getSafeId(`${person}_${item}`));
+    const getCatalogRef = (item) => doc(db, 'catalog', getSafeId(item));
+    const getHistoryCol = () => collection(db, 'history');
+
+    function getLocalToday() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function fmtMoney(n) {
+      return '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+    }
+
+    function fmtDisc(unitPrice, listPrice) {
+      if (!listPrice || listPrice <= 0) return '';
+      return ((unitPrice / listPrice) * 10).toFixed(1) + '折';
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
 
     window.showMessage = function(msg, isError = false) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
-      toast.style.backgroundColor = isError ? 'var(--error-color)' : 'var(--accent-color)';
-      toast.style.transform = 'translateY(0)';
+      toast.style.backgroundColor = isError ? 'var(--error-color)' : 'var(--accent-dark)';
+      toast.style.transform = 'translate(-50%, 0)';
       toast.style.opacity = '1';
-      setTimeout(() => {
-        toast.style.transform = 'translateY(-100%)';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.style.transform = 'translate(-50%, -160%)';
         toast.style.opacity = '0';
       }, 3000);
-    }
+    };
 
-    window.switchTab = function(tabName) {
-      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-      
+    window.switchTab = function(tabName, navEl) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById(`${tabName}-tab`).classList.add('active');
-      event.currentTarget.classList.add('active');
+      const targetNav = navEl || document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (targetNav) targetNav.classList.add('active');
+      document.getElementById('main-scroll').scrollTop = 0;
 
-      if(tabName === 'stock') {
-        window.renderInventory();
-      } else if(tabName === 'history') {
-        window.loadHistory();
-      }
-    }
+      if (tabName === 'price') renderPriceTab();
+      if (tabName === 'in') { renderBuyItemSelect(); renderBuyCart(); renderBuyPreview(); }
+      if (tabName === 'use') renderUseItemOptions();
+      if (tabName === 'stock') renderInventory();
+      if (tabName === 'history') renderHistory();
+    };
 
     window.selectUser = function(elem, name, targetInputId) {
-      const group = elem.parentElement;
-      group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      elem.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
       elem.classList.add('active');
       document.getElementById(targetInputId).value = name;
-    }
+    };
 
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('buy-date').value = today;
-    document.getElementById('use-date').value = today;
+    // Derive unit-price history map from Firestore history docs (handles both v2 & legacy docs!)
+    function buildPriceHistoryMap() {
+      const map = {};
+      rawHistoryDocs.forEach(docObj => {
+        if (docObj.type !== 'buy') return;
+        if (!docObj.date || docObj.date <= '2000-01-02') return; // skip initial seed
+        const items = Array.isArray(docObj.items) ? docObj.items : [];
+        if (items.length === 0) return;
 
-    async function initApp() {
-      try {
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
+        // Calculate fallback allocation if legacy doc has no per-item unitPrice
+        const hasExplicitUnit = items.some(it => typeof it.unitPrice === 'number');
+        let fallbackUnits = [];
+        if (!hasExplicitUnit) {
+          const total = Number(docObj.price) || 0;
+          let weightSum = 0;
+          items.forEach(it => {
+            const lp = catalogMap[it.item]?.listPrice || 1000;
+            weightSum += lp * (Number(it.qty) || 1);
+          });
+          fallbackUnits = items.map(it => {
+            const lp = catalogMap[it.item]?.listPrice || 1000;
+            return weightSum > 0 ? Math.round(total * lp / weightSum) : 0;
+          });
+        }
 
-        await signInAnonymously(auth);
-
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            currentUser = user;
-            setupRealtimeInventory(); 
-          } else {
-            currentUser = null;
-            if(unsubscribeInventory) unsubscribeInventory();
-          }
+        items.forEach((it, idx) => {
+          const unit = hasExplicitUnit ? Number(it.unitPrice) : fallbackUnits[idx];
+          if (!unit || unit <= 0) return; // skip $0 gifts from price trend chart
+          const name = it.item;
+          if (!map[name]) map[name] = [];
+          map[name].push({
+            docId: docObj.id,
+            date: docObj.date,
+            person: docObj.buyer || 'Pei',
+            unitPrice: Math.round(unit),
+            qty: Number(it.qty) || 1,
+            note: docObj.note || `實付 ${fmtMoney(docObj.price)}`,
+            timestamp: docObj.timestamp || ''
+          });
         });
-      } catch (error) {
-        console.error("Firebase 初始化失敗:", error);
-        window.showMessage("系統連線異常，請稍後再試", true);
+      });
+
+      Object.keys(map).forEach(k => {
+        map[k].sort((a, b) => a.date.localeCompare(b.date) || a.timestamp.localeCompare(b.timestamp));
+      });
+      return map;
+    }
+
+    function filterRecordsByRange(recs, range) {
+      if (range === 'all' || recs.length === 0) return recs;
+      const now = new Date();
+      const years = range === '2y' ? 2 : 5;
+      const cutoff = new Date(now.getFullYear() - years, now.getMonth(), now.getDate());
+      const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-${String(cutoff.getDate()).padStart(2,'0')}`;
+      return recs.filter(r => r.date >= cutoffStr);
+    }
+
+    // ========= 1. 查價與歷史折線圖 =========
+    window.setPriceRange = function(r) {
+      priceRange = r;
+      selectedPointIdx = null;
+      document.querySelectorAll('#range-tabs .range-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.range === r);
+      });
+      renderPriceTab();
+    };
+
+    window.selectPriceItem = function(name) {
+      selectedPriceItem = name;
+      selectedPointIdx = null;
+      renderPriceTab();
+    };
+
+    window.focusPoint = function(idx) {
+      selectedPointIdx = idx;
+      renderPriceTab(false);
+    };
+
+    function renderPriceTab(autoScrollRight = true) {
+      const priceMap = buildPriceHistoryMap();
+      const allItems = Object.keys(priceMap).sort((a, b) => {
+        const oa = catalogMap[a]?.sortOrder ?? 999;
+        const ob = catalogMap[b]?.sortOrder ?? 999;
+        return oa - ob || a.localeCompare(b);
+      });
+
+      const pillsEl = document.getElementById('price-item-pills');
+      if (allItems.length === 0) {
+        pillsEl.innerHTML = '<div class="empty-state" style="padding:10px 0; width:100%;">尚無單價購買紀錄，可先到「買進試算」新增</div>';
+        document.getElementById('chart-item-name').textContent = '尚無資料';
+        document.getElementById('price-chart-wrap').innerHTML = '';
+        document.getElementById('price-history-rows').innerHTML = '';
+        document.getElementById('point-inspector').style.display = 'none';
+        return;
+      }
+
+      if (!priceMap[selectedPriceItem]) selectedPriceItem = allItems[0];
+
+      pillsEl.innerHTML = allItems.map(name => {
+        const short = name.replace(/^.+? - /, '');
+        return `<div class="item-pill ${name === selectedPriceItem ? 'active' : ''}" onclick="selectPriceItem('${name.replace(/'/g,"\\'")}')">${escHtml(short)}</div>`;
+      }).join('');
+
+      const fullRecs = priceMap[selectedPriceItem] || [];
+      const recs = filterRecordsByRange(fullRecs, priceRange);
+      const meta = catalogMap[selectedPriceItem] || { listPrice: 0, halfRef: null };
+
+      document.getElementById('chart-item-name').textContent = selectedPriceItem;
+      document.getElementById('chart-item-subtitle').textContent =
+        priceRange === 'all' ? `全部共 ${fullRecs.length} 筆購買紀錄` : `顯示 ${recs.length} / 全部 ${fullRecs.length} 筆`;
+      document.getElementById('kpi-min-title').textContent = priceRange === 'all' ? '歷史最低' : (priceRange === '2y' ? '近2年最低' : '近5年最低');
+
+      document.getElementById('kpi-list').textContent = meta.listPrice ? fmtMoney(meta.listPrice) : '—';
+      document.getElementById('kpi-half').textContent = meta.halfRef ? `折半券 ${fmtMoney(meta.halfRef)}` : '無折半參考';
+
+      if (recs.length === 0) {
+        document.getElementById('kpi-min').textContent = '—';
+        document.getElementById('kpi-min-sub').textContent = '此區間無紀錄';
+        document.getElementById('kpi-latest').textContent = '—';
+        document.getElementById('kpi-latest-sub').textContent = '可切換「全部」';
+        document.getElementById('price-chart-wrap').innerHTML = '<div class="empty-state">此時間區間內無購買紀錄，點右上角「全部」可查看更早歷史</div>';
+        document.getElementById('point-inspector').style.display = 'none';
+        document.getElementById('price-history-rows').innerHTML = '';
+        document.getElementById('price-record-count').textContent = '0 次';
+        return;
+      }
+
+      if (selectedPointIdx === null || selectedPointIdx >= recs.length) {
+        selectedPointIdx = recs.length - 1;
+      }
+
+      const prices = recs.map(r => r.unitPrice);
+      const minPrice = Math.min(...prices);
+      const minIdx = prices.indexOf(minPrice);
+      const latest = recs[recs.length - 1];
+      const shortYm = (dt) => dt.slice(2, 7).replace('-', '/');
+
+      document.getElementById('kpi-min').textContent = fmtMoney(minPrice);
+      document.getElementById('kpi-min-sub').textContent =
+        (meta.listPrice ? fmtDisc(minPrice, meta.listPrice) + ' · ' : '') + shortYm(recs[minIdx].date);
+      document.getElementById('kpi-latest').textContent = fmtMoney(latest.unitPrice);
+      document.getElementById('kpi-latest-sub').textContent =
+        (meta.listPrice ? fmtDisc(latest.unitPrice, meta.listPrice) + ' · ' : '') + shortYm(latest.date);
+
+      renderScrollableSVGChart(recs, meta, minIdx, autoScrollRight);
+      renderPointInspector(recs, meta, minPrice);
+      renderPriceRows(recs, meta, minPrice);
+    }
+
+    function renderScrollableSVGChart(recs, meta, minIdx, autoScrollRight) {
+      const H = 220;
+      const padT = 24, padB = 30;
+      const plotH = H - padT - padB;
+      const yAxisW = 50;
+
+      // Guarantee >= 58px per point so even 30+ records over 10 years NEVER squish!
+      const minPlotW = 300;
+      const padL = 22, padR = 26;
+      const plotW = Math.max(minPlotW, (recs.length - 1) * 58);
+      const svgW = plotW + padL + padR;
+      const isScrollable = recs.length > 7;
+
+      const allVals = recs.map(r => r.unitPrice);
+      if (meta.listPrice) allVals.push(meta.listPrice);
+      if (meta.halfRef) allVals.push(meta.halfRef);
+
+      const rawMax = Math.max(...allVals);
+      const rawMin = Math.min(...allVals);
+      const maxY = Math.ceil((rawMax * 1.12) / 100) * 100;
+      const minY = Math.max(0, Math.floor((rawMin * 0.65) / 100) * 100);
+      const spanY = Math.max(100, maxY - minY);
+
+      const xFor = (i) => recs.length === 1 ? padL + plotW / 2 : padL + (i / (recs.length - 1)) * plotW;
+      const yFor = (v) => padT + plotH - ((v - minY) / spanY) * plotH;
+
+      // Fixed left Y-axis SVG
+      let yAxisSvg = '';
+      let gridSvg = '';
+      for (let s = 0; s <= 3; s++) {
+        const val = minY + (spanY * s) / 3;
+        const y = yFor(val);
+        yAxisSvg += `<text x="${yAxisW - 6}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#9A938A">$${Math.round(val).toLocaleString()}</text>`;
+        gridSvg += `<line x1="0" y1="${y}" x2="${svgW}" y2="${y}" stroke="#EFECE7" stroke-width="1"/>`;
+      }
+
+      // Reference lines (常態定價 + 折半參考)
+      let refSvg = '';
+      if (meta.listPrice) {
+        const ly = yFor(meta.listPrice);
+        refSvg += `<line x1="0" y1="${ly}" x2="${svgW}" y2="${ly}" stroke="#C96A67" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+        refSvg += `<rect x="${svgW - 88}" y="${ly - 18}" width="84" height="16" rx="4" fill="#FCF0EF"/>`;
+        refSvg += `<text x="${svgW - 46}" y="${ly - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#C96A67">常態 ${fmtMoney(meta.listPrice)}</text>`;
+      }
+      if (meta.halfRef) {
+        const hy = yFor(meta.halfRef);
+        refSvg += `<line x1="0" y1="${hy}" x2="${svgW}" y2="${hy}" stroke="#C49562" stroke-width="1.3" stroke-dasharray="4,4"/>`;
+        refSvg += `<rect x="${svgW - 88}" y="${hy + 4}" width="84" height="16" rx="4" fill="#FBF4EB"/>`;
+        refSvg += `<text x="${svgW - 46}" y="${hy + 15}" text-anchor="middle" font-size="10" font-weight="600" fill="#B87B4B">折半 ${fmtMoney(meta.halfRef)}</text>`;
+      }
+
+      const pts = recs.map((r, i) => [xFor(i), yFor(r.unitPrice)]);
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${pts[pts.length-1][0].toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0][0].toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+      let xLabels = '';
+      let dotsSvg = '';
+      recs.forEach((r, i) => {
+        const [x, y] = pts[i];
+        const isSel = i === selectedPointIdx;
+        const isMin = i === minIdx;
+        const lbl = r.date.slice(2, 7).replace('-', '/');
+
+        xLabels += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="${isSel ? '#2D2A27' : '#9A938A'}" font-weight="${isSel ? '700' : '400'}">${lbl}</text>`;
+
+        if (isSel) {
+          dotsSvg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#D9CFC3" stroke-width="1" stroke-dasharray="3,3"/>`;
+          dotsSvg += `<circle cx="${x}" cy="${y}" r="13" fill="${isMin ? 'rgba(77,130,102,0.16)' : 'rgba(184,123,75,0.16)'}"/>`;
+        }
+        const fill = isMin ? '#4D8266' : (isSel ? '#B87B4B' : '#FFFFFF');
+        const stroke = isMin ? '#4D8266' : (isSel ? '#B87B4B' : '#8C7A6B');
+        // Larger transparent hit target for effortless mobile tapping
+        dotsSvg += `<circle cx="${x}" cy="${y}" r="16" fill="transparent" style="cursor:pointer;" onclick="focusPoint(${i})"/>`;
+        dotsSvg += `<circle cx="${x}" cy="${y}" r="${isSel ? 6.5 : 4.8}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" style="cursor:pointer;" onclick="focusPoint(${i})"/>`;
+
+        if (isSel || isMin) {
+          const labelY = isMin && !isSel ? y + 19 : (isMin && y > padT + plotH - 34 ? y - 13 : (isMin ? y + 19 : y - 13));
+          const anchor = (i === recs.length - 1) ? 'end' : (i === 0 ? 'start' : 'middle');
+          const labelX = (i === recs.length - 1) ? x + 4 : (i === 0 ? x - 4 : x);
+          dotsSvg += `<text x="${labelX}" y="${labelY}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${isMin ? '#4D8266' : '#8C5B32'}">${fmtMoney(r.unitPrice)}</text>`;
+        }
+      });
+
+      const wrap = document.getElementById('price-chart-wrap');
+      wrap.innerHTML = `
+        <div class="chart-scroll-shell">
+          <div class="chart-y-fixed">
+            <svg width="${yAxisW}" height="${H}" viewBox="0 0 ${yAxisW} ${H}">${yAxisSvg}</svg>
+          </div>
+          <div class="chart-x-scroll" id="chart-x-scroller">
+            <svg class="chart-svg" width="${svgW}" height="${H}" viewBox="0 0 ${svgW} ${H}">
+              <defs>
+                <linearGradient id="priceAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8C7A6B" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#8C7A6B" stop-opacity="0.01"/>
+                </linearGradient>
+              </defs>
+              ${gridSvg}
+              ${refSvg}
+              ${recs.length > 1 ? `<path d="${areaPath}" fill="url(#priceAreaGrad)"/>` : ''}
+              ${recs.length > 1 ? `<path d="${linePath}" fill="none" stroke="#8C7A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+              ${xLabels}
+              ${dotsSvg}
+            </svg>
+          </div>
+        </div>
+        ${isScrollable ? '<div class="scroll-hint">← 左右滑動查看更早年份 →</div>' : ''}
+      `;
+
+      const scroller = document.getElementById('chart-x-scroller');
+      if (scroller && autoScrollRight) {
+        scroller.scrollLeft = scroller.scrollWidth;
       }
     }
 
-    const getSafeId = (str) => str.trim().replace(/\//g, '-').replace(/\s/g, '');
-    const getInventoryRef = (person, item) => doc(db, 'inventory', getSafeId(`${person}_${item}`));
-    const getHistoryCol = () => collection(db, 'history');
+    function renderPointInspector(recs, meta, minPrice) {
+      const box = document.getElementById('point-inspector');
+      const r = recs[selectedPointIdx];
+      if (!r) { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      const diffMin = r.unitPrice - minPrice;
+      const badge = diffMin === 0
+        ? '<span class="pill-tag pill-green">區間最低價</span>'
+        : `<span class="pill-tag pill-gray">比最低貴 ${fmtMoney(diffMin)}</span>`;
+      const vsList = meta.listPrice
+        ? `常態 ${fmtDisc(r.unitPrice, meta.listPrice)}（省 ${fmtMoney(meta.listPrice - r.unitPrice)}/堂）`
+        : '';
 
-    window.addBuyItem = function() {
-      const itemSelect = document.getElementById('buy-item');
-      const item = itemSelect.value;
-      const qty = parseInt(document.getElementById('buy-qty').value);
-
-      if (!item) return window.showMessage("請選擇療程項目", true);
-      if (!qty || qty <= 0) return window.showMessage("請填寫正確的數量", true);
-
-      const existingItem = buyCart.find(i => i.item === item);
-      if (existingItem) {
-        existingItem.qty += qty;
-      } else {
-        buyCart.push({ item, qty });
-      }
-
-      itemSelect.value = "";
-      document.getElementById('buy-qty').value = "1";
-      window.renderCart();
+      box.innerHTML = `
+        <div class="point-inspector-top">
+          <div><strong>${escHtml(r.date)}</strong> · ${escHtml(r.person)} · ${r.qty} 堂 ${badge}</div>
+          <div class="point-price-big">${fmtMoney(r.unitPrice)}<span style="font-size:11px; font-weight:500;">/堂</span></div>
+        </div>
+        <div style="color:var(--secondary-text); font-size:12.5px;">${escHtml(r.note)}</div>
+        ${vsList ? `<div style="color:var(--green-color); font-size:12px; font-weight:600; margin-top:3px;">${vsList}</div>` : ''}
+      `;
     }
 
-    window.removeBuyItem = function(index) {
-      buyCart.splice(index, 1);
-      window.renderCart();
-    }
-
-    window.renderCart = function() {
-      const container = document.getElementById('buy-cart-list');
-      container.innerHTML = '';
-      
-      buyCart.forEach((cartItem, index) => {
-        container.innerHTML += `
-          <div class="cart-item">
-            <div>
-              <span class="cart-item-name">${cartItem.item}</span>
-              <span class="cart-item-qty">x ${cartItem.qty}</span>
+    function renderPriceRows(recs, meta, minPrice) {
+      document.getElementById('price-record-count').textContent = `共 ${recs.length} 次`;
+      const container = document.getElementById('price-history-rows');
+      container.innerHTML = recs.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => {
+        const isMin = r.unitPrice === minPrice;
+        const isSel = i === selectedPointIdx;
+        return `
+          <div class="price-row ${isSel ? 'selected-row' : ''}" onclick="focusPoint(${i})">
+            <div class="price-row-left">
+              <div class="price-row-date">${escHtml(r.date)} ｜ ${escHtml(r.person)} ｜ ${r.qty} 堂 ${isMin ? '<span class="pill-tag pill-green">最低</span>' : ''}</div>
+              <div class="price-row-note">${escHtml(r.note)}</div>
             </div>
-            <span class="cart-item-del" onclick="removeBuyItem(${index})">✕</span>
+            <div class="price-row-right">
+              <div class="price-row-val" style="color:${isMin ? 'var(--green-color)' : 'var(--primary-text)'}">${fmtMoney(r.unitPrice)}</div>
+              <div class="price-row-disc">${meta.listPrice ? fmtDisc(r.unitPrice, meta.listPrice) : ''}</div>
+            </div>
           </div>
         `;
-      });
+      }).join('');
     }
+
+    // ========= 2. 買進試算與入帳 =========
+    function renderBuyItemSelect() {
+      const sel = document.getElementById('buy-item');
+      const cur = sel.value;
+      const sorted = Object.values(catalogMap).sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.itemName.localeCompare(b.itemName));
+      sel.innerHTML = '<option value="" disabled selected>選擇療程項目</option>' +
+        sorted.map(c => `<option value="${escHtml(c.itemName)}">${escHtml(c.itemName)} (定價 ${fmtMoney(c.listPrice)})</option>`).join('');
+      if (cur) sel.value = cur;
+    }
+
+    window.addBuyItem = function() {
+      const sel = document.getElementById('buy-item');
+      const item = sel.value;
+      const qty = parseInt(document.getElementById('buy-qty').value);
+      if (!item) return window.showMessage("請先選擇療程項目", true);
+      if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
+
+      const ex = buyCart.find(c => c.item === item);
+      if (ex) ex.qty += qty;
+      else buyCart.push({ item, qty, mode: 'ratio', fixedPrice: catalogMap[item]?.listPrice || 1000 });
+
+      sel.value = '';
+      document.getElementById('buy-qty').value = '1';
+      renderBuyCart();
+      window.renderBuyPreview();
+    };
+
+    window.setCartMode = function(idx, mode) {
+      buyCart[idx].mode = mode;
+      if (mode === 'fixed' && !buyCart[idx].fixedPrice) {
+        buyCart[idx].fixedPrice = Math.min(2000, catalogMap[buyCart[idx].item]?.listPrice || 1000);
+      }
+      renderBuyCart();
+      window.renderBuyPreview();
+    };
+
+    window.setCartFixed = function(idx, val) {
+      buyCart[idx].fixedPrice = Math.max(0, parseInt(val) || 0);
+      window.renderBuyPreview();
+    };
+
+    window.removeBuyItem = function(idx) {
+      buyCart.splice(idx, 1);
+      renderBuyCart();
+      window.renderBuyPreview();
+    };
+
+    function renderBuyCart() {
+      const el = document.getElementById('buy-cart-list');
+      if (buyCart.length === 0) {
+        el.innerHTML = '<div style="text-align:center; color:var(--muted-text); font-size:13px; padding:10px 0;">尚未加入套組明細</div>';
+        return;
+      }
+      el.innerHTML = buyCart.map((c, idx) => `
+        <div class="cart-card">
+          <div class="cart-top">
+            <div>
+              <span class="cart-name">${escHtml(c.item)}</span>
+              <span class="cart-qty">× ${c.qty} 堂</span>
+            </div>
+            <span class="cart-del" onclick="removeBuyItem(${idx})">✕</span>
+          </div>
+          <div class="mode-pills">
+            <span style="font-size:11.5px; color:var(--secondary-text);">攤提：</span>
+            <button type="button" class="mode-btn ${c.mode==='ratio'?'active':''}" onclick="setCartMode(${idx},'ratio')">依定價比例</button>
+            <button type="button" class="mode-btn ${c.mode==='free'?'active':''}" onclick="setCartMode(${idx},'free')">贈品 $0</button>
+            <button type="button" class="mode-btn ${c.mode==='fixed'?'active':''}" onclick="setCartMode(${idx},'fixed')">指定單價</button>
+            ${c.mode==='fixed' ? `<input type="number" class="fixed-input" value="${c.fixedPrice}" oninput="setCartFixed(${idx}, this.value)">` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function computeAllocation() {
+      const gross = parseInt(document.getElementById('buy-gross').value) || 0;
+      const discount = parseInt(document.getElementById('buy-discount').value) || 0;
+      const net = Math.max(0, gross - discount);
+
+      let fixedSum = 0;
+      let ratioWeightSum = 0;
+      buyCart.forEach(c => {
+        if (c.mode === 'fixed') fixedSum += c.fixedPrice * c.qty;
+        if (c.mode === 'ratio') ratioWeightSum += (catalogMap[c.item]?.listPrice || 1000) * c.qty;
+      });
+      const remForRatio = Math.max(0, net - fixedSum);
+
+      const results = buyCart.map(c => {
+        const listPrice = catalogMap[c.item]?.listPrice || 0;
+        let unit = 0;
+        if (c.mode === 'free') unit = 0;
+        else if (c.mode === 'fixed') unit = c.fixedPrice;
+        else unit = ratioWeightSum > 0 ? (remForRatio * (listPrice || 1000) / ratioWeightSum) : 0;
+        return { ...c, unitPrice: Math.round(unit), listPrice };
+      });
+      return { gross, discount, net, results };
+    }
+
+    window.renderBuyPreview = function() {
+      const wrap = document.getElementById('buy-calc-preview');
+      if (buyCart.length === 0) {
+        wrap.innerHTML = '<div style="font-size:13px; color:var(--secondary-text); text-align:center;">加入療程明細與金額後，會即時算出單堂價與歷史比價</div>';
+        return;
+      }
+      const { net, results } = computeAllocation();
+      const totalList = results.reduce((s, r) => s + (r.mode === 'free' ? 0 : r.listPrice * r.qty), 0);
+      const overallDisc = totalList > 0 ? fmtDisc(net, totalList) : '';
+      const priceMap = buildPriceHistoryMap();
+
+      wrap.innerHTML = `
+        <div class="calc-preview-title">
+          <span>即時攤提比價（實付 ${fmtMoney(net)}）</span>
+          ${overallDisc ? `<span class="pill-tag pill-gold">整體約 ${overallDisc}</span>` : ''}
+        </div>
+        ${results.map(r => {
+          const hist = priceMap[r.item] || [];
+          const minH = hist.length ? Math.min(...hist.map(h => h.unitPrice)) : null;
+          let badge = '';
+          if (r.mode === 'free') {
+            badge = '<span class="pill-tag pill-green">不攤提贈品</span>';
+          } else if (minH !== null) {
+            const diff = r.unitPrice - minH;
+            if (diff < 0) badge = `<span class="pill-tag pill-green">破歷史低點省 ${fmtMoney(-diff)}</span>`;
+            else if (diff === 0) badge = '<span class="pill-tag pill-green">追平歷史最低</span>';
+            else badge = `<span class="pill-tag pill-red">比最低貴 ${fmtMoney(diff)}</span>`;
+          }
+          const discTxt = r.listPrice && r.mode !== 'free'
+            ? `常態 ${fmtDisc(r.unitPrice, r.listPrice)} (原${fmtMoney(r.listPrice)})`
+            : (r.mode === 'free' ? '贈品計 $0' : '未設定常態價');
+          return `
+            <div class="calc-item-row">
+              <div>
+                <div class="calc-item-left">${escHtml(r.item)} × ${r.qty}</div>
+                <div class="calc-item-sub">${discTxt} ${badge}</div>
+              </div>
+              <div class="calc-item-right">
+                <div class="calc-unit-price">${fmtMoney(r.unitPrice)}<span style="font-size:11px; font-weight:500;">/堂</span></div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    };
 
     window.submitBuy = async function() {
       if (!currentUser) return window.showMessage("尚未完成登入，請稍候", true);
       if (buyCart.length === 0) return window.showMessage("請先加入購買明細", true);
-      
-      const price = parseInt(document.getElementById('buy-price').value);
-      if (isNaN(price) || price < 0) return window.showMessage("請輸入正確的總金額", true);
+
+      const { gross, discount, net, results } = computeAllocation();
+      if (isNaN(gross) || gross < 0) return window.showMessage("請輸入正確的總金額", true);
 
       const buyer = document.getElementById('buy-name').value;
       const date = document.getElementById('buy-date').value;
+      const note = document.getElementById('buy-note').value.trim();
 
       const btn = document.getElementById('btn-buy');
       btn.disabled = true;
@@ -580,78 +1538,108 @@
 
       try {
         await addDoc(getHistoryCol(), {
-          type: "buy", buyer, items: buyCart, price, date, timestamp: new Date().toISOString(),
-          uid: currentUser.uid 
+          type: "buy",
+          buyer,
+          date,
+          grossPrice: gross,
+          discount,
+          price: net,
+          note,
+          items: results.map(r => ({
+            item: r.item,
+            qty: r.qty,
+            mode: r.mode,
+            unitPrice: r.unitPrice,
+            listPrice: r.listPrice
+          })),
+          timestamp: new Date().toISOString(),
+          uid: currentUser.uid
         });
 
-        for (const cartItem of buyCart) {
-          const invRef = getInventoryRef(buyer, cartItem.item);
+        for (const r of results) {
+          const invRef = getInventoryRef(buyer, r.item);
           const invSnap = await getDoc(invRef);
-          
           if (invSnap.exists()) {
-            await updateDoc(invRef, { remaining: increment(cartItem.qty) });
+            await updateDoc(invRef, { remaining: increment(r.qty) });
           } else {
-            await setDoc(invRef, { person: buyer, itemName: cartItem.item, remaining: cartItem.qty });
+            await setDoc(invRef, { person: buyer, itemName: r.item, remaining: r.qty });
           }
         }
 
-        window.showMessage(`✅ ${buyer} 成功購買 ${buyCart.length} 項療程，總計 $${price}`);
+        window.showMessage(`✅ ${buyer} 已紀錄 ${results.length} 項療程，實付 ${fmtMoney(net)}`);
         buyCart = [];
-        window.renderCart();
-        document.getElementById('buy-price').value = '';
-        
+        renderBuyCart();
+        document.getElementById('buy-gross').value = '';
+        document.getElementById('buy-discount').value = '0';
+        document.getElementById('buy-note').value = '';
+        window.renderBuyPreview();
       } catch (e) {
         console.error(e);
         window.showMessage("紀錄失敗，請檢查網路連線", true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "紀錄購買";
+        btn.textContent = "確認紀錄購買";
       }
-    }
+    };
+
+    // ========= 3. 使用課程 =========
+    window.renderUseItemOptions = function() {
+      const owner = document.getElementById('use-owner').value;
+      const sel = document.getElementById('use-item');
+      const cur = sel.value;
+      const entries = Object.entries(realtimeInventory[owner] || {})
+        .filter(([_, v]) => v > 0)
+        .sort(([a], [b]) => (catalogMap[a]?.sortOrder ?? 999) - (catalogMap[b]?.sortOrder ?? 999) || a.localeCompare(b));
+
+      if (entries.length === 0) {
+        sel.innerHTML = `<option value="" disabled selected>${owner} 目前無剩餘療程</option>`;
+        return;
+      }
+      sel.innerHTML = '<option value="" disabled selected>請選擇要扣除的療程</option>' +
+        entries.map(([k, v]) => `<option value="${escHtml(k)}">${escHtml(k)}（剩 ${v} 堂）</option>`).join('');
+      if (cur && realtimeInventory[owner]?.[cur] > 0) sel.value = cur;
+    };
 
     window.submitUse = async function() {
       if (!currentUser) return window.showMessage("尚未完成登入，請稍候", true);
-
       const name = document.getElementById('use-name').value;
-      const owner = document.getElementById('use-owner').value; // 新增：扣除對象
-      const itemSelect = document.getElementById('use-item');
-      const item = itemSelect.value;
+      const owner = document.getElementById('use-owner').value;
+      const item = document.getElementById('use-item').value;
       const qty = parseInt(document.getElementById('use-qty').value);
       const date = document.getElementById('use-date').value;
 
-      if(!item) return window.showMessage("請選擇要使用的療程項目", true);
-      if(!qty || qty <= 0) return window.showMessage("請輸入正確的使用堂數", true);
+      if (!item) return window.showMessage("請選擇要使用的療程項目", true);
+      if (!qty || qty <= 0) return window.showMessage("請輸入正確的使用堂數", true);
 
       const btn = document.getElementById('btn-use');
       btn.disabled = true;
       btn.textContent = "處理中...";
 
       try {
-        // 向資料庫扣除時，對準 owner (扣除課程帳戶)
         const invRef = getInventoryRef(owner, item);
         const invSnap = await getDoc(invRef);
-
         if (!invSnap.exists() || invSnap.data().remaining < qty) {
-          window.showMessage(`⚠️ ${owner} 的該項目剩餘堂數不足！`, true);
-          btn.disabled = false;
-          btn.textContent = "紀錄使用";
+          window.showMessage(`⚠️ ${owner} 的「${item}」剩餘堂數不足！`, true);
           return;
         }
 
-        // 紀錄歷史：記錄 user (實際使用者) 以及 owner (扣除誰的帳戶)
         await addDoc(getHistoryCol(), {
-          type: "use", user: name, owner: owner, item, quantity: qty, date, timestamp: new Date().toISOString(),
-          uid: currentUser.uid 
+          type: "use",
+          user: name,
+          owner,
+          item,
+          quantity: qty,
+          date,
+          timestamp: new Date().toISOString(),
+          uid: currentUser.uid
         });
-
         await updateDoc(invRef, { remaining: increment(-qty) });
-        
-        let msg = name === owner ? `✅ ${name} 成功使用 ${item} ${qty} 堂` : `✅ ${name} 成功使用 ${item} ${qty} 堂 (扣除 ${owner})`;
-        window.showMessage(msg);
-        
-        itemSelect.value = "";
-        document.getElementById('use-qty').value = "1";
 
+        const msg = name === owner
+          ? `✅ ${name} 已使用 ${item} ${qty} 堂`
+          : `✅ ${name} 已使用 ${item} ${qty} 堂（扣除 ${owner}）`;
+        window.showMessage(msg);
+        document.getElementById('use-qty').value = "1";
       } catch (e) {
         console.error(e);
         window.showMessage("扣除失敗，請檢查網路連線", true);
@@ -659,142 +1647,301 @@
         btn.disabled = false;
         btn.textContent = "紀錄使用";
       }
-    }
+    };
 
-    window.loadHistory = async function() {
-      if (!currentUser) return;
-      
-      const container = document.getElementById('history-list-container');
-      container.innerHTML = '<div class="empty-state">載入歷史資料中...</div>';
-
-      try {
-        const querySnapshot = await getDocs(getHistoryCol());
-        let historyList = [];
-
-        querySnapshot.forEach(docSnap => {
-          const data = docSnap.data();
-          if (data.type === 'use') {
-            historyList.push({
-              type: 'use',
-              date: data.date,
-              person: data.user,
-              owner: data.owner || data.user, // 相容舊資料，若無 owner 則視為 user 本人
-              item: data.item,
-              qty: -data.quantity, 
-              timestamp: data.timestamp
-            });
-          } else if (data.type === 'buy') {
-            if (data.items && Array.isArray(data.items)) {
-              data.items.forEach(i => {
-                historyList.push({
-                  type: 'buy',
-                  date: data.date,
-                  person: data.buyer,
-                  item: i.item,
-                  qty: i.qty, 
-                  timestamp: data.timestamp
-                });
-              });
-            }
-          }
-        });
-
-        historyList.sort((a, b) => {
-          if (a.date > b.date) return -1;
-          if (a.date < b.date) return 1;
-          if (a.timestamp > b.timestamp) return -1;
-          if (a.timestamp < b.timestamp) return 1;
-          return 0;
-        });
-
-        container.innerHTML = '';
-        if (historyList.length === 0) {
-          container.innerHTML = '<div class="empty-state">目前無任何歷史紀錄</div>';
-          return;
-        }
-
-        historyList.forEach(record => {
-          const isPositive = record.qty > 0;
-          const qtyText = isPositive ? `+${record.qty}` : `${record.qty}`;
-          const qtyClass = isPositive ? 'qty-positive' : 'qty-negative';
-          
-          // 如果是使用紀錄，且使用者與扣除帳戶不同，顯示跨人扣除提示
-          let displayPersonText = record.person;
-          if (record.type === 'use' && record.owner && record.owner !== record.person) {
-            displayPersonText = `${record.person} <span style="font-size:11px; opacity:0.8;">(扣 ${record.owner})</span>`;
-          }
-          
-          container.innerHTML += `
-            <div class="history-item">
-              <div class="history-info">
-                <span class="history-date">${record.date} ｜ ${displayPersonText}</span>
-                <span class="history-main">${record.item}</span>
-              </div>
-              <span class="history-qty ${qtyClass}">${qtyText}</span>
-            </div>
-          `;
-        });
-
-      } catch (error) {
-        console.error("讀取歷史紀錄失敗:", error);
-        container.innerHTML = '<div class="empty-state">載入失敗，請稍後再試</div>';
+    // ========= 4. 剩餘庫存 =========
+    window.jumpToPrice = function(name) {
+      const priceMap = buildPriceHistoryMap();
+      if (priceMap[name] && priceMap[name].length > 0) {
+        selectedPriceItem = name;
+        selectedPointIdx = null;
+        window.switchTab('price');
+      } else {
+        window.showMessage(`「${name}」尚無付費單價歷史`);
       }
     };
 
-    function setupRealtimeInventory() {
+    function renderInventory() {
+      const container = document.getElementById('inventory-list');
+      const priceMap = buildPriceHistoryMap();
+      const users = [
+        { key: "Pei", label: "Pei（佩）的剩餘療程" },
+        { key: "Guan", label: "Guan（冠）的剩餘療程" }
+      ];
+
+      container.innerHTML = users.map(u => {
+        const entries = Object.entries(realtimeInventory[u.key] || {})
+          .filter(([_, qty]) => qty > 0)
+          .sort(([a], [b]) => (catalogMap[a]?.sortOrder ?? 999) - (catalogMap[b]?.sortOrder ?? 999) || a.localeCompare(b));
+
+        const rowsHtml = entries.length === 0
+          ? '<div class="empty-state" style="padding:14px 0;">目前無剩餘療程</div>'
+          : entries.map(([name, qty]) => {
+              const hist = priceMap[name];
+              const metaTxt = hist && hist.length
+                ? `最近 ${fmtMoney(hist[hist.length-1].unitPrice)}/堂 · 點看折線圖 ›`
+                : '贈品或尚無單價紀錄';
+              return `
+                <div class="list-item" onclick="jumpToPrice('${name.replace(/'/g,"\\'")}')">
+                  <div class="list-item-left">
+                    <span class="title">${escHtml(name)}</span>
+                    <span class="meta">${metaTxt}</span>
+                  </div>
+                  <span class="count">${qty} 堂</span>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div class="card">
+            <div style="font-size:15px; font-weight:700; color:var(--accent-dark); border-bottom:1.5px solid var(--border-color); padding-bottom:10px; margin-bottom:2px; display:flex; justify-content:space-between;">
+              <span>${u.label}</span>
+              <span style="font-size:12px; color:var(--secondary-text); font-weight:500;">${entries.length} 項</span>
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========= 5. 歷史紀錄（含單價、篩選、刪除回補） =========
+    window.setHistoryFilter = function(el, f) {
+      el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      historyFilter = f;
+      renderHistory();
+    };
+
+    window.deleteHistoryRecord = async function(docId) {
+      const target = rawHistoryDocs.find(d => d.id === docId);
+      if (!target) return;
+      if (!confirm(`確定要刪除 ${target.date} 的這筆紀錄並自動回補／扣回庫存嗎？`)) return;
+
+      try {
+        if (target.source !== 'sheet_history') {
+          if (target.type === 'use') {
+            const owner = target.owner || target.user;
+            const invRef = getInventoryRef(owner, target.item);
+            await updateDoc(invRef, { remaining: increment(Number(target.quantity) || 0) });
+          } else if (target.type === 'buy' && Array.isArray(target.items)) {
+            for (const it of target.items) {
+              const invRef = getInventoryRef(target.buyer, it.item);
+              const snap = await getDoc(invRef);
+              if (snap.exists()) {
+                const cur = Number(snap.data().remaining) || 0;
+                const next = Math.max(0, cur - (Number(it.qty) || 0));
+                await updateDoc(invRef, { remaining: next });
+              }
+            }
+          }
+        }
+        await deleteDoc(doc(db, 'history', docId));
+        window.showMessage("✅ 已刪除紀錄並同步更新庫存");
+      } catch (e) {
+        console.error(e);
+        window.showMessage("刪除失敗，請稍後再試", true);
+      }
+    };
+
+    function renderHistory() {
+      const container = document.getElementById('history-list-container');
+      const sorted = [...rawHistoryDocs]
+        .filter(d => d.date && d.date > '2000-01-02')
+        .filter(d => {
+          if (historyFilter === 'all') return true;
+          if (historyFilter === 'buy') return d.type === 'buy';
+          if (historyFilter === 'use') return d.type === 'use';
+          return (d.buyer === historyFilter || d.user === historyFilter);
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.timestamp || '').localeCompare(a.timestamp || ''));
+
+      if (sorted.length === 0) {
+        container.innerHTML = '<div class="empty-state">此篩選條件下尚無紀錄</div>';
+        return;
+      }
+
+      container.innerHTML = sorted.map(d => {
+        if (d.type === 'use') {
+          const owner = d.owner || d.user;
+          const personTxt = owner !== d.user
+            ? `${escHtml(d.user)} <span class="pill-tag pill-gray">扣 ${escHtml(owner)}</span>`
+            : escHtml(d.user);
+          return `
+            <div class="history-item">
+              <div class="history-info">
+                <div class="history-date">${escHtml(d.date)} ｜ ${personTxt}</div>
+                <div class="history-main">${escHtml(d.item)}</div>
+              </div>
+              <div class="history-right">
+                <div class="qty-negative">-${d.quantity} 堂</div>
+                <button type="button" class="history-del-btn" onclick="deleteHistoryRecord('${d.id}')">刪除</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const items = Array.isArray(d.items) ? d.items : [];
+          const lines = items.map(it => {
+            const lp = it.listPrice || catalogMap[it.item]?.listPrice || 0;
+            const up = typeof it.unitPrice === 'number'
+              ? it.unitPrice
+              : (items.length === 1 && it.qty ? Math.round((Number(d.price)||0) / it.qty) : null);
+            const priceDetail = up === 0
+              ? '贈品 $0'
+              : (up ? `${fmtMoney(up)}/堂${lp ? ` (${fmtDisc(up, lp)})` : ''}` : '');
+            return `<div style="margin-top:2px;">${escHtml(it.item)} × ${it.qty} ${priceDetail ? `<span style="color:var(--gold-color); font-size:12px; font-weight:600;">· ${priceDetail}</span>` : ''}</div>`;
+          }).join('');
+          const tag = d.source === 'sheet_history' ? '<span class="pill-tag pill-gray">歷史匯入</span>' : '';
+          return `
+            <div class="history-item">
+              <div class="history-info">
+                <div class="history-date">${escHtml(d.date)} ｜ ${escHtml(d.buyer)} ${tag}</div>
+                <div class="history-main">${lines}</div>
+                ${d.note ? `<div class="history-note">${escHtml(d.note)}</div>` : ''}
+              </div>
+              <div class="history-right">
+                <div class="qty-positive">${fmtMoney(d.price)}</div>
+                ${d.discount > 0 ? `<div class="history-price">折 ${fmtMoney(d.discount)}</div>` : ''}
+                ${d.source !== 'sheet_history' ? `<button type="button" class="history-del-btn" onclick="deleteHistoryRecord('${d.id}')">刪除</button>` : ''}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    // ========= 6. 常態定價表管理 Modal =========
+    window.openCatalogModal = function() {
+      renderCatalogEditList();
+      document.getElementById('catalog-modal').classList.add('open');
+    };
+    window.closeCatalogModal = function() {
+      document.getElementById('catalog-modal').classList.remove('open');
+    };
+
+    function renderCatalogEditList() {
+      const sorted = Object.values(catalogMap).sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.itemName.localeCompare(b.itemName));
+      document.getElementById('catalog-edit-list').innerHTML = sorted.map(c => `
+        <div class="cat-edit-row">
+          <div style="font-size:13.5px; font-weight:600; flex:1;">${escHtml(c.itemName)}</div>
+          <input type="number" class="cat-mini-input" value="${c.listPrice || ''}" placeholder="定價" onchange="updateCatalogField('${c.itemName.replace(/'/g,"\\'")}', 'listPrice', this.value)">
+          <input type="number" class="cat-mini-input" value="${c.halfRef || ''}" placeholder="折半" onchange="updateCatalogField('${c.itemName.replace(/'/g,"\\'")}', 'halfRef', this.value)">
+        </div>
+      `).join('');
+    }
+
+    window.updateCatalogField = async function(itemName, field, rawVal) {
       if (!currentUser) return;
-      
-      const invCol = collection(db, 'inventory');
-      
-      unsubscribeInventory = onSnapshot(invCol, (snapshot) => {
-        realtimeInventoryState = { "Pei": {}, "Guan": {} };
-        
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          if (realtimeInventoryState[data.person]) {
-            realtimeInventoryState[data.person][data.itemName] = data.remaining;
+      const val = rawVal === '' ? null : Math.max(0, parseInt(rawVal) || 0);
+      const cur = catalogMap[itemName] || { itemName, category: itemName.split(' - ')[0] || '其他', listPrice: 0, halfRef: null, sortOrder: 100 };
+      const updated = { ...cur, [field]: val };
+      try {
+        await setDoc(getCatalogRef(itemName), updated);
+        window.showMessage(`✅ 已更新「${itemName}」定價`);
+      } catch (e) {
+        console.error(e);
+        window.showMessage("更新定價失敗", true);
+      }
+    };
+
+    window.addCatalogItem = async function() {
+      if (!currentUser) return;
+      const grp = document.getElementById('new-cat-group').value;
+      const rawName = document.getElementById('new-cat-name').value.trim();
+      const listPrice = parseInt(document.getElementById('new-cat-list').value) || 0;
+      const halfVal = document.getElementById('new-cat-half').value.trim();
+      const halfRef = halfVal === '' ? (listPrice > 0 ? Math.round(listPrice / 2) : null) : parseInt(halfVal);
+
+      if (!rawName) return window.showMessage("請輸入療程名稱", true);
+      const fullName = rawName.includes(' - ') ? rawName : `${grp} - ${rawName}`;
+      try {
+        await setDoc(getCatalogRef(fullName), {
+          itemName: fullName,
+          category: grp,
+          listPrice,
+          halfRef,
+          sortOrder: 100
+        });
+        document.getElementById('new-cat-name').value = '';
+        document.getElementById('new-cat-list').value = '';
+        document.getElementById('new-cat-half').value = '';
+        window.showMessage(`✅ 已新增「${fullName}」`);
+      } catch (e) {
+        console.error(e);
+        window.showMessage("新增失敗", true);
+      }
+    };
+
+    // ========= Firebase Init & Realtime Subscriptions =========
+    function setupListeners() {
+      if (unsubCat) unsubCat();
+      if (unsubInv) unsubInv();
+      if (unsubHist) unsubHist();
+
+      unsubCat = onSnapshot(collection(db, 'catalog'), (snap) => {
+        if (!snap.empty) {
+          const next = {};
+          snap.forEach(d => {
+            const data = d.data();
+            if (data.itemName) next[data.itemName] = data;
+          });
+          catalogMap = next;
+        }
+        renderBuyItemSelect();
+        renderPriceTab(false);
+        renderCatalogEditList();
+        window.renderBuyPreview();
+      });
+
+      unsubInv = onSnapshot(collection(db, 'inventory'), (snap) => {
+        realtimeInventory = { Pei: {}, Guan: {} };
+        snap.forEach(d => {
+          const data = d.data();
+          if (realtimeInventory[data.person]) {
+            realtimeInventory[data.person][data.itemName] = Number(data.remaining) || 0;
           }
         });
+        renderInventory();
+        window.renderUseItemOptions();
+      });
 
-        window.renderInventory();
-      }, (error) => {
-        console.error("讀取失敗:", error);
+      unsubHist = onSnapshot(collection(db, 'history'), (snap) => {
+        rawHistoryDocs = [];
+        snap.forEach(d => rawHistoryDocs.push({ id: d.id, ...d.data() }));
+        renderPriceTab(true);
+        renderInventory();
+        renderHistory();
+        window.renderBuyPreview();
+      }, (err) => {
+        console.error("讀取歷史失敗:", err);
         window.showMessage("資料載入失敗，請重新整理", true);
       });
     }
 
-    window.renderInventory = function() {
-      const container = document.getElementById('inventory-list');
-      container.innerHTML = '';
-      
-      const itemsOrder = ["美療 - AB酸", "美療 - 超音波導入", "育髮 - 養護", "雷射 - 保養型雷射"];
-      const users = ["Pei", "Guan"];
-      
-      users.forEach(user => {
-        let cardHtml = `
-          <div class="card" style="margin-bottom: 16px;">
-            <h3 style="margin: 0 0 16px 0; font-size: 16px; color: var(--accent-color); border-bottom: 2px solid #EAEAEA; padding-bottom: 8px;">
-              ${user} 的剩餘療程
-            </h3>
-        `;
-        
-        itemsOrder.forEach((itemName) => {
-          const remaining = realtimeInventoryState[user][itemName] || 0;
-          cardHtml += `
-            <div class="list-item">
-              <span class="title">${itemName}</span>
-              <span class="count">${remaining} 堂</span>
-            </div>
-          `;
+    async function initApp() {
+      const today = getLocalToday();
+      document.getElementById('buy-date').value = today;
+      document.getElementById('use-date').value = today;
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        await signInAnonymously(auth);
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            currentUser = user;
+            setupListeners();
+          } else {
+            currentUser = null;
+          }
         });
-        
-        cardHtml += `</div>`;
-        container.innerHTML += cardHtml;
-      });
+      } catch (e) {
+        console.error("Firebase 初始化失敗:", e);
+        window.showMessage("系統連線異常，請稍後再試", true);
+      }
     }
 
     initApp();
-
   </script>
 </body>
 </html>
