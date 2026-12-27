@@ -83,35 +83,70 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
-      gap: 10px;
+      padding: 0 14px;
+      gap: 8px;
     }
 
     .header-logo {
-      height: 21px;
+      height: 20px;
       width: auto;
       display: block;
-      max-width: calc(100% - 92px);
+      max-width: 175px;
       object-fit: contain;
     }
 
-    .header-action {
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .header-btn {
       background: var(--bg-color);
       border: 1px solid var(--border-color);
       color: var(--accent-dark);
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .user-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      color: var(--primary-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px 4px 5px;
       border-radius: 999px;
       cursor: pointer;
     }
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-color);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
     .scroll-area {
       flex: 1;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding-top: calc(env(safe-area-inset-top, 0px) + 60px + 14px);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 60px + 12px);
       padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
     }
 
@@ -145,6 +180,89 @@
       margin: 0 auto;
     }
 
+    /* Auth / Gate screens */
+    .auth-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 140px);
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .auth-screen.active { display: flex; }
+    .auth-card {
+      width: 100%;
+      max-width: 380px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      padding: 32px 24px;
+      box-shadow: 0 8px 28px rgba(45, 38, 30, 0.06);
+    }
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid #D8D3CC;
+      color: var(--primary-text);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .google-btn:active { background: var(--bg-color); }
+
+    /* Admin Persona Switcher Bar */
+    .admin-bar {
+      display: none;
+      background: linear-gradient(135deg, #FBF6EE 0%, #F4E9DA 100%);
+      border: 1px solid #DFC8AB;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .admin-bar.visible { display: block; }
+    .admin-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-color);
+      margin-bottom: 8px;
+    }
+    .persona-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .persona-pills::-webkit-scrollbar { display: none; }
+    .persona-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #FFFFFF;
+      border: 1px solid #E2D2BC;
+      color: var(--accent-dark);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .persona-pill.active {
+      background: var(--gold-color);
+      border-color: var(--gold-color);
+      color: #FFFFFF;
+    }
+
     .tab-content { display: none; animation: fadeIn 0.22s ease; }
     .tab-content.active { display: block; }
     @keyframes fadeIn {
@@ -160,6 +278,14 @@
       border: 1px solid rgba(235, 231, 225, 0.75);
       margin-bottom: 14px;
     }
+    .card.card-gold {
+      background: linear-gradient(180deg, #FFFCF7 0%, #FBF5EC 100%);
+      border-color: #E3CCA9;
+    }
+    .card.card-warn {
+      background: linear-gradient(180deg, #FFFDFC 0%, #FDF2F1 100%);
+      border-color: #ECCACA;
+    }
 
     .section-label {
       font-size: 12px;
@@ -174,12 +300,7 @@
     }
 
     /* Item Pill Selector on Price Tab */
-    .item-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 14px;
-    }
+    .item-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
     .item-pill {
       padding: 7px 13px;
       border-radius: 999px;
@@ -189,7 +310,6 @@
       border: 1px solid var(--border-color);
       color: var(--secondary-text);
       cursor: pointer;
-      transition: all 0.18s;
     }
     .item-pill.active {
       background: var(--accent-color);
@@ -217,7 +337,6 @@
       font-weight: 600;
       color: var(--secondary-text);
       cursor: pointer;
-      transition: all 0.15s;
     }
     .range-btn.active {
       background: #FFFFFF;
@@ -226,12 +345,7 @@
     }
 
     /* KPI 3-column grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-      margin: 12px 0 14px 0;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 12px 0 14px 0; }
     .kpi-box {
       background: var(--bg-color);
       border: 1px solid var(--border-color);
@@ -239,100 +353,30 @@
       padding: 10px 8px;
       text-align: center;
     }
-    .kpi-box.highlight-low {
-      background: var(--green-soft);
-      border-color: #CCE2D5;
-    }
-    .kpi-box.highlight-latest {
-      background: var(--gold-soft);
-      border-color: #EBD8C1;
-    }
-    .kpi-title {
-      font-size: 11px;
-      color: var(--secondary-text);
-      margin-bottom: 3px;
-    }
-    .kpi-val {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--primary-text);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
+    .kpi-box.highlight-low { background: var(--green-soft); border-color: #CCE2D5; }
+    .kpi-box.highlight-latest { background: var(--gold-soft); border-color: #EBD8C1; }
+    .kpi-title { font-size: 11px; color: var(--secondary-text); margin-bottom: 3px; }
+    .kpi-val { font-size: 18px; font-weight: 700; color: var(--primary-text); font-variant-numeric: tabular-nums; line-height: 1.2; }
     .kpi-box.highlight-low .kpi-val { color: var(--green-color); }
     .kpi-box.highlight-latest .kpi-val { color: var(--gold-color); }
-    .kpi-sub {
-      font-size: 11px;
-      color: var(--secondary-text);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .kpi-sub { font-size: 11px; color: var(--secondary-text); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Chart Area (supports fixed Y-axis + horizontal scrolling when many records!) */
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .chart-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--primary-text);
-    }
-    .chart-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--secondary-text);
-      margin-bottom: 8px;
-      align-items: center;
-    }
-    .legend-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .legend-line {
-      width: 14px;
-      height: 2px;
-      display: inline-block;
-    }
+    /* Chart Area */
+    .chart-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .chart-title { font-size: 16px; font-weight: 700; color: var(--primary-text); }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--secondary-text); margin-bottom: 8px; align-items: center; }
+    .legend-dot { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-line { width: 14px; height: 2px; display: inline-block; }
     .legend-line.dashed-list { border-top: 2px dashed #C96A67; }
     .legend-line.dashed-half { border-top: 2px dashed #C49562; }
     .legend-line.solid-price { background: #8C7A6B; height: 2.5px; }
 
-    .chart-scroll-shell {
-      display: flex;
-      align-items: stretch;
-      width: 100%;
-    }
-    .chart-y-fixed {
-      width: 50px;
-      flex-shrink: 0;
-    }
-    .chart-x-scroll {
-      flex: 1;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-    }
-    .chart-svg {
-      display: block;
-      height: 220px;
-      overflow: visible;
-    }
-    .scroll-hint {
-      font-size: 11px;
-      color: var(--muted-text);
-      text-align: right;
-      margin-top: 2px;
-    }
+    .chart-scroll-shell { display: flex; align-items: stretch; width: 100%; }
+    .chart-y-fixed { width: 50px; flex-shrink: 0; }
+    .chart-x-scroll { flex: 1; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .chart-svg { display: block; height: 220px; overflow: visible; }
+    .scroll-hint { font-size: 11px; color: var(--muted-text); text-align: right; margin-top: 2px; }
 
-    /* Selected Point Inspector */
     .point-inspector {
       margin-top: 10px;
       padding: 12px 14px;
@@ -342,28 +386,15 @@
       font-size: 13px;
       line-height: 1.5;
     }
-    .point-inspector-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 4px;
-    }
-    .point-price-big {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--gold-color);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+    .point-inspector-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+    .point-price-big { font-size: 17px; font-weight: 700; color: var(--gold-color); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+
     .pill-tag {
       display: inline-block;
       font-size: 11px;
       font-weight: 600;
       padding: 2px 7px;
       border-radius: 6px;
-      margin-left: 4px;
       vertical-align: middle;
       white-space: nowrap;
     }
@@ -372,7 +403,6 @@
     .pill-red { background: var(--error-soft); color: var(--error-color); }
     .pill-gray { background: #EFECE7; color: var(--secondary-text); }
 
-    /* Price Timeline Rows */
     .price-row {
       display: flex;
       justify-content: space-between;
@@ -380,7 +410,6 @@
       padding: 11px 6px;
       border-bottom: 1px dashed var(--border-color);
       cursor: pointer;
-      transition: background 0.15s;
       border-radius: 8px;
       gap: 10px;
     }
@@ -388,32 +417,14 @@
     .price-row.selected-row { background: #F5F0E8; }
     .price-row-left { min-width: 0; flex: 1; }
     .price-row-date { font-size: 12px; color: var(--secondary-text); margin-bottom: 2px; }
-    .price-row-note {
-      font-size: 13px;
-      color: var(--primary-text);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .price-row-note { font-size: 13px; color: var(--primary-text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .price-row-right { text-align: right; flex-shrink: 0; }
-    .price-row-val {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--primary-text);
-      font-variant-numeric: tabular-nums;
-    }
+    .price-row-val { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .price-row-disc { font-size: 11px; color: var(--secondary-text); }
 
     /* Form Controls */
-    .form-group { margin-bottom: 15px; }
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--secondary-text);
-      margin-bottom: 6px;
-    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; color: var(--secondary-text); margin-bottom: 6px; }
     .form-control {
       display: block;
       width: 100%;
@@ -436,22 +447,28 @@
       padding-right: 34px;
     }
 
-    .chip-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip-group { display: flex; gap: 7px; flex-wrap: wrap; }
     .chip {
-      padding: 8px 16px;
+      padding: 7px 14px;
       border: 1px solid var(--border-color);
       border-radius: 999px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--secondary-text);
       background: var(--bg-color);
       cursor: pointer;
     }
-    .chip.active {
-      background: var(--accent-color);
-      color: #FFF;
-      border-color: var(--accent-color);
+    .chip.active { background: var(--accent-color); color: #FFF; border-color: var(--accent-color); }
+
+    .info-callout {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 14px;
     }
+    .info-callout.gold { background: var(--gold-soft); border: 1px solid #E6CFAF; color: #7C4F28; }
+    .info-callout.warn { background: var(--error-soft); border: 1px solid #E9C6C5; color: #963E3B; }
 
     .btn-primary {
       width: 100%;
@@ -477,50 +494,17 @@
       cursor: pointer;
     }
 
-    /* Buy Calculator Cart Items */
-    .cart-card {
-      background: var(--bg-color);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
-    }
-    .cart-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
+    /* Buy Cart */
+    .cart-card { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .cart-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .cart-name { font-size: 14px; font-weight: 600; }
     .cart-qty { color: var(--accent-color); font-weight: 700; margin-left: 6px; }
     .cart-del { color: var(--error-color); font-weight: 700; cursor: pointer; padding: 2px 6px; }
     .mode-pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .mode-btn {
-      padding: 4px 10px;
-      font-size: 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border-color);
-      background: #FFF;
-      color: var(--secondary-text);
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: var(--accent-dark);
-      color: #FFF;
-      border-color: var(--accent-dark);
-    }
-    .fixed-input {
-      width: 82px;
-      height: 28px;
-      font-size: 13px;
-      padding: 0 8px;
-      border: 1px solid var(--gold-color);
-      border-radius: 6px;
-      background: #FFF;
-      color: var(--primary-text);
-    }
+    .mode-btn { padding: 4px 10px; font-size: 12px; border-radius: 6px; border: 1px solid var(--border-color); background: #FFF; color: var(--secondary-text); cursor: pointer; }
+    .mode-btn.active { background: var(--accent-dark); color: #FFF; border-color: var(--accent-dark); }
+    .fixed-input { width: 82px; height: 28px; font-size: 13px; padding: 0 8px; border: 1px solid var(--gold-color); border-radius: 6px; background: #FFF; color: var(--primary-text); }
 
-    /* Live Preview Allocation Card */
     .calc-preview {
       background: linear-gradient(180deg, #FCF9F4 0%, #F7F1E8 100%);
       border: 1.5px solid #DFC9AE;
@@ -528,31 +512,24 @@
       padding: 14px 15px;
       margin: 14px 0;
     }
-    .calc-preview-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--gold-color);
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-    .calc-item-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px dashed #E4D4BE;
-      gap: 8px;
-    }
+    .calc-preview-title { font-size: 13px; font-weight: 700; color: var(--gold-color); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .calc-item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #E4D4BE; gap: 8px; }
     .calc-item-row:last-child { border-bottom: none; }
     .calc-item-left { font-size: 13px; font-weight: 600; }
-    .calc-item-sub { font-size: 11px; color: var(--secondary-text); font-weight: 400; margin-top: 2px; }
-    .calc-item-right { text-align: right; flex-shrink: 0; }
-    .calc-unit-price { font-size: 16px; font-weight: 700; color: var(--primary-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .calc-item-sub { font-size: 11px; color: var(--secondary-text); margin-top: 2px; }
+    .calc-unit-price { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-    /* Stock & History Lists */
+    /* Stock & History */
+    .stock-group-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      margin-bottom: 4px;
+      border-bottom: 1.5px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
     .list-item {
       display: flex;
       justify-content: space-between;
@@ -562,23 +539,16 @@
       cursor: pointer;
     }
     .list-item:last-child { border-bottom: none; }
-    .list-item-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .list-item-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .list-item .title { font-weight: 600; font-size: 14px; }
     .list-item .meta { font-size: 11.5px; color: var(--secondary-text); }
     .list-item .count { color: var(--accent-color); font-weight: 700; font-size: 17px; white-space: nowrap; margin-left: 8px; }
 
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 13px 0;
-      border-bottom: 1px dashed var(--border-color);
-      gap: 10px;
-    }
+    .history-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 13px 0; border-bottom: 1px dashed var(--border-color); gap: 10px; }
     .history-item:last-child { border-bottom: none; }
     .history-info { flex: 1; min-width: 0; }
-    .history-date { font-size: 12px; color: var(--secondary-text); }
-    .history-main { font-size: 14px; font-weight: 600; margin: 3px 0; }
+    .history-date { font-size: 12px; color: var(--secondary-text); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .history-main { font-size: 14px; font-weight: 600; margin: 4px 0 2px 0; }
     .history-note { font-size: 12px; color: var(--secondary-text); line-height: 1.4; }
     .history-right { text-align: right; flex-shrink: 0; }
     .qty-positive { color: var(--green-color); font-size: 15px; font-weight: 700; }
@@ -596,14 +566,9 @@
       cursor: pointer;
     }
 
-    .empty-state {
-      text-align: center;
-      color: var(--secondary-text);
-      padding: 24px 12px;
-      font-size: 14px;
-    }
+    .empty-state { text-align: center; color: var(--secondary-text); padding: 22px 12px; font-size: 13.5px; }
 
-    /* Floating Bottom Nav */
+    /* Bottom Nav */
     .bottom-nav {
       position: fixed;
       bottom: calc(14px + env(safe-area-inset-bottom, 0px));
@@ -614,7 +579,7 @@
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      display: flex;
+      display: none;
       justify-content: space-around;
       padding: 6px;
       border-radius: 22px;
@@ -623,6 +588,7 @@
       z-index: 100;
       gap: 2px;
     }
+    .bottom-nav.visible { display: flex; }
     .nav-item {
       flex: 1;
       display: flex;
@@ -635,16 +601,11 @@
       font-weight: 500;
       color: var(--secondary-text);
       cursor: pointer;
-      transition: all 0.2s;
     }
-    .nav-item.active {
-      color: var(--accent-dark);
-      font-weight: 700;
-      background: var(--accent-soft);
-    }
+    .nav-item.active { color: var(--accent-dark); font-weight: 700; background: var(--accent-soft); }
     .nav-icon svg { width: 20px; height: 20px; stroke-width: 2.2; }
 
-    /* Modal for Catalog Management */
+    /* Admin Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -658,51 +619,33 @@
     .modal-sheet {
       width: 100%;
       max-width: 580px;
-      max-height: 82vh;
+      max-height: 85vh;
       background: #FFFFFF;
       border-radius: 20px 20px 0 0;
-      padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px)) 18px;
+      padding: 18px 18px calc(24px + env(safe-area-inset-bottom, 0px)) 18px;
       overflow-y: auto;
       box-shadow: 0 -8px 30px rgba(0,0,0,0.16);
     }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
     .modal-title { font-size: 16px; font-weight: 700; }
-    .modal-close {
-      border: none;
-      background: var(--bg-color);
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 15px;
-      cursor: pointer;
-      color: var(--secondary-text);
-    }
-    .cat-edit-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border-color);
-    }
-    .cat-edit-row:last-child { border-bottom: none; }
-    .cat-mini-input {
-      width: 78px;
-      height: 34px;
+    .modal-close { border: none; background: var(--bg-color); width: 30px; height: 30px; border-radius: 50%; font-size: 15px; cursor: pointer; color: var(--secondary-text); }
+    .modal-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .modal-tab-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
       border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 0 8px;
-      font-size: 13px;
       background: var(--bg-color);
-      text-align: right;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--secondary-text);
+      cursor: pointer;
     }
+    .modal-tab-btn.active { background: var(--accent-dark); color: #FFF; border-color: var(--accent-dark); }
+    .cat-edit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--border-color); }
+    .cat-edit-row:last-child { border-bottom: none; }
+    .cat-mini-input { width: 76px; height: 34px; border: 1px solid var(--border-color); border-radius: 8px; padding: 0 8px; font-size: 13px; background: var(--bg-color); text-align: right; }
+    .member-row { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -712,200 +655,254 @@
   <div class="mobile-shell">
     <header class="app-header">
       <img class="header-logo" src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
-      <button type="button" class="header-action" onclick="openCatalogModal()">⚙ 定價表</button>
+      <div class="header-right">
+        <button type="button" class="header-btn" id="btn-admin-modal" style="display:none;" onclick="openAdminModal('members')">⚙ 管理</button>
+        <button type="button" class="user-chip-btn" id="btn-user-account" style="display:none;" onclick="handleSignOutClick()">
+          <span class="user-avatar" id="user-avatar">P</span>
+          <span id="user-label">登入中</span>
+        </button>
+      </div>
     </header>
 
     <main class="scroll-area" id="main-scroll">
       <div class="container">
 
-        <!-- 分頁 1: 查價與歷史折線圖 (Price) -->
-        <div id="price-tab" class="tab-content active">
-          <div class="section-label">
-            <span>點選任一療程，隨時查看歷次單價走勢</span>
-          </div>
-          <div class="item-pills" id="price-item-pills">
-            <div class="empty-state" style="padding:10px 0; width:100%;">連線載入中...</div>
-          </div>
-
-          <div class="card" id="price-chart-card">
-            <div class="chart-header">
-              <div>
-                <div class="chart-title" id="chart-item-name">載入中...</div>
-                <div style="font-size:12px; color:var(--secondary-text); margin-top:2px;" id="chart-item-subtitle"></div>
-              </div>
-              <div class="range-tabs" id="range-tabs">
-                <button type="button" class="range-btn" data-range="2y" onclick="setPriceRange('2y')">近2年</button>
-                <button type="button" class="range-btn" data-range="5y" onclick="setPriceRange('5y')">近5年</button>
-                <button type="button" class="range-btn active" data-range="all" onclick="setPriceRange('all')">全部</button>
-              </div>
+        <!-- 登入畫面 -->
+        <div id="login-screen" class="auth-screen active">
+          <div class="auth-card">
+            <img src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine" style="height:26px; margin-bottom:14px;">
+            <div style="font-size:17px; font-weight:700; margin-bottom:8px;">療程紀錄與歷史比價本</div>
+            <div style="font-size:13px; color:var(--secondary-text); line-height:1.6; margin-bottom:24px;">
+              請使用已開通白名單的 <strong>Gmail</strong> 登入。<br>
+              登入後僅顯示與你相關的課程與代掛明細，並可查詢全體共享的歷史單價走勢。
             </div>
-
-            <div class="kpi-grid">
-              <div class="kpi-box">
-                <div class="kpi-title">常態定價</div>
-                <div class="kpi-val" id="kpi-list">—</div>
-                <div class="kpi-sub" id="kpi-half">—</div>
-              </div>
-              <div class="kpi-box highlight-low">
-                <div class="kpi-title" id="kpi-min-title">區間最低</div>
-                <div class="kpi-val" id="kpi-min">—</div>
-                <div class="kpi-sub" id="kpi-min-sub">—</div>
-              </div>
-              <div class="kpi-box highlight-latest">
-                <div class="kpi-title">最近購入</div>
-                <div class="kpi-val" id="kpi-latest">—</div>
-                <div class="kpi-sub" id="kpi-latest-sub">—</div>
-              </div>
-            </div>
-
-            <div class="chart-legend">
-              <span class="legend-dot"><span class="legend-line solid-price"></span>歷次單價</span>
-              <span class="legend-dot"><span class="legend-line dashed-list"></span>常態定價</span>
-              <span class="legend-dot"><span class="legend-line dashed-half"></span>折半參考</span>
-            </div>
-
-            <div id="price-chart-wrap">
-              <div class="empty-state">連線載入中...</div>
-            </div>
-
-            <div class="point-inspector" id="point-inspector" style="display:none;"></div>
-          </div>
-
-          <div class="card">
-            <div class="section-label" style="margin-bottom:6px;">
-              <span>歷次購買單價明細（點擊可定位折線圖）</span>
-              <span id="price-record-count"></span>
-            </div>
-            <div id="price-history-rows">
-              <div class="empty-state">連線載入中...</div>
-            </div>
+            <button type="button" class="google-btn" id="btn-google-login" onclick="signInWithGoogle()">
+              <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.6 32.6 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>
+              <span>使用 Google (Gmail) 登入</span>
+            </button>
           </div>
         </div>
 
-        <!-- 分頁 2: 買進試算與入帳 (In) -->
-        <div id="in-tab" class="tab-content">
-          <div class="card">
+        <!-- 未在白名單畫面 -->
+        <div id="denied-screen" class="auth-screen">
+          <div class="auth-card">
+            <div style="font-size:32px; margin-bottom:10px;">🔒</div>
+            <div style="font-size:17px; font-weight:700; margin-bottom:8px;">此 Gmail 尚未開通權限</div>
+            <div style="font-size:13px; color:var(--secondary-text); line-height:1.6; margin-bottom:18px;">
+              目前登入帳號：<strong id="denied-email" style="color:var(--primary-text);"></strong><br>
+              請將此 Gmail 提供給管理員（Pei）加入白名單後再重新整理。
+            </div>
+            <button type="button" class="btn-secondary" onclick="signOutApp()">登出並切換其他帳號</button>
+          </div>
+        </div>
+
+        <!-- 主畫面容器 -->
+        <div id="app-main" style="display:none;">
+
+          <!-- 管理員專屬：切換視角列 -->
+          <div id="admin-persona-bar" class="admin-bar">
+            <div class="admin-bar-head">
+              <span>👁 管理員切換身份視角</span>
+              <span id="admin-view-status" style="font-weight:500;">目前檢視：Pei</span>
+            </div>
+            <div class="persona-pills" id="persona-pills"></div>
+          </div>
+
+          <!-- 分頁 1: 剩餘查詢 (Stock - 三區分明防誤用!) -->
+          <div id="stock-tab" class="tab-content active">
             <div class="section-label">
-              <span>買前即時攤提試算 ＋ 紀錄購買</span>
-              <button type="button" style="border:none; background:none; color:var(--gold-color); font-size:12px; font-weight:600; cursor:pointer;" onclick="openCatalogModal()">+ 新增療程</button>
+              <span id="stock-subtitle">我的療程與跨人掛帳明細</span>
+              <span style="font-size:11.5px; color:var(--gold-color);">點項目可看折線圖</span>
+            </div>
+            <div id="inventory-list">
+              <div class="empty-state">連線載入中...</div>
+            </div>
+          </div>
+
+          <!-- 分頁 2: 查價與歷史折線圖 (Price - 全體共享匿名單價!) -->
+          <div id="price-tab" class="tab-content">
+            <div class="section-label">
+              <span>全體共享歷史單價（點任一療程隨時比價）</span>
+            </div>
+            <div class="item-pills" id="price-item-pills"></div>
+
+            <div class="card">
+              <div class="chart-header">
+                <div>
+                  <div class="chart-title" id="chart-item-name">載入中...</div>
+                  <div style="font-size:12px; color:var(--secondary-text); margin-top:2px;" id="chart-item-subtitle"></div>
+                </div>
+                <div class="range-tabs" id="range-tabs">
+                  <button type="button" class="range-btn" data-range="2y" onclick="setPriceRange('2y')">近2年</button>
+                  <button type="button" class="range-btn" data-range="5y" onclick="setPriceRange('5y')">近5年</button>
+                  <button type="button" class="range-btn active" data-range="all" onclick="setPriceRange('all')">全部</button>
+                </div>
+              </div>
+
+              <div class="kpi-grid">
+                <div class="kpi-box">
+                  <div class="kpi-title">常態定價</div>
+                  <div class="kpi-val" id="kpi-list">—</div>
+                  <div class="kpi-sub" id="kpi-half">—</div>
+                </div>
+                <div class="kpi-box highlight-low">
+                  <div class="kpi-title" id="kpi-min-title">歷史最低</div>
+                  <div class="kpi-val" id="kpi-min">—</div>
+                  <div class="kpi-sub" id="kpi-min-sub">—</div>
+                </div>
+                <div class="kpi-box highlight-latest">
+                  <div class="kpi-title">最近購入</div>
+                  <div class="kpi-val" id="kpi-latest">—</div>
+                  <div class="kpi-sub" id="kpi-latest-sub">—</div>
+                </div>
+              </div>
+
+              <div class="chart-legend">
+                <span class="legend-dot"><span class="legend-line solid-price"></span>歷次單價</span>
+                <span class="legend-dot"><span class="legend-line dashed-list"></span>常態定價</span>
+                <span class="legend-dot"><span class="legend-line dashed-half"></span>折半參考</span>
+              </div>
+
+              <div id="price-chart-wrap"></div>
+              <div class="point-inspector" id="point-inspector" style="display:none;"></div>
             </div>
 
-            <div style="display:flex; gap:10px; margin-bottom:14px;">
-              <div style="flex:1;">
-                <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">購買日期</label>
+            <div class="card">
+              <div class="section-label" style="margin-bottom:6px;">
+                <span>歷次購買單價明細（點擊定位折線圖）</span>
+                <span id="price-record-count"></span>
+              </div>
+              <div id="price-history-rows"></div>
+            </div>
+          </div>
+
+          <!-- 分頁 3: 買進試算與入帳 (In - 支援 A 付錢掛在 B 名下!) -->
+          <div id="in-tab" class="tab-content">
+            <div class="card">
+              <div class="section-label">
+                <span>買前即時攤提試算 ＋ 跨人掛帳紀錄</span>
+              </div>
+
+              <div class="form-group">
+                <label>購買日期</label>
                 <input type="date" id="buy-date" class="form-control">
               </div>
-              <div style="flex:1;">
-                <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">購買人</label>
-                <div class="chip-group" style="margin-top:2px;">
-                  <div class="chip active" style="padding:9px 12px; flex:1; text-align:center;" onclick="selectUser(this,'Pei','buy-name')">Pei</div>
-                  <div class="chip" style="padding:9px 12px; flex:1; text-align:center;" onclick="selectUser(this,'Guan','buy-name')">Guan</div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+                <div>
+                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">💰 付款人（誰出錢）</label>
+                  <select id="buy-payer" class="form-control" onchange="updateBuyCrossNotice()"></select>
                 </div>
-                <input type="hidden" id="buy-name" value="Pei">
+                <div>
+                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">🏷️ 掛帳人（診所記誰名下）</label>
+                  <select id="buy-holder" class="form-control" onchange="updateBuyCrossNotice()"></select>
+                </div>
               </div>
+
+              <div id="buy-cross-notice" class="info-callout gold" style="display:none;"></div>
+
+              <div class="form-group">
+                <label>活動名稱 / 備註</label>
+                <input type="text" id="buy-note" class="form-control" placeholder="例：[2027母親節] 粉刺套組 / 滿萬券折$1,000">
+              </div>
+
+              <div style="display:flex; gap:8px; margin-bottom:10px;">
+                <div style="flex:2.2;">
+                  <select id="buy-item" class="form-control"></select>
+                </div>
+                <div style="flex:0.85;">
+                  <input type="number" id="buy-qty" class="form-control" value="1" min="1" placeholder="堂數">
+                </div>
+              </div>
+              <button type="button" class="btn-secondary" onclick="addBuyItem()">+ 加入套組明細</button>
+
+              <div id="buy-cart-list" style="margin-top:12px;"></div>
+
+              <div style="display:flex; gap:10px; margin-top:14px;">
+                <div style="flex:1;">
+                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">套組活動價（折前）</label>
+                  <input type="number" id="buy-gross" class="form-control" placeholder="輸入金額" min="0" oninput="renderBuyPreview()">
+                </div>
+                <div style="flex:1;">
+                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">抵用券折抵</label>
+                  <input type="number" id="buy-discount" class="form-control" value="0" min="0" oninput="renderBuyPreview()">
+                </div>
+              </div>
+
+              <div class="calc-preview" id="buy-calc-preview"></div>
+
+              <button class="btn-primary" id="btn-buy" onclick="submitBuy()">確認紀錄購買</button>
             </div>
-
-            <div class="form-group">
-              <label>活動名稱 / 備註（方便日後回查）</label>
-              <input type="text" id="buy-note" class="form-control" placeholder="例：[2027母親節] 粉刺套組 / 滿萬券折$1,000">
-            </div>
-
-            <div style="display:flex; gap:8px; margin-bottom:10px;">
-              <div style="flex:2.2;">
-                <select id="buy-item" class="form-control"></select>
-              </div>
-              <div style="flex:0.85;">
-                <input type="number" id="buy-qty" class="form-control" value="1" min="1" placeholder="堂數">
-              </div>
-            </div>
-            <button type="button" class="btn-secondary" onclick="addBuyItem()">+ 加入套組明細</button>
-
-            <div id="buy-cart-list" style="margin-top:12px;"></div>
-
-            <div style="display:flex; gap:10px; margin-top:14px;">
-              <div style="flex:1;">
-                <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">套組活動價（折前）</label>
-                <input type="number" id="buy-gross" class="form-control" placeholder="輸入金額" min="0" oninput="renderBuyPreview()">
-              </div>
-              <div style="flex:1;">
-                <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">抵用券折抵</label>
-                <input type="number" id="buy-discount" class="form-control" value="0" min="0" oninput="renderBuyPreview()">
-              </div>
-            </div>
-
-            <div class="calc-preview" id="buy-calc-preview"></div>
-
-            <button class="btn-primary" id="btn-buy" onclick="submitBuy()">確認紀錄購買</button>
           </div>
+
+          <!-- 分頁 4: 使用課程 (Use - 支援 B 買 C 用 + 別人掛我名下防誤用鎖!) -->
+          <div id="use-tab" class="tab-content">
+            <div class="card">
+              <div class="section-label">
+                <span>紀錄課程使用（自動防誤用他人掛帳課程）</span>
+              </div>
+
+              <div class="form-group">
+                <label>使用日期</label>
+                <input type="date" id="use-date" class="form-control">
+              </div>
+
+              <div class="form-group">
+                <label>🙋 實際使用者（誰去打掉這堂課）</label>
+                <select id="use-user" class="form-control" onchange="updateUseNotice()"></select>
+              </div>
+
+              <div class="form-group">
+                <label>📋 扣除哪一筆課程（標明「掛帳帳戶 / 付款人」）</label>
+                <select id="use-holding" class="form-control" onchange="updateUseNotice()"></select>
+              </div>
+
+              <div style="margin-bottom:14px; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--error-color);">
+                <input type="checkbox" id="use-allow-others" onchange="renderUseHoldingOptions()" style="width:16px; height:16px; accent-color:var(--error-color);">
+                <label for="use-allow-others" style="margin:0; cursor:pointer;">解鎖顯示「掛在我名下、但由別人付費」的課程（避免誤用預設隱藏）</label>
+              </div>
+
+              <div id="use-notice" class="info-callout gold" style="display:none;"></div>
+
+              <div class="form-group">
+                <label>使用堂數</label>
+                <input type="number" id="use-qty" class="form-control" value="1" min="1">
+              </div>
+
+              <div class="form-group">
+                <label>備註（選填）</label>
+                <input type="text" id="use-note" class="form-control" placeholder="例：由 B 轉讓使用 / 醫師名稱">
+              </div>
+
+              <button class="btn-primary" id="btn-use" onclick="submitUse()">紀錄使用</button>
+            </div>
+          </div>
+
+          <!-- 分頁 5: 歷史紀錄 (History) -->
+          <div id="history-tab" class="tab-content">
+            <div class="chip-group" style="margin-bottom:12px;">
+              <div class="chip active" onclick="setHistoryFilter(this,'all')">全部</div>
+              <div class="chip" onclick="setHistoryFilter(this,'buy')">買進</div>
+              <div class="chip" onclick="setHistoryFilter(this,'use')">使用</div>
+              <div class="chip" onclick="setHistoryFilter(this,'cross')">跨人掛帳/使用</div>
+            </div>
+            <div class="card" id="history-list-container">
+              <div class="empty-state">連線載入中...</div>
+            </div>
+          </div>
+
         </div>
-
-        <!-- 分頁 3: 使用課程 (Use) -->
-        <div id="use-tab" class="tab-content">
-          <div class="card">
-            <div class="form-group">
-              <label>使用日期</label>
-              <input type="date" id="use-date" class="form-control">
-            </div>
-
-            <div class="form-group">
-              <label>實際使用者</label>
-              <div class="chip-group">
-                <div class="chip active" onclick="selectUser(this, 'Pei', 'use-name')">Pei</div>
-                <div class="chip" onclick="selectUser(this, 'Guan', 'use-name')">Guan</div>
-              </div>
-              <input type="hidden" id="use-name" value="Pei">
-            </div>
-
-            <div class="form-group">
-              <label>扣除誰的帳戶</label>
-              <div class="chip-group">
-                <div class="chip active" onclick="selectUser(this, 'Pei', 'use-owner'); renderUseItemOptions();">Pei</div>
-                <div class="chip" onclick="selectUser(this, 'Guan', 'use-owner'); renderUseItemOptions();">Guan</div>
-              </div>
-              <input type="hidden" id="use-owner" value="Pei">
-            </div>
-
-            <div class="form-group">
-              <label>療程項目（自動顯示有剩餘堂數的項目）</label>
-              <select id="use-item" class="form-control"></select>
-            </div>
-            <div class="form-group">
-              <label>使用堂數</label>
-              <input type="number" id="use-qty" class="form-control" value="1" min="1">
-            </div>
-            <button class="btn-primary" id="btn-use" onclick="submitUse()">紀錄使用</button>
-          </div>
-        </div>
-
-        <!-- 分頁 4: 剩餘查詢 (Stock) -->
-        <div id="stock-tab" class="tab-content">
-          <div class="section-label">
-            <span>點擊任一療程可直接跳轉看歷史單價折線圖</span>
-          </div>
-          <div id="inventory-list">
-            <div class="empty-state">連線載入中...</div>
-          </div>
-        </div>
-
-        <!-- 分頁 5: 歷史紀錄 (History) -->
-        <div id="history-tab" class="tab-content">
-          <div class="chip-group" style="margin-bottom:12px;">
-            <div class="chip active" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'all')">全部</div>
-            <div class="chip" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'buy')">買進</div>
-            <div class="chip" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'use')">使用</div>
-            <div class="chip" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'Pei')">Pei</div>
-            <div class="chip" style="padding:6px 13px; font-size:12.5px;" onclick="setHistoryFilter(this,'Guan')">Guan</div>
-          </div>
-          <div class="card" id="history-list-container">
-            <div class="empty-state">連線載入中...</div>
-          </div>
-        </div>
-
       </div>
     </main>
 
-    <nav class="bottom-nav">
-      <div class="nav-item active" data-tab="price" onclick="switchTab('price', this)">
+    <nav class="bottom-nav" id="bottom-nav">
+      <div class="nav-item active" data-tab="stock" onclick="switchTab('stock', this)">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+        </div>
+        <span>剩餘</span>
+      </div>
+      <div class="nav-item" data-tab="price" onclick="switchTab('price', this)">
         <div class="nav-icon">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
         </div>
@@ -923,12 +920,6 @@
         </div>
         <span>使用</span>
       </div>
-      <div class="nav-item" data-tab="stock" onclick="switchTab('stock', this)">
-        <div class="nav-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
-        </div>
-        <span>剩餘</span>
-      </div>
       <div class="nav-item" data-tab="history" onclick="switchTab('history', this)">
         <div class="nav-icon">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -938,44 +929,60 @@
     </nav>
   </div>
 
-  <!-- 定價表管理彈窗 -->
-  <div class="modal-backdrop" id="catalog-modal" onclick="if(event.target===this) closeCatalogModal()">
+  <!-- 管理員彈窗（5 人 Gmail 白名單 + 常態定價表） -->
+  <div class="modal-backdrop" id="admin-modal" onclick="if(event.target===this) closeAdminModal()">
     <div class="modal-sheet">
       <div class="modal-head">
-        <div class="modal-title">常態定價表管理</div>
-        <button type="button" class="modal-close" onclick="closeCatalogModal()">✕</button>
+        <div class="modal-title">管理員設定</div>
+        <button type="button" class="modal-close" onclick="closeAdminModal()">✕</button>
       </div>
-      <div style="background:var(--bg-color); padding:12px; border-radius:12px; margin-bottom:14px;">
-        <div style="font-size:12.5px; font-weight:700; color:var(--accent-dark); margin-bottom:8px;">+ 新增療程與常態定價</div>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <select id="new-cat-group" class="form-control" style="flex:0.85; height:38px; font-size:13.5px;">
-            <option value="美療">美療</option>
-            <option value="雷射">雷射</option>
-            <option value="微整">微整</option>
-            <option value="電音波">電音波</option>
-            <option value="育髮">育髮</option>
-            <option value="體雕">體雕</option>
-          </select>
-          <input type="text" id="new-cat-name" class="form-control" style="flex:1.6; height:38px; font-size:13.5px;" placeholder="療程名稱 (例：粉餅雷射)">
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab-btn active" id="mtab-members" onclick="switchAdminModalTab('members')">成員與 Gmail 白名單</button>
+        <button type="button" class="modal-tab-btn" id="mtab-catalog" onclick="switchAdminModalTab('catalog')">常態定價表</button>
+      </div>
+
+      <!-- 成員白名單面板 -->
+      <div id="admin-panel-members">
+        <div style="font-size:12px; color:var(--secondary-text); margin-bottom:10px; line-height:1.5;">
+          幫每一位成員綁定 Gmail 後，他們用 Google 登入就會自動看到自己的療程與掛帳明細。
         </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <input type="number" id="new-cat-list" class="form-control" style="flex:1; height:38px; font-size:13.5px;" placeholder="常態定價">
-          <input type="number" id="new-cat-half" class="form-control" style="flex:1; height:38px; font-size:13.5px;" placeholder="折半參考(選填)">
-          <button type="button" class="btn-primary" style="width:auto; padding:0 16px; height:38px; font-size:13px;" onclick="addCatalogItem()">新增</button>
+        <div id="member-admin-list"></div>
+      </div>
+
+      <!-- 常態定價表面板 -->
+      <div id="admin-panel-catalog" style="display:none;">
+        <div style="background:var(--bg-color); padding:12px; border-radius:12px; margin-bottom:14px;">
+          <div style="font-size:12.5px; font-weight:700; color:var(--accent-dark); margin-bottom:8px;">+ 新增療程與常態定價</div>
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <select id="new-cat-group" class="form-control" style="flex:0.85; height:38px; font-size:13.5px;">
+              <option value="美療">美療</option>
+              <option value="雷射">雷射</option>
+              <option value="微整">微整</option>
+              <option value="電音波">電音波</option>
+              <option value="育髮">育髮</option>
+              <option value="體雕">體雕</option>
+            </select>
+            <input type="text" id="new-cat-name" class="form-control" style="flex:1.6; height:38px; font-size:13.5px;" placeholder="療程名稱 (例：粉餅雷射)">
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="number" id="new-cat-list" class="form-control" style="flex:1; height:38px; font-size:13.5px;" placeholder="常態定價">
+            <input type="number" id="new-cat-half" class="form-control" style="flex:1; height:38px; font-size:13.5px;" placeholder="折半參考(選填)">
+            <button type="button" class="btn-primary" style="width:auto; padding:0 16px; height:38px; font-size:13px;" onclick="addCatalogItem()">新增</button>
+          </div>
         </div>
+        <div style="font-size:12px; color:var(--secondary-text); margin-bottom:6px; display:flex; justify-content:space-between;">
+          <span>現有療程（修改數字自動儲存）</span>
+          <span>常態價 / 折半參考</span>
+        </div>
+        <div id="catalog-edit-list"></div>
       </div>
-      <div style="font-size:12px; color:var(--secondary-text); margin-bottom:6px; display:flex; justify-content:space-between;">
-        <span>現有療程（修改數字會自動儲存）</span>
-        <span>常態價 / 折半參考</span>
-      </div>
-      <div id="catalog-edit-list"></div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, getDoc, setDoc, updateDoc, increment, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, query, where, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyACTCcnwXoY5hkKEHIUPPiNzm59Uf1MQ6o",
@@ -986,54 +993,59 @@
       appId: "1:147601059912:web:a357a73b0e215e4b65287d"
     };
 
-    const FALLBACK_CATALOG = {
-      "美療 - AB酸": { itemName: "美療 - AB酸", category: "美療", listPrice: 2000, halfRef: 1000, sortOrder: 10 },
-      "美療 - 超音波導入": { itemName: "美療 - 超音波導入", category: "美療", listPrice: 1500, halfRef: 800, sortOrder: 20 },
-      "美療 - 動力光": { itemName: "美療 - 動力光", category: "美療", listPrice: 1000, halfRef: 500, sortOrder: 30 },
-      "雷射 - 亞波奇300發": { itemName: "雷射 - 亞波奇300發", category: "雷射", listPrice: 3000, halfRef: 1500, sortOrder: 40 },
-      "雷射 - 淨膚雷射": { itemName: "雷射 - 淨膚雷射", category: "雷射", listPrice: 3000, halfRef: 1500, sortOrder: 50 },
-      "雷射 - 彩衝光": { itemName: "雷射 - 彩衝光", category: "雷射", listPrice: 3000, halfRef: 1500, sortOrder: 60 },
-      "雷射 - 保養型雷射": { itemName: "雷射 - 保養型雷射", category: "雷射", listPrice: 3000, halfRef: 1500, sortOrder: 65 },
-      "雷射 - 皮秒雷射": { itemName: "雷射 - 皮秒雷射", category: "雷射", listPrice: 20000, halfRef: 10000, sortOrder: 70 },
-      "微整 - 肉毒獨享瓶": { itemName: "微整 - 肉毒獨享瓶", category: "微整", listPrice: 13000, halfRef: 7000, sortOrder: 80 },
-      "育髮 - 光梭雷射 + PRP": { itemName: "育髮 - 光梭雷射 + PRP", category: "育髮", listPrice: 11400, halfRef: null, sortOrder: 90 },
-      "育髮 - 養護": { itemName: "育髮 - 養護", category: "育髮", listPrice: 8400, halfRef: null, sortOrder: 95 }
-    };
+    const ADMIN_EMAIL = "lycapei@gmail.com";
 
-    let db, auth, currentUser;
-    let unsubInv = null, unsubHist = null, unsubCat = null;
+    let db, auth;
+    let currentUser = null;
+    let myProfile = null; // { memberId, displayName, role, isAdmin, email }
+    let viewAs = "Pei";   // Admin can switch to any memberId or 'ALL'
+    let unsubs = [];
 
-    let catalogMap = { ...FALLBACK_CATALOG };
-    let realtimeInventory = { Pei: {}, Guan: {} };
-    let rawHistoryDocs = [];
+    let membersMap = {};      // memberId -> { memberId, displayName, role, active, sortOrder }
+    let memberEmailsMap = {}; // emailLower -> { email, memberId, displayName, role, active } (admin only)
+    let catalogMap = {};      // itemName -> { itemName, category, listPrice, halfRef, sortOrder }
+    let holdingsMap = {};     // holdingId -> { id, holder, payer, itemName, remaining, updatedAt }
+    let transactionsList = []; // [{ id, ... }]
+    let priceLogsList = [];   // [{ id, txId, date, item, unitPrice, listPrice, qty, source, timestamp }]
+
     let buyCart = [];
-
     let selectedPriceItem = "美療 - AB酸";
-    let priceRange = "all"; // '2y' | '5y' | 'all'
+    let priceRange = "all";
     let selectedPointIdx = null;
     let historyFilter = "all";
 
-    const getSafeId = (str) => str.trim().replace(/\//g, '-').replace(/\s/g, '');
-    const getInventoryRef = (person, item) => doc(db, 'inventory', getSafeId(`${person}_${item}`));
-    const getCatalogRef = (item) => doc(db, 'catalog', getSafeId(item));
-    const getHistoryCol = () => collection(db, 'history');
+    const safeId = (s) => String(s || '').trim().replace(/\//g, '-').replace(/\s+/g, '');
+    const makeHoldingId = (holder, payer, item) => `${safeId(holder)}__${safeId(payer)}__${safeId(item)}`;
 
     function getLocalToday() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     }
-
-    function fmtMoney(n) {
-      return '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+    function fmtMoney(n) { return '$' + Math.round(Number(n) || 0).toLocaleString('en-US'); }
+    function fmtDisc(up, lp) { return (lp && lp > 0) ? ((up / lp) * 10).toFixed(1) + '折' : ''; }
+    function escHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function memberName(id) { return membersMap[id]?.displayName || id; }
+    function sortedMembers() {
+      return Object.values(membersMap)
+        .filter(m => m.active !== false)
+        .sort((a, b) => (a.sortOrder ?? 99) - (b.sortOrder ?? 99) || a.memberId.localeCompare(b.memberId));
+    }
+    function activePersonaId() {
+      return (myProfile?.isAdmin && viewAs !== 'ALL') ? viewAs : myProfile?.memberId;
     }
 
-    function fmtDisc(unitPrice, listPrice) {
-      if (!listPrice || listPrice <= 0) return '';
-      return ((unitPrice / listPrice) * 10).toFixed(1) + '折';
-    }
-
-    function escHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    function logFirestoreError(op, path, err) {
+      const info = {
+        error: err?.message || String(err),
+        operationType: op,
+        path,
+        authInfo: {
+          uid: currentUser?.uid || null,
+          email: currentUser?.email || null,
+          emailVerified: currentUser?.emailVerified || false
+        }
+      };
+      console.error("FirestoreErrorInfo:", JSON.stringify(info));
     }
 
     window.showMessage = function(msg, isError = false) {
@@ -1046,74 +1058,377 @@
       window._toastTimer = setTimeout(() => {
         toast.style.transform = 'translate(-50%, -160%)';
         toast.style.opacity = '0';
-      }, 3000);
+      }, 3200);
     };
 
+    // ========= Auth =========
+    window.signInWithGoogle = async function() {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const btn = document.getElementById('btn-google-login');
+      btn.disabled = true;
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(auth, provider);
+        } else if (e.code !== 'auth/popup-closed-by-user') {
+          console.error(e);
+          window.showMessage(`登入失敗：${e.message}`, true);
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.signOutApp = async function() {
+      cleanupListeners();
+      await signOut(auth);
+      window.showMessage("已登出");
+    };
+
+    window.handleSignOutClick = function() {
+      if (confirm(`目前登入：${myProfile?.displayName} (${currentUser?.email})\n要登出或切換 Google 帳號嗎？`)) {
+        window.signOutApp();
+      }
+    };
+
+    function cleanupListeners() {
+      unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+      unsubs = [];
+    }
+
+    function showScreen(mode) {
+      document.getElementById('login-screen').classList.toggle('active', mode === 'login');
+      document.getElementById('denied-screen').classList.toggle('active', mode === 'denied');
+      document.getElementById('app-main').style.display = mode === 'app' ? 'block' : 'none';
+      document.getElementById('bottom-nav').classList.toggle('visible', mode === 'app');
+      document.getElementById('btn-user-account').style.display = mode === 'app' ? 'inline-flex' : 'none';
+      document.getElementById('btn-admin-modal').style.display = (mode === 'app' && myProfile?.isAdmin) ? 'inline-block' : 'none';
+    }
+
+    async function handleAuthedUser(user) {
+      currentUser = user;
+      const emailLower = (user.email || '').toLowerCase();
+      const isAdmin = user.emailVerified && emailLower === ADMIN_EMAIL;
+
+      let emailData = null;
+      try {
+        const snap = await getDoc(doc(db, 'memberEmails', emailLower));
+        if (snap.exists()) emailData = snap.data();
+      } catch (e) {
+        logFirestoreError('get', `memberEmails/${emailLower}`, e);
+      }
+
+      if (!isAdmin && (!emailData || emailData.active !== true)) {
+        document.getElementById('denied-email').textContent = user.email || '(無 Email)';
+        showScreen('denied');
+        return;
+      }
+
+      myProfile = {
+        email: emailLower,
+        memberId: emailData?.memberId || (isAdmin ? 'Pei' : ''),
+        displayName: emailData?.displayName || (isAdmin ? 'Pei（佩）' : user.displayName || emailLower),
+        role: isAdmin ? 'admin' : 'member',
+        isAdmin
+      };
+      viewAs = myProfile.memberId;
+
+      document.getElementById('user-label').textContent = myProfile.displayName.split('（')[0];
+      const av = document.getElementById('user-avatar');
+      av.innerHTML = user.photoURL
+        ? `<img src="${escHtml(user.photoURL)}" alt="">`
+        : escHtml(myProfile.memberId.slice(0, 1).toUpperCase());
+
+      showScreen('app');
+      setupRealtimeSubscriptions();
+    }
+
+    // ========= Firestore Listeners (strictly rule-aligned!) =========
+    function setupRealtimeSubscriptions() {
+      cleanupListeners();
+
+      // 1. members (PII-free)
+      unsubs.push(onSnapshot(collection(db, 'members'), snap => {
+        const next = {};
+        snap.forEach(d => { next[d.id] = d.data(); });
+        membersMap = next;
+        renderAdminBar();
+        renderMemberSelectors();
+        renderInventory();
+        renderHistory();
+        if (myProfile.isAdmin) renderMemberAdminList();
+      }, err => logFirestoreError('list', 'members', err)));
+
+      // 2. catalog
+      unsubs.push(onSnapshot(collection(db, 'catalog'), snap => {
+        const next = {};
+        snap.forEach(d => { const data = d.data(); if (data.itemName) next[data.itemName] = data; });
+        catalogMap = next;
+        renderBuyItemSelect();
+        renderPriceTab(false);
+        renderBuyPreview();
+        if (myProfile.isAdmin) renderCatalogEditList();
+      }, err => logFirestoreError('list', 'catalog', err)));
+
+      // 3. shared anonymized priceLogs
+      unsubs.push(onSnapshot(collection(db, 'priceLogs'), snap => {
+        priceLogsList = [];
+        snap.forEach(d => priceLogsList.push({ id: d.id, ...d.data() }));
+        renderPriceTab(true);
+        renderInventory();
+        renderBuyPreview();
+      }, err => logFirestoreError('list', 'priceLogs', err)));
+
+      // 4. holdings (admin: all; member: union of holder==me and payer==me)
+      if (myProfile.isAdmin) {
+        unsubs.push(onSnapshot(collection(db, 'holdings'), snap => {
+          const next = {};
+          snap.forEach(d => { next[d.id] = { id: d.id, ...d.data() }; });
+          holdingsMap = next;
+          renderInventory();
+          renderUseHoldingOptions();
+        }, err => logFirestoreError('list', 'holdings', err)));
+
+        // Admin also listens to memberEmails for whitelist management
+        unsubs.push(onSnapshot(collection(db, 'memberEmails'), snap => {
+          const next = {};
+          snap.forEach(d => { next[d.id] = d.data(); });
+          memberEmailsMap = next;
+          renderMemberAdminList();
+        }, err => logFirestoreError('list', 'memberEmails', err)));
+      } else {
+        const byHolder = {};
+        const byPayer = {};
+        const mergeHoldings = () => {
+          holdingsMap = { ...byHolder, ...byPayer };
+          renderInventory();
+          renderUseHoldingOptions();
+        };
+        unsubs.push(onSnapshot(query(collection(db, 'holdings'), where('holder', '==', myProfile.memberId)), snap => {
+          Object.keys(byHolder).forEach(k => delete byHolder[k]);
+          snap.forEach(d => { byHolder[d.id] = { id: d.id, ...d.data() }; });
+          mergeHoldings();
+        }, err => logFirestoreError('list', 'holdings?holder==me', err)));
+        unsubs.push(onSnapshot(query(collection(db, 'holdings'), where('payer', '==', myProfile.memberId)), snap => {
+          Object.keys(byPayer).forEach(k => delete byPayer[k]);
+          snap.forEach(d => { byPayer[d.id] = { id: d.id, ...d.data() }; });
+          mergeHoldings();
+        }, err => logFirestoreError('list', 'holdings?payer==me', err)));
+      }
+
+      // 5. transactions (admin: all; member: involvedMembers array-contains me)
+      const txQuery = myProfile.isAdmin
+        ? collection(db, 'transactions')
+        : query(collection(db, 'transactions'), where('involvedMembers', 'array-contains', myProfile.memberId));
+      unsubs.push(onSnapshot(txQuery, snap => {
+        transactionsList = [];
+        snap.forEach(d => transactionsList.push({ id: d.id, ...d.data() }));
+        renderHistory();
+        renderPriceTab(false);
+      }, err => logFirestoreError('list', 'transactions', err)));
+    }
+
+    // ========= Admin Persona Switcher =========
+    function renderAdminBar() {
+      const bar = document.getElementById('admin-persona-bar');
+      if (!myProfile?.isAdmin) { bar.classList.remove('visible'); return; }
+      bar.classList.add('visible');
+      document.getElementById('admin-view-status').textContent =
+        viewAs === 'ALL' ? '目前檢視：全體 5 人總覽' : `目前檢視：${memberName(viewAs)} 視角`;
+
+      const list = sortedMembers();
+      const pills = list.map(m =>
+        `<button type="button" class="persona-pill ${viewAs===m.memberId?'active':''}" onclick="setViewAs('${m.memberId}')">${escHtml(m.displayName)}</button>`
+      ).join('') + `<button type="button" class="persona-pill ${viewAs==='ALL'?'active':''}" onclick="setViewAs('ALL')">全部總覽</button>`;
+      document.getElementById('persona-pills').innerHTML = pills;
+    }
+
+    window.setViewAs = function(target) {
+      viewAs = target;
+      renderAdminBar();
+      renderMemberSelectors();
+      renderInventory();
+      renderUseHoldingOptions();
+      renderHistory();
+      window.showMessage(target === 'ALL' ? '👁 已切換為全體總覽視角' : `👁 已切換為 ${memberName(target)} 的視角`);
+    };
+
+    // ========= Tabs =========
     window.switchTab = function(tabName, navEl) {
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById(`${tabName}-tab`).classList.add('active');
-      const targetNav = navEl || document.querySelector(`.nav-item[data-tab="${tabName}"]`);
-      if (targetNav) targetNav.classList.add('active');
+      const target = navEl || document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (target) target.classList.add('active');
       document.getElementById('main-scroll').scrollTop = 0;
 
-      if (tabName === 'price') renderPriceTab();
-      if (tabName === 'in') { renderBuyItemSelect(); renderBuyCart(); renderBuyPreview(); }
-      if (tabName === 'use') renderUseItemOptions();
       if (tabName === 'stock') renderInventory();
+      if (tabName === 'price') renderPriceTab(true);
+      if (tabName === 'in') { renderMemberSelectors(); renderBuyItemSelect(); renderBuyCart(); renderBuyPreview(); }
+      if (tabName === 'use') { renderMemberSelectors(); renderUseHoldingOptions(); }
       if (tabName === 'history') renderHistory();
     };
 
-    window.selectUser = function(elem, name, targetInputId) {
-      elem.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      elem.classList.add('active');
-      document.getElementById(targetInputId).value = name;
+    // ========= 1. 剩餘庫存 (三區清晰隔離 + 防誤用提示!) =========
+    function getLatestUnitPriceMap() {
+      const latest = {};
+      const sorted = [...priceLogsList].sort((a, b) => (a.date||'').localeCompare(b.date||'') || (a.timestamp||'').localeCompare(b.timestamp||''));
+      sorted.forEach(p => { latest[p.item] = p.unitPrice; });
+      return latest;
+    }
+
+    window.jumpToPrice = function(name) {
+      if (priceLogsList.some(p => p.item === name)) {
+        selectedPriceItem = name;
+        selectedPointIdx = null;
+        window.switchTab('price');
+      } else {
+        window.showMessage(`「${name}」目前尚無單價歷史紀錄`);
+      }
     };
 
-    // Derive unit-price history map from Firestore history docs (handles both v2 & legacy docs!)
-    function buildPriceHistoryMap() {
+    function renderInventory() {
+      const container = document.getElementById('inventory-list');
+      const allActive = Object.values(holdingsMap).filter(h => (Number(h.remaining) || 0) > 0);
+      const latestPrice = getLatestUnitPriceMap();
+      const sortHoldings = (arr) => arr.sort((a, b) =>
+        (catalogMap[a.itemName]?.sortOrder ?? 999) - (catalogMap[b.itemName]?.sortOrder ?? 999) || a.itemName.localeCompare(b.itemName)
+      );
+
+      // Admin ALL overview mode
+      if (myProfile?.isAdmin && viewAs === 'ALL') {
+        document.getElementById('stock-subtitle').textContent = '全體成員剩餘療程總覽（依診所掛帳名下分組）';
+        const list = sortedMembers();
+        container.innerHTML = list.map(m => {
+          const underM = sortHoldings(allActive.filter(h => h.holder === m.memberId));
+          const rows = underM.length === 0
+            ? '<div class="empty-state" style="padding:10px 0;">名下目前無剩餘療程</div>'
+            : underM.map(h => {
+                const isOther = h.payer !== h.holder;
+                const badge = isOther
+                  ? `<span class="pill-tag pill-red" style="margin-left:4px;">🔒 ${escHtml(memberName(h.payer))} 付費</span>`
+                  : `<span class="pill-tag pill-green" style="margin-left:4px;">本人付費</span>`;
+                return `
+                  <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
+                    <div class="list-item-left">
+                      <span class="title">${escHtml(h.itemName)} ${badge}</span>
+                      <span class="meta">${latestPrice[h.itemName] ? `最近單價 ${fmtMoney(latestPrice[h.itemName])}/堂` : '贈品或無單價'}</span>
+                    </div>
+                    <span class="count">${h.remaining} 堂</span>
+                  </div>
+                `;
+              }).join('');
+          return `
+            <div class="card">
+              <div class="stock-group-title" style="color:var(--accent-dark);">
+                <span>${escHtml(m.displayName)} 名下帳戶</span>
+                <span style="font-size:12px; color:var(--secondary-text); font-weight:500;">${underM.length} 筆</span>
+              </div>
+              ${rows}
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      // Single member perspective (either own login or admin viewAs)
+      const me = activePersonaId();
+      document.getElementById('stock-subtitle').textContent = `${memberName(me)} 的療程與跨人掛帳狀態`;
+
+      const ownCourses = sortHoldings(allActive.filter(h => h.holder === me && h.payer === me));
+      const paidOnOthers = sortHoldings(allActive.filter(h => h.payer === me && h.holder !== me));
+      const heldForOthers = sortHoldings(allActive.filter(h => h.holder === me && h.payer !== me));
+
+      let html = '';
+
+      // Section 1: 本人付費且掛在本人名下
+      html += `
+        <div class="card">
+          <div class="stock-group-title" style="color:var(--accent-dark);">
+            <span>✅ 我的可用療程</span>
+            <span style="font-size:12px; color:var(--secondary-text); font-weight:500;">${ownCourses.length} 項</span>
+          </div>
+          ${ownCourses.length === 0
+            ? '<div class="empty-state" style="padding:14px 0;">目前無本人名下自有療程</div>'
+            : ownCourses.map(h => `
+                <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
+                  <div class="list-item-left">
+                    <span class="title">${escHtml(h.itemName)}</span>
+                    <span class="meta">${latestPrice[h.itemName] ? `最近 ${fmtMoney(latestPrice[h.itemName])}/堂 · 點看折線圖 ›` : '點看價格'}</span>
+                  </div>
+                  <span class="count">${h.remaining} 堂</span>
+                </div>
+              `).join('')
+          }
+        </div>
+      `;
+
+      // Section 2: 我付費，但掛在別人名下
+      if (paidOnOthers.length > 0) {
+        html += `
+          <div class="card card-gold">
+            <div class="stock-group-title" style="color:var(--gold-color); border-bottom-color:#E5D1B6;">
+              <span>🏷️ 我付費・掛在別人名下（可用）</span>
+              <span style="font-size:12px; font-weight:600;">${paidOnOthers.length} 項</span>
+            </div>
+            ${paidOnOthers.map(h => `
+              <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
+                <div class="list-item-left">
+                  <span class="title">${escHtml(h.itemName)}</span>
+                  <span class="meta"><span class="pill-tag pill-gold">掛在 ${escHtml(memberName(h.holder))} 名下</span> 到診所扣課請報 ${escHtml(memberName(h.holder))}</span>
+                </div>
+                <span class="count" style="color:var(--gold-color);">${h.remaining} 堂</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Section 3: 掛在我名下，但是別人付費（不可誤用！）
+      if (heldForOthers.length > 0) {
+        html += `
+          <div class="card card-warn">
+            <div class="stock-group-title" style="color:var(--error-color); border-bottom-color:#EBCACA;">
+              <span>🔒 掛在我名下・別人買的（請勿誤用）</span>
+              <span style="font-size:12px; font-weight:600;">${heldForOthers.length} 項</span>
+            </div>
+            ${heldForOthers.map(h => `
+              <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
+                <div class="list-item-left">
+                  <span class="title">${escHtml(h.itemName)}</span>
+                  <span class="meta"><span class="pill-tag pill-red">${escHtml(memberName(h.payer))} 付費</span> 僅掛在你名下，請勿自行使用</span>
+                </div>
+                <span class="count" style="color:var(--error-color);">${h.remaining} 堂</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ========= 2. 查價折線圖（全體共享匿名 priceLogs + 自己交易補註解） =========
+    function buildPriceMap() {
+      const txById = {};
+      transactionsList.forEach(t => { txById[t.id] = t; });
+
       const map = {};
-      rawHistoryDocs.forEach(docObj => {
-        if (docObj.type !== 'buy') return;
-        if (!docObj.date || docObj.date <= '2000-01-02') return; // skip initial seed
-        const items = Array.isArray(docObj.items) ? docObj.items : [];
-        if (items.length === 0) return;
-
-        // Calculate fallback allocation if legacy doc has no per-item unitPrice
-        const hasExplicitUnit = items.some(it => typeof it.unitPrice === 'number');
-        let fallbackUnits = [];
-        if (!hasExplicitUnit) {
-          const total = Number(docObj.price) || 0;
-          let weightSum = 0;
-          items.forEach(it => {
-            const lp = catalogMap[it.item]?.listPrice || 1000;
-            weightSum += lp * (Number(it.qty) || 1);
-          });
-          fallbackUnits = items.map(it => {
-            const lp = catalogMap[it.item]?.listPrice || 1000;
-            return weightSum > 0 ? Math.round(total * lp / weightSum) : 0;
-          });
-        }
-
-        items.forEach((it, idx) => {
-          const unit = hasExplicitUnit ? Number(it.unitPrice) : fallbackUnits[idx];
-          if (!unit || unit <= 0) return; // skip $0 gifts from price trend chart
-          const name = it.item;
-          if (!map[name]) map[name] = [];
-          map[name].push({
-            docId: docObj.id,
-            date: docObj.date,
-            person: docObj.buyer || 'Pei',
-            unitPrice: Math.round(unit),
-            qty: Number(it.qty) || 1,
-            note: docObj.note || `實付 ${fmtMoney(docObj.price)}`,
-            timestamp: docObj.timestamp || ''
-          });
+      priceLogsList.forEach(p => {
+        if (!p.item || !p.unitPrice || p.unitPrice <= 0) return;
+        const ownTx = txById[p.txId]; // Only present if user is involved or admin!
+        if (!map[p.item]) map[p.item] = [];
+        map[p.item].push({
+          ...p,
+          payerLabel: ownTx ? memberName(ownTx.payer) : '群組成員',
+          note: ownTx?.note || `群組共享購入價（${p.qty} 堂）`,
+          isOwn: Boolean(ownTx)
         });
       });
-
       Object.keys(map).forEach(k => {
-        map[k].sort((a, b) => a.date.localeCompare(b.date) || a.timestamp.localeCompare(b.timestamp));
+        map[k].sort((a, b) => (a.date||'').localeCompare(b.date||'') || (a.timestamp||'').localeCompare(b.timestamp||''));
       });
       return map;
     }
@@ -1127,45 +1442,25 @@
       return recs.filter(r => r.date >= cutoffStr);
     }
 
-    // ========= 1. 查價與歷史折線圖 =========
     window.setPriceRange = function(r) {
       priceRange = r;
       selectedPointIdx = null;
-      document.querySelectorAll('#range-tabs .range-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.range === r);
-      });
-      renderPriceTab();
+      document.querySelectorAll('#range-tabs .range-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.range === r));
+      renderPriceTab(true);
     };
-
-    window.selectPriceItem = function(name) {
-      selectedPriceItem = name;
-      selectedPointIdx = null;
-      renderPriceTab();
-    };
-
-    window.focusPoint = function(idx) {
-      selectedPointIdx = idx;
-      renderPriceTab(false);
-    };
+    window.selectPriceItem = function(name) { selectedPriceItem = name; selectedPointIdx = null; renderPriceTab(true); };
+    window.focusPoint = function(idx) { selectedPointIdx = idx; renderPriceTab(false); };
 
     function renderPriceTab(autoScrollRight = true) {
-      const priceMap = buildPriceHistoryMap();
-      const allItems = Object.keys(priceMap).sort((a, b) => {
-        const oa = catalogMap[a]?.sortOrder ?? 999;
-        const ob = catalogMap[b]?.sortOrder ?? 999;
-        return oa - ob || a.localeCompare(b);
-      });
-
+      const priceMap = buildPriceMap();
+      const allItems = Object.keys(priceMap).sort((a, b) =>
+        (catalogMap[a]?.sortOrder ?? 999) - (catalogMap[b]?.sortOrder ?? 999) || a.localeCompare(b)
+      );
       const pillsEl = document.getElementById('price-item-pills');
       if (allItems.length === 0) {
-        pillsEl.innerHTML = '<div class="empty-state" style="padding:10px 0; width:100%;">尚無單價購買紀錄，可先到「買進試算」新增</div>';
-        document.getElementById('chart-item-name').textContent = '尚無資料';
-        document.getElementById('price-chart-wrap').innerHTML = '';
-        document.getElementById('price-history-rows').innerHTML = '';
-        document.getElementById('point-inspector').style.display = 'none';
+        pillsEl.innerHTML = '<div class="empty-state" style="width:100%;">尚無單價歷史紀錄</div>';
         return;
       }
-
       if (!priceMap[selectedPriceItem]) selectedPriceItem = allItems[0];
 
       pillsEl.innerHTML = allItems.map(name => {
@@ -1179,9 +1474,8 @@
 
       document.getElementById('chart-item-name').textContent = selectedPriceItem;
       document.getElementById('chart-item-subtitle').textContent =
-        priceRange === 'all' ? `全部共 ${fullRecs.length} 筆購買紀錄` : `顯示 ${recs.length} / 全部 ${fullRecs.length} 筆`;
+        priceRange === 'all' ? `全部共 ${fullRecs.length} 筆購買單價` : `顯示 ${recs.length} / 全部 ${fullRecs.length} 筆`;
       document.getElementById('kpi-min-title').textContent = priceRange === 'all' ? '歷史最低' : (priceRange === '2y' ? '近2年最低' : '近5年最低');
-
       document.getElementById('kpi-list').textContent = meta.listPrice ? fmtMoney(meta.listPrice) : '—';
       document.getElementById('kpi-half').textContent = meta.halfRef ? `折半券 ${fmtMoney(meta.halfRef)}` : '無折半參考';
 
@@ -1189,17 +1483,15 @@
         document.getElementById('kpi-min').textContent = '—';
         document.getElementById('kpi-min-sub').textContent = '此區間無紀錄';
         document.getElementById('kpi-latest').textContent = '—';
-        document.getElementById('kpi-latest-sub').textContent = '可切換「全部」';
-        document.getElementById('price-chart-wrap').innerHTML = '<div class="empty-state">此時間區間內無購買紀錄，點右上角「全部」可查看更早歷史</div>';
+        document.getElementById('kpi-latest-sub').textContent = '請切換「全部」';
+        document.getElementById('price-chart-wrap').innerHTML = '<div class="empty-state">此區間無紀錄，點右上角「全部」可看更早歷史</div>';
         document.getElementById('point-inspector').style.display = 'none';
         document.getElementById('price-history-rows').innerHTML = '';
         document.getElementById('price-record-count').textContent = '0 次';
         return;
       }
 
-      if (selectedPointIdx === null || selectedPointIdx >= recs.length) {
-        selectedPointIdx = recs.length - 1;
-      }
+      if (selectedPointIdx === null || selectedPointIdx >= recs.length) selectedPointIdx = recs.length - 1;
 
       const prices = recs.map(r => r.unitPrice);
       const minPrice = Math.min(...prices);
@@ -1208,11 +1500,9 @@
       const shortYm = (dt) => dt.slice(2, 7).replace('-', '/');
 
       document.getElementById('kpi-min').textContent = fmtMoney(minPrice);
-      document.getElementById('kpi-min-sub').textContent =
-        (meta.listPrice ? fmtDisc(minPrice, meta.listPrice) + ' · ' : '') + shortYm(recs[minIdx].date);
+      document.getElementById('kpi-min-sub').textContent = (meta.listPrice ? fmtDisc(minPrice, meta.listPrice) + ' · ' : '') + shortYm(recs[minIdx].date);
       document.getElementById('kpi-latest').textContent = fmtMoney(latest.unitPrice);
-      document.getElementById('kpi-latest-sub').textContent =
-        (meta.listPrice ? fmtDisc(latest.unitPrice, meta.listPrice) + ' · ' : '') + shortYm(latest.date);
+      document.getElementById('kpi-latest-sub').textContent = (meta.listPrice ? fmtDisc(latest.unitPrice, meta.listPrice) + ' · ' : '') + shortYm(latest.date);
 
       renderScrollableSVGChart(recs, meta, minIdx, autoScrollRight);
       renderPointInspector(recs, meta, minPrice);
@@ -1220,15 +1510,9 @@
     }
 
     function renderScrollableSVGChart(recs, meta, minIdx, autoScrollRight) {
-      const H = 220;
-      const padT = 24, padB = 30;
-      const plotH = H - padT - padB;
-      const yAxisW = 50;
-
-      // Guarantee >= 58px per point so even 30+ records over 10 years NEVER squish!
-      const minPlotW = 300;
+      const H = 220, padT = 24, padB = 30, plotH = H - padT - padB, yAxisW = 50;
       const padL = 22, padR = 26;
-      const plotW = Math.max(minPlotW, (recs.length - 1) * 58);
+      const plotW = Math.max(300, (recs.length - 1) * 58);
       const svgW = plotW + padL + padR;
       const isScrollable = recs.length > 7;
 
@@ -1236,8 +1520,7 @@
       if (meta.listPrice) allVals.push(meta.listPrice);
       if (meta.halfRef) allVals.push(meta.halfRef);
 
-      const rawMax = Math.max(...allVals);
-      const rawMin = Math.min(...allVals);
+      const rawMax = Math.max(...allVals), rawMin = Math.min(...allVals);
       const maxY = Math.ceil((rawMax * 1.12) / 100) * 100;
       const minY = Math.max(0, Math.floor((rawMin * 0.65) / 100) * 100);
       const spanY = Math.max(100, maxY - minY);
@@ -1245,9 +1528,7 @@
       const xFor = (i) => recs.length === 1 ? padL + plotW / 2 : padL + (i / (recs.length - 1)) * plotW;
       const yFor = (v) => padT + plotH - ((v - minY) / spanY) * plotH;
 
-      // Fixed left Y-axis SVG
-      let yAxisSvg = '';
-      let gridSvg = '';
+      let yAxisSvg = '', gridSvg = '';
       for (let s = 0; s <= 3; s++) {
         const val = minY + (spanY * s) / 3;
         const y = yFor(val);
@@ -1255,7 +1536,6 @@
         gridSvg += `<line x1="0" y1="${y}" x2="${svgW}" y2="${y}" stroke="#EFECE7" stroke-width="1"/>`;
       }
 
-      // Reference lines (常態定價 + 折半參考)
       let refSvg = '';
       if (meta.listPrice) {
         const ly = yFor(meta.listPrice);
@@ -1274,64 +1554,44 @@
       const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
       const areaPath = `${linePath} L ${pts[pts.length-1][0].toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0][0].toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
 
-      let xLabels = '';
-      let dotsSvg = '';
+      let xLabels = '', dotsSvg = '';
       recs.forEach((r, i) => {
         const [x, y] = pts[i];
-        const isSel = i === selectedPointIdx;
-        const isMin = i === minIdx;
-        const lbl = r.date.slice(2, 7).replace('-', '/');
-
-        xLabels += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="${isSel ? '#2D2A27' : '#9A938A'}" font-weight="${isSel ? '700' : '400'}">${lbl}</text>`;
-
+        const isSel = i === selectedPointIdx, isMin = i === minIdx;
+        xLabels += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="${isSel ? '#2D2A27' : '#9A938A'}" font-weight="${isSel ? '700' : '400'}">${r.date.slice(2,7).replace('-','/')}</text>`;
         if (isSel) {
           dotsSvg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#D9CFC3" stroke-width="1" stroke-dasharray="3,3"/>`;
           dotsSvg += `<circle cx="${x}" cy="${y}" r="13" fill="${isMin ? 'rgba(77,130,102,0.16)' : 'rgba(184,123,75,0.16)'}"/>`;
         }
         const fill = isMin ? '#4D8266' : (isSel ? '#B87B4B' : '#FFFFFF');
         const stroke = isMin ? '#4D8266' : (isSel ? '#B87B4B' : '#8C7A6B');
-        // Larger transparent hit target for effortless mobile tapping
         dotsSvg += `<circle cx="${x}" cy="${y}" r="16" fill="transparent" style="cursor:pointer;" onclick="focusPoint(${i})"/>`;
         dotsSvg += `<circle cx="${x}" cy="${y}" r="${isSel ? 6.5 : 4.8}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" style="cursor:pointer;" onclick="focusPoint(${i})"/>`;
-
         if (isSel || isMin) {
-          const labelY = isMin && !isSel ? y + 19 : (isMin && y > padT + plotH - 34 ? y - 13 : (isMin ? y + 19 : y - 13));
+          const labelY = isMin && y < padT + plotH - 26 ? y + 19 : y - 13;
           const anchor = (i === recs.length - 1) ? 'end' : (i === 0 ? 'start' : 'middle');
           const labelX = (i === recs.length - 1) ? x + 4 : (i === 0 ? x - 4 : x);
           dotsSvg += `<text x="${labelX}" y="${labelY}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${isMin ? '#4D8266' : '#8C5B32'}">${fmtMoney(r.unitPrice)}</text>`;
         }
       });
 
-      const wrap = document.getElementById('price-chart-wrap');
-      wrap.innerHTML = `
+      document.getElementById('price-chart-wrap').innerHTML = `
         <div class="chart-scroll-shell">
-          <div class="chart-y-fixed">
-            <svg width="${yAxisW}" height="${H}" viewBox="0 0 ${yAxisW} ${H}">${yAxisSvg}</svg>
-          </div>
+          <div class="chart-y-fixed"><svg width="${yAxisW}" height="${H}" viewBox="0 0 ${yAxisW} ${H}">${yAxisSvg}</svg></div>
           <div class="chart-x-scroll" id="chart-x-scroller">
             <svg class="chart-svg" width="${svgW}" height="${H}" viewBox="0 0 ${svgW} ${H}">
-              <defs>
-                <linearGradient id="priceAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#8C7A6B" stop-opacity="0.22"/>
-                  <stop offset="100%" stop-color="#8C7A6B" stop-opacity="0.01"/>
-                </linearGradient>
-              </defs>
-              ${gridSvg}
-              ${refSvg}
+              <defs><linearGradient id="priceAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8C7A6B" stop-opacity="0.22"/><stop offset="100%" stop-color="#8C7A6B" stop-opacity="0.01"/></linearGradient></defs>
+              ${gridSvg}${refSvg}
               ${recs.length > 1 ? `<path d="${areaPath}" fill="url(#priceAreaGrad)"/>` : ''}
               ${recs.length > 1 ? `<path d="${linePath}" fill="none" stroke="#8C7A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-              ${xLabels}
-              ${dotsSvg}
+              ${xLabels}${dotsSvg}
             </svg>
           </div>
         </div>
         ${isScrollable ? '<div class="scroll-hint">← 左右滑動查看更早年份 →</div>' : ''}
       `;
-
       const scroller = document.getElementById('chart-x-scroller');
-      if (scroller && autoScrollRight) {
-        scroller.scrollLeft = scroller.scrollWidth;
-      }
+      if (scroller && autoScrollRight) scroller.scrollLeft = scroller.scrollWidth;
     }
 
     function renderPointInspector(recs, meta, minPrice) {
@@ -1340,16 +1600,11 @@
       if (!r) { box.style.display = 'none'; return; }
       box.style.display = 'block';
       const diffMin = r.unitPrice - minPrice;
-      const badge = diffMin === 0
-        ? '<span class="pill-tag pill-green">區間最低價</span>'
-        : `<span class="pill-tag pill-gray">比最低貴 ${fmtMoney(diffMin)}</span>`;
-      const vsList = meta.listPrice
-        ? `常態 ${fmtDisc(r.unitPrice, meta.listPrice)}（省 ${fmtMoney(meta.listPrice - r.unitPrice)}/堂）`
-        : '';
-
+      const badge = diffMin === 0 ? '<span class="pill-tag pill-green">區間最低價</span>' : `<span class="pill-tag pill-gray">比最低貴 ${fmtMoney(diffMin)}</span>`;
+      const vsList = meta.listPrice ? `常態 ${fmtDisc(r.unitPrice, meta.listPrice)}（省 ${fmtMoney(meta.listPrice - r.unitPrice)}/堂）` : '';
       box.innerHTML = `
         <div class="point-inspector-top">
-          <div><strong>${escHtml(r.date)}</strong> · ${escHtml(r.person)} · ${r.qty} 堂 ${badge}</div>
+          <div><strong>${escHtml(r.date)}</strong> · ${escHtml(r.payerLabel)} · ${r.qty} 堂 ${badge}</div>
           <div class="point-price-big">${fmtMoney(r.unitPrice)}<span style="font-size:11px; font-weight:500;">/堂</span></div>
         </div>
         <div style="color:var(--secondary-text); font-size:12.5px;">${escHtml(r.note)}</div>
@@ -1359,14 +1614,12 @@
 
     function renderPriceRows(recs, meta, minPrice) {
       document.getElementById('price-record-count').textContent = `共 ${recs.length} 次`;
-      const container = document.getElementById('price-history-rows');
-      container.innerHTML = recs.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => {
-        const isMin = r.unitPrice === minPrice;
-        const isSel = i === selectedPointIdx;
+      document.getElementById('price-history-rows').innerHTML = recs.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => {
+        const isMin = r.unitPrice === minPrice, isSel = i === selectedPointIdx;
         return `
           <div class="price-row ${isSel ? 'selected-row' : ''}" onclick="focusPoint(${i})">
             <div class="price-row-left">
-              <div class="price-row-date">${escHtml(r.date)} ｜ ${escHtml(r.person)} ｜ ${r.qty} 堂 ${isMin ? '<span class="pill-tag pill-green">最低</span>' : ''}</div>
+              <div class="price-row-date">${escHtml(r.date)} ｜ ${escHtml(r.payerLabel)} ｜ ${r.qty} 堂 ${isMin ? '<span class="pill-tag pill-green">最低</span>' : ''}</div>
               <div class="price-row-note">${escHtml(r.note)}</div>
             </div>
             <div class="price-row-right">
@@ -1378,7 +1631,40 @@
       }).join('');
     }
 
-    // ========= 2. 買進試算與入帳 =========
+    // ========= 3. 買進試算與入帳 (payer + holder 分離!) =========
+    function renderMemberSelectors() {
+      const list = sortedMembers();
+      const me = activePersonaId() || list[0]?.memberId || 'Pei';
+      const opts = list.map(m => `<option value="${escHtml(m.memberId)}">${escHtml(m.displayName)}</option>`).join('');
+
+      const buyPayer = document.getElementById('buy-payer');
+      const buyHolder = document.getElementById('buy-holder');
+      const useUser = document.getElementById('use-user');
+      if (buyPayer) { buyPayer.innerHTML = opts; buyPayer.value = me; }
+      if (buyHolder) { buyHolder.innerHTML = opts; buyHolder.value = me; }
+      if (useUser) { useUser.innerHTML = opts; useUser.value = me; }
+      window.updateBuyCrossNotice();
+    }
+
+    window.updateBuyCrossNotice = function() {
+      const p = document.getElementById('buy-payer').value;
+      const h = document.getElementById('buy-holder').value;
+      const box = document.getElementById('buy-cross-notice');
+      if (!myProfile?.isAdmin && p !== myProfile?.memberId && h !== myProfile?.memberId) {
+        box.className = 'info-callout warn';
+        box.style.display = 'block';
+        box.textContent = `⚠️ 付款人或掛帳人至少其中一位必須是本人（${memberName(myProfile.memberId)}）`;
+        return;
+      }
+      if (p && h && p !== h) {
+        box.className = 'info-callout gold';
+        box.style.display = 'block';
+        box.innerHTML = `🏷️ <strong>跨人掛帳</strong>：由 <strong>${escHtml(memberName(p))}</strong> 付費，診所記在 <strong>${escHtml(memberName(h))}</strong> 名下。系統會自動在雙方庫存分開標示，避免誤用！`;
+      } else {
+        box.style.display = 'none';
+      }
+    };
+
     function renderBuyItemSelect() {
       const sel = document.getElementById('buy-item');
       const cur = sel.value;
@@ -1394,36 +1680,24 @@
       const qty = parseInt(document.getElementById('buy-qty').value);
       if (!item) return window.showMessage("請先選擇療程項目", true);
       if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
+      if (buyCart.length >= 12) return window.showMessage("單筆最多加入 12 項療程", true);
 
       const ex = buyCart.find(c => c.item === item);
       if (ex) ex.qty += qty;
       else buyCart.push({ item, qty, mode: 'ratio', fixedPrice: catalogMap[item]?.listPrice || 1000 });
-
       sel.value = '';
       document.getElementById('buy-qty').value = '1';
       renderBuyCart();
       window.renderBuyPreview();
     };
-
     window.setCartMode = function(idx, mode) {
       buyCart[idx].mode = mode;
-      if (mode === 'fixed' && !buyCart[idx].fixedPrice) {
-        buyCart[idx].fixedPrice = Math.min(2000, catalogMap[buyCart[idx].item]?.listPrice || 1000);
-      }
+      if (mode === 'fixed' && !buyCart[idx].fixedPrice) buyCart[idx].fixedPrice = Math.min(2000, catalogMap[buyCart[idx].item]?.listPrice || 1000);
       renderBuyCart();
       window.renderBuyPreview();
     };
-
-    window.setCartFixed = function(idx, val) {
-      buyCart[idx].fixedPrice = Math.max(0, parseInt(val) || 0);
-      window.renderBuyPreview();
-    };
-
-    window.removeBuyItem = function(idx) {
-      buyCart.splice(idx, 1);
-      renderBuyCart();
-      window.renderBuyPreview();
-    };
+    window.setCartFixed = function(idx, val) { buyCart[idx].fixedPrice = Math.max(0, parseInt(val) || 0); window.renderBuyPreview(); };
+    window.removeBuyItem = function(idx) { buyCart.splice(idx, 1); renderBuyCart(); window.renderBuyPreview(); };
 
     function renderBuyCart() {
       const el = document.getElementById('buy-cart-list');
@@ -1434,10 +1708,7 @@
       el.innerHTML = buyCart.map((c, idx) => `
         <div class="cart-card">
           <div class="cart-top">
-            <div>
-              <span class="cart-name">${escHtml(c.item)}</span>
-              <span class="cart-qty">× ${c.qty} 堂</span>
-            </div>
+            <div><span class="cart-name">${escHtml(c.item)}</span><span class="cart-qty">× ${c.qty} 堂</span></div>
             <span class="cart-del" onclick="removeBuyItem(${idx})">✕</span>
           </div>
           <div class="mode-pills">
@@ -1455,21 +1726,18 @@
       const gross = parseInt(document.getElementById('buy-gross').value) || 0;
       const discount = parseInt(document.getElementById('buy-discount').value) || 0;
       const net = Math.max(0, gross - discount);
-
-      let fixedSum = 0;
-      let ratioWeightSum = 0;
+      let fixedSum = 0, ratioWeightSum = 0;
       buyCart.forEach(c => {
         if (c.mode === 'fixed') fixedSum += c.fixedPrice * c.qty;
         if (c.mode === 'ratio') ratioWeightSum += (catalogMap[c.item]?.listPrice || 1000) * c.qty;
       });
-      const remForRatio = Math.max(0, net - fixedSum);
-
+      const rem = Math.max(0, net - fixedSum);
       const results = buyCart.map(c => {
         const listPrice = catalogMap[c.item]?.listPrice || 0;
         let unit = 0;
         if (c.mode === 'free') unit = 0;
         else if (c.mode === 'fixed') unit = c.fixedPrice;
-        else unit = ratioWeightSum > 0 ? (remForRatio * (listPrice || 1000) / ratioWeightSum) : 0;
+        else unit = ratioWeightSum > 0 ? (rem * (listPrice || 1000) / ratioWeightSum) : 0;
         return { ...c, unitPrice: Math.round(unit), listPrice };
       });
       return { gross, discount, net, results };
@@ -1484,7 +1752,7 @@
       const { net, results } = computeAllocation();
       const totalList = results.reduce((s, r) => s + (r.mode === 'free' ? 0 : r.listPrice * r.qty), 0);
       const overallDisc = totalList > 0 ? fmtDisc(net, totalList) : '';
-      const priceMap = buildPriceHistoryMap();
+      const priceMap = buildPriceMap();
 
       wrap.innerHTML = `
         <div class="calc-preview-title">
@@ -1495,9 +1763,8 @@
           const hist = priceMap[r.item] || [];
           const minH = hist.length ? Math.min(...hist.map(h => h.unitPrice)) : null;
           let badge = '';
-          if (r.mode === 'free') {
-            badge = '<span class="pill-tag pill-green">不攤提贈品</span>';
-          } else if (minH !== null) {
+          if (r.mode === 'free') badge = '<span class="pill-tag pill-green">贈品不攤提</span>';
+          else if (minH !== null) {
             const diff = r.unitPrice - minH;
             if (diff < 0) badge = `<span class="pill-tag pill-green">破歷史低點省 ${fmtMoney(-diff)}</span>`;
             else if (diff === 0) badge = '<span class="pill-tag pill-green">追平歷史最低</span>';
@@ -1512,9 +1779,7 @@
                 <div class="calc-item-left">${escHtml(r.item)} × ${r.qty}</div>
                 <div class="calc-item-sub">${discTxt} ${badge}</div>
               </div>
-              <div class="calc-item-right">
-                <div class="calc-unit-price">${fmtMoney(r.unitPrice)}<span style="font-size:11px; font-weight:500;">/堂</span></div>
-              </div>
+              <div class="calc-unit-price">${fmtMoney(r.unitPrice)}<span style="font-size:11px; font-weight:500;">/堂</span></div>
             </div>
           `;
         }).join('')}
@@ -1522,51 +1787,67 @@
     };
 
     window.submitBuy = async function() {
-      if (!currentUser) return window.showMessage("尚未完成登入，請稍候", true);
+      if (!currentUser || !myProfile) return window.showMessage("請先登入", true);
       if (buyCart.length === 0) return window.showMessage("請先加入購買明細", true);
 
-      const { gross, discount, net, results } = computeAllocation();
-      if (isNaN(gross) || gross < 0) return window.showMessage("請輸入正確的總金額", true);
+      const payer = document.getElementById('buy-payer').value;
+      const holder = document.getElementById('buy-holder').value;
+      if (!myProfile.isAdmin && payer !== myProfile.memberId && holder !== myProfile.memberId) {
+        return window.showMessage("付款人或掛帳人至少一位須為本人", true);
+      }
 
-      const buyer = document.getElementById('buy-name').value;
+      const { gross, discount, net, results } = computeAllocation();
       const date = document.getElementById('buy-date').value;
       const note = document.getElementById('buy-note').value.trim();
+      const nowIso = new Date().toISOString();
+      const involved = Array.from(new Set([payer, holder]));
 
       const btn = document.getElementById('btn-buy');
       btn.disabled = true;
-      btn.textContent = "處理中...";
+      btn.textContent = "寫入中...";
 
       try {
-        await addDoc(getHistoryCol(), {
-          type: "buy",
-          buyer,
-          date,
-          grossPrice: gross,
-          discount,
-          price: net,
-          note,
-          items: results.map(r => ({
-            item: r.item,
-            qty: r.qty,
-            mode: r.mode,
-            unitPrice: r.unitPrice,
-            listPrice: r.listPrice
-          })),
-          timestamp: new Date().toISOString(),
-          uid: currentUser.uid
+        const batch = writeBatch(db);
+        const txRef = doc(collection(db, 'transactions'));
+        const txId = txRef.id;
+
+        const cleanItems = results.map(r => ({
+          item: r.item, qty: r.qty, mode: r.mode, unitPrice: r.unitPrice, listPrice: r.listPrice
+        }));
+
+        batch.set(txRef, {
+          type: 'buy', date, timestamp: nowIso,
+          payer, holder, involvedMembers: involved,
+          grossPrice: gross, discount, price: net,
+          note, items: cleanItems, source: 'app',
+          createdByUid: currentUser.uid
         });
 
-        for (const r of results) {
-          const invRef = getInventoryRef(buyer, r.item);
-          const invSnap = await getDoc(invRef);
-          if (invSnap.exists()) {
-            await updateDoc(invRef, { remaining: increment(r.qty) });
-          } else {
-            await setDoc(invRef, { person: buyer, itemName: r.item, remaining: r.qty });
+        for (let idx = 0; idx < cleanItems.length; idx++) {
+          const it = cleanItems[idx];
+          // Shared anonymized priceLog (strictly matched against tx.items[idx] in rules!)
+          if (it.unitPrice > 0) {
+            const plRef = doc(db, 'priceLogs', `${txId}_${idx}`);
+            batch.set(plRef, {
+              txId, date, item: it.item,
+              unitPrice: it.unitPrice, listPrice: it.listPrice, qty: it.qty,
+              source: 'app', timestamp: nowIso, createdByUid: currentUser.uid
+            });
           }
+
+          // Update or create deterministic 3-part holding doc
+          const hid = makeHoldingId(holder, payer, it.item);
+          const hRef = doc(db, 'holdings', hid);
+          const hSnap = await getDoc(hRef);
+          const curRem = hSnap.exists() ? (Number(hSnap.data().remaining) || 0) : 0;
+          batch.set(hRef, {
+            holder, payer, itemName: it.item,
+            remaining: curRem + it.qty, updatedAt: nowIso
+          });
         }
 
-        window.showMessage(`✅ ${buyer} 已紀錄 ${results.length} 項療程，實付 ${fmtMoney(net)}`);
+        await batch.commit();
+        window.showMessage(`✅ 已紀錄購買（${memberName(payer)} 付費／掛 ${memberName(holder)} 名下，實付 ${fmtMoney(net)}）`);
         buyCart = [];
         renderBuyCart();
         document.getElementById('buy-gross').value = '';
@@ -1574,137 +1855,124 @@
         document.getElementById('buy-note').value = '';
         window.renderBuyPreview();
       } catch (e) {
-        console.error(e);
-        window.showMessage("紀錄失敗，請檢查網路連線", true);
+        logFirestoreError('write', 'transactions/holdings/priceLogs', e);
+        window.showMessage(`紀錄失敗：${e.message}`, true);
       } finally {
         btn.disabled = false;
         btn.textContent = "確認紀錄購買";
       }
     };
 
-    // ========= 3. 使用課程 =========
-    window.renderUseItemOptions = function() {
-      const owner = document.getElementById('use-owner').value;
-      const sel = document.getElementById('use-item');
-      const cur = sel.value;
-      const entries = Object.entries(realtimeInventory[owner] || {})
-        .filter(([_, v]) => v > 0)
-        .sort(([a], [b]) => (catalogMap[a]?.sortOrder ?? 999) - (catalogMap[b]?.sortOrder ?? 999) || a.localeCompare(b));
+    // ========= 4. 使用課程 (支援 B 買 C 用 + 別人掛我名下防誤用鎖!) =========
+    window.renderUseHoldingOptions = function() {
+      const sel = document.getElementById('use-holding');
+      const allowOthers = document.getElementById('use-allow-others').checked;
+      const me = activePersonaId();
+      const allActive = Object.values(holdingsMap).filter(h => (Number(h.remaining) || 0) > 0);
 
-      if (entries.length === 0) {
-        sel.innerHTML = `<option value="" disabled selected>${owner} 目前無剩餘療程</option>`;
-        return;
+      let own = [], paidOthers = [], heldOthers = [];
+      if (myProfile?.isAdmin && viewAs === 'ALL') {
+        own = allActive;
+      } else {
+        own = allActive.filter(h => h.holder === me && h.payer === me);
+        paidOthers = allActive.filter(h => h.payer === me && h.holder !== me);
+        heldOthers = allActive.filter(h => h.holder === me && h.payer !== me);
       }
-      sel.innerHTML = '<option value="" disabled selected>請選擇要扣除的療程</option>' +
-        entries.map(([k, v]) => `<option value="${escHtml(k)}">${escHtml(k)}（剩 ${v} 堂）</option>`).join('');
-      if (cur && realtimeInventory[owner]?.[cur] > 0) sel.value = cur;
+
+      let html = '<option value="" disabled selected>請選擇要扣除的課程</option>';
+      if (own.length > 0) {
+        html += `<optgroup label="✅ 本人自有課程">` + own.map(h =>
+          `<option value="${escHtml(h.id)}">${escHtml(h.itemName)}（掛 ${escHtml(memberName(h.holder))}｜剩 ${h.remaining} 堂）</option>`
+        ).join('') + `</optgroup>`;
+      }
+      if (paidOthers.length > 0) {
+        html += `<optgroup label="🏷️ 我付費・掛在別人名下">` + paidOthers.map(h =>
+          `<option value="${escHtml(h.id)}">${escHtml(h.itemName)}（掛 ${escHtml(memberName(h.holder))} 名下｜剩 ${h.remaining} 堂）</option>`
+        ).join('') + `</optgroup>`;
+      }
+      if (allowOthers && heldOthers.length > 0) {
+        html += `<optgroup label="🔒 掛在我名下・別人付費（請確認再扣）">` + heldOthers.map(h =>
+          `<option value="${escHtml(h.id)}">⚠️ ${escHtml(h.itemName)}（${escHtml(memberName(h.payer))} 付費｜剩 ${h.remaining} 堂）</option>`
+        ).join('') + `</optgroup>`;
+      }
+      sel.innerHTML = html;
+      window.updateUseNotice();
+    };
+
+    window.updateUseNotice = function() {
+      const hid = document.getElementById('use-holding').value;
+      const user = document.getElementById('use-user').value;
+      const box = document.getElementById('use-notice');
+      const h = holdingsMap[hid];
+      if (!h) { box.style.display = 'none'; return; }
+
+      const me = activePersonaId();
+      if (h.payer !== me && h.holder === me) {
+        box.className = 'info-callout warn';
+        box.style.display = 'block';
+        box.innerHTML = `⚠️ <strong>注意防誤用</strong>：這堂課是 <strong>${escHtml(memberName(h.payer))}</strong> 付費購買、僅掛在你名下！確定由 ${escHtml(memberName(user))} 使用嗎？`;
+      } else if (h.holder !== user || h.payer !== user) {
+        box.className = 'info-callout gold';
+        box.style.display = 'block';
+        box.innerHTML = `📌 <strong>跨人使用／扣課明細</strong>：由 <strong>${escHtml(memberName(user))}</strong> 使用，扣除 <strong>${escHtml(memberName(h.payer))}</strong> 付費的課程（診所請報 <strong>${escHtml(memberName(h.holder))}</strong> 名下扣堂）。`;
+      } else {
+        box.style.display = 'none';
+      }
     };
 
     window.submitUse = async function() {
-      if (!currentUser) return window.showMessage("尚未完成登入，請稍候", true);
-      const name = document.getElementById('use-name').value;
-      const owner = document.getElementById('use-owner').value;
-      const item = document.getElementById('use-item').value;
+      if (!currentUser || !myProfile) return window.showMessage("請先登入", true);
+      const hid = document.getElementById('use-holding').value;
+      const user = document.getElementById('use-user').value;
       const qty = parseInt(document.getElementById('use-qty').value);
       const date = document.getElementById('use-date').value;
+      const note = document.getElementById('use-note').value.trim();
 
-      if (!item) return window.showMessage("請選擇要使用的療程項目", true);
-      if (!qty || qty <= 0) return window.showMessage("請輸入正確的使用堂數", true);
+      const h = holdingsMap[hid];
+      if (!h) return window.showMessage("請選擇要扣除的課程", true);
+      if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
+      if (h.remaining < qty) return window.showMessage(`剩餘堂數不足（僅剩 ${h.remaining} 堂）`, true);
+
+      const me = activePersonaId();
+      if (h.payer !== me && h.holder === me) {
+        if (!confirm(`⚠️ 這是「${memberName(h.payer)}」付費的課程（僅掛在 ${memberName(h.holder)} 名下），確定要扣除嗎？`)) return;
+      }
 
       const btn = document.getElementById('btn-use');
       btn.disabled = true;
       btn.textContent = "處理中...";
 
       try {
-        const invRef = getInventoryRef(owner, item);
-        const invSnap = await getDoc(invRef);
-        if (!invSnap.exists() || invSnap.data().remaining < qty) {
-          window.showMessage(`⚠️ ${owner} 的「${item}」剩餘堂數不足！`, true);
-          return;
-        }
-
-        await addDoc(getHistoryCol(), {
-          type: "use",
-          user: name,
-          owner,
-          item,
-          quantity: qty,
-          date,
-          timestamp: new Date().toISOString(),
-          uid: currentUser.uid
+        const nowIso = new Date().toISOString();
+        const batch = writeBatch(db);
+        const hRef = doc(db, 'holdings', h.id);
+        batch.set(hRef, {
+          holder: h.holder, payer: h.payer, itemName: h.itemName,
+          remaining: h.remaining - qty, updatedAt: nowIso
         });
-        await updateDoc(invRef, { remaining: increment(-qty) });
+        const txRef = doc(collection(db, 'transactions'));
+        batch.set(txRef, {
+          type: 'use', date, timestamp: nowIso,
+          user, payer: h.payer, holder: h.holder,
+          involvedMembers: Array.from(new Set([user, h.payer, h.holder])),
+          item: h.itemName, quantity: qty, note, source: 'app',
+          createdByUid: currentUser.uid
+        });
+        await batch.commit();
 
-        const msg = name === owner
-          ? `✅ ${name} 已使用 ${item} ${qty} 堂`
-          : `✅ ${name} 已使用 ${item} ${qty} 堂（扣除 ${owner}）`;
-        window.showMessage(msg);
-        document.getElementById('use-qty').value = "1";
+        window.showMessage(`✅ 已紀錄 ${memberName(user)} 使用 ${h.itemName} ${qty} 堂`);
+        document.getElementById('use-qty').value = '1';
+        document.getElementById('use-note').value = '';
       } catch (e) {
-        console.error(e);
-        window.showMessage("扣除失敗，請檢查網路連線", true);
+        logFirestoreError('write', 'transactions/holdings', e);
+        window.showMessage(`扣除失敗：${e.message}`, true);
       } finally {
         btn.disabled = false;
         btn.textContent = "紀錄使用";
       }
     };
 
-    // ========= 4. 剩餘庫存 =========
-    window.jumpToPrice = function(name) {
-      const priceMap = buildPriceHistoryMap();
-      if (priceMap[name] && priceMap[name].length > 0) {
-        selectedPriceItem = name;
-        selectedPointIdx = null;
-        window.switchTab('price');
-      } else {
-        window.showMessage(`「${name}」尚無付費單價歷史`);
-      }
-    };
-
-    function renderInventory() {
-      const container = document.getElementById('inventory-list');
-      const priceMap = buildPriceHistoryMap();
-      const users = [
-        { key: "Pei", label: "Pei（佩）的剩餘療程" },
-        { key: "Guan", label: "Guan（冠）的剩餘療程" }
-      ];
-
-      container.innerHTML = users.map(u => {
-        const entries = Object.entries(realtimeInventory[u.key] || {})
-          .filter(([_, qty]) => qty > 0)
-          .sort(([a], [b]) => (catalogMap[a]?.sortOrder ?? 999) - (catalogMap[b]?.sortOrder ?? 999) || a.localeCompare(b));
-
-        const rowsHtml = entries.length === 0
-          ? '<div class="empty-state" style="padding:14px 0;">目前無剩餘療程</div>'
-          : entries.map(([name, qty]) => {
-              const hist = priceMap[name];
-              const metaTxt = hist && hist.length
-                ? `最近 ${fmtMoney(hist[hist.length-1].unitPrice)}/堂 · 點看折線圖 ›`
-                : '贈品或尚無單價紀錄';
-              return `
-                <div class="list-item" onclick="jumpToPrice('${name.replace(/'/g,"\\'")}')">
-                  <div class="list-item-left">
-                    <span class="title">${escHtml(name)}</span>
-                    <span class="meta">${metaTxt}</span>
-                  </div>
-                  <span class="count">${qty} 堂</span>
-                </div>
-              `;
-            }).join('');
-
-        return `
-          <div class="card">
-            <div style="font-size:15px; font-weight:700; color:var(--accent-dark); border-bottom:1.5px solid var(--border-color); padding-bottom:10px; margin-bottom:2px; display:flex; justify-content:space-between;">
-              <span>${u.label}</span>
-              <span style="font-size:12px; color:var(--secondary-text); font-weight:500;">${entries.length} 項</span>
-            </div>
-            ${rowsHtml}
-          </div>
-        `;
-      }).join('');
-    }
-
-    // ========= 5. 歷史紀錄（含單價、篩選、刪除回補） =========
+    // ========= 5. 歷史紀錄 =========
     window.setHistoryFilter = function(el, f) {
       el.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
       el.classList.add('active');
@@ -1712,96 +1980,104 @@
       renderHistory();
     };
 
-    window.deleteHistoryRecord = async function(docId) {
-      const target = rawHistoryDocs.find(d => d.id === docId);
-      if (!target) return;
-      if (!confirm(`確定要刪除 ${target.date} 的這筆紀錄並自動回補／扣回庫存嗎？`)) return;
+    window.deleteTransaction = async function(txId) {
+      const tx = transactionsList.find(t => t.id === txId);
+      if (!tx) return;
+      if (!confirm(`確定要刪除 ${tx.date} 的這筆紀錄並自動回補／扣回庫存嗎？`)) return;
 
       try {
-        if (target.source !== 'sheet_history') {
-          if (target.type === 'use') {
-            const owner = target.owner || target.user;
-            const invRef = getInventoryRef(owner, target.item);
-            await updateDoc(invRef, { remaining: increment(Number(target.quantity) || 0) });
-          } else if (target.type === 'buy' && Array.isArray(target.items)) {
-            for (const it of target.items) {
-              const invRef = getInventoryRef(target.buyer, it.item);
-              const snap = await getDoc(invRef);
+        const nowIso = new Date().toISOString();
+        const batch = writeBatch(db);
+        if (tx.source !== 'sheet_history') {
+          if (tx.type === 'use') {
+            const hid = makeHoldingId(tx.holder, tx.payer, tx.item);
+            const hRef = doc(db, 'holdings', hid);
+            const snap = await getDoc(hRef);
+            const cur = snap.exists() ? (Number(snap.data().remaining) || 0) : 0;
+            batch.set(hRef, { holder: tx.holder, payer: tx.payer, itemName: tx.item, remaining: cur + (Number(tx.quantity)||0), updatedAt: nowIso });
+          } else if (tx.type === 'buy' && Array.isArray(tx.items)) {
+            for (let idx = 0; idx < tx.items.length; idx++) {
+              const it = tx.items[idx];
+              const hid = makeHoldingId(tx.holder, tx.payer, it.item);
+              const hRef = doc(db, 'holdings', hid);
+              const snap = await getDoc(hRef);
               if (snap.exists()) {
                 const cur = Number(snap.data().remaining) || 0;
-                const next = Math.max(0, cur - (Number(it.qty) || 0));
-                await updateDoc(invRef, { remaining: next });
+                batch.set(hRef, { holder: tx.holder, payer: tx.payer, itemName: it.item, remaining: Math.max(0, cur - (Number(it.qty)||0)), updatedAt: nowIso });
+              }
+              if (it.unitPrice > 0) {
+                batch.delete(doc(db, 'priceLogs', `${tx.id}_${idx}`));
               }
             }
           }
         }
-        await deleteDoc(doc(db, 'history', docId));
+        batch.delete(doc(db, 'transactions', tx.id));
+        await batch.commit();
         window.showMessage("✅ 已刪除紀錄並同步更新庫存");
       } catch (e) {
-        console.error(e);
-        window.showMessage("刪除失敗，請稍後再試", true);
+        logFirestoreError('delete', `transactions/${txId}`, e);
+        window.showMessage(`刪除失敗：${e.message}`, true);
       }
     };
 
     function renderHistory() {
       const container = document.getElementById('history-list-container');
-      const sorted = [...rawHistoryDocs]
-        .filter(d => d.date && d.date > '2000-01-02')
-        .filter(d => {
-          if (historyFilter === 'all') return true;
-          if (historyFilter === 'buy') return d.type === 'buy';
-          if (historyFilter === 'use') return d.type === 'use';
-          return (d.buyer === historyFilter || d.user === historyFilter);
+      const me = activePersonaId();
+      const filtered = [...transactionsList]
+        .filter(t => {
+          if (myProfile?.isAdmin && viewAs !== 'ALL') {
+            if (!(t.involvedMembers || []).includes(me)) return false;
+          }
+          if (historyFilter === 'buy') return t.type === 'buy';
+          if (historyFilter === 'use') return t.type === 'use';
+          if (historyFilter === 'cross') return (t.involvedMembers || []).length > 1;
+          return true;
         })
-        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.timestamp || '').localeCompare(a.timestamp || ''));
+        .sort((a, b) => (b.date||'').localeCompare(a.date||'') || (b.timestamp||'').localeCompare(a.timestamp||''));
 
-      if (sorted.length === 0) {
+      if (filtered.length === 0) {
         container.innerHTML = '<div class="empty-state">此篩選條件下尚無紀錄</div>';
         return;
       }
 
-      container.innerHTML = sorted.map(d => {
-        if (d.type === 'use') {
-          const owner = d.owner || d.user;
-          const personTxt = owner !== d.user
-            ? `${escHtml(d.user)} <span class="pill-tag pill-gray">扣 ${escHtml(owner)}</span>`
-            : escHtml(d.user);
+      container.innerHTML = filtered.map(t => {
+        const canDel = t.source !== 'sheet_history' && (myProfile?.isAdmin || t.createdByUid === currentUser?.uid);
+        if (t.type === 'use') {
+          const tags = [];
+          if (t.payer !== t.user) tags.push(`<span class="pill-tag pill-gold">${escHtml(memberName(t.payer))} 付費</span>`);
+          if (t.holder !== t.user) tags.push(`<span class="pill-tag pill-gray">扣 ${escHtml(memberName(t.holder))} 名下</span>`);
           return `
             <div class="history-item">
               <div class="history-info">
-                <div class="history-date">${escHtml(d.date)} ｜ ${personTxt}</div>
-                <div class="history-main">${escHtml(d.item)}</div>
+                <div class="history-date">${escHtml(t.date)} ｜ <strong>${escHtml(memberName(t.user))}</strong> 使用 ${tags.join(' ')}</div>
+                <div class="history-main">${escHtml(t.item)}</div>
+                ${t.note ? `<div class="history-note">${escHtml(t.note)}</div>` : ''}
               </div>
               <div class="history-right">
-                <div class="qty-negative">-${d.quantity} 堂</div>
-                <button type="button" class="history-del-btn" onclick="deleteHistoryRecord('${d.id}')">刪除</button>
+                <div class="qty-negative">-${t.quantity} 堂</div>
+                ${canDel ? `<button type="button" class="history-del-btn" onclick="deleteTransaction('${t.id}')">刪除</button>` : ''}
               </div>
             </div>
           `;
         } else {
-          const items = Array.isArray(d.items) ? d.items : [];
-          const lines = items.map(it => {
-            const lp = it.listPrice || catalogMap[it.item]?.listPrice || 0;
-            const up = typeof it.unitPrice === 'number'
-              ? it.unitPrice
-              : (items.length === 1 && it.qty ? Math.round((Number(d.price)||0) / it.qty) : null);
-            const priceDetail = up === 0
-              ? '贈品 $0'
-              : (up ? `${fmtMoney(up)}/堂${lp ? ` (${fmtDisc(up, lp)})` : ''}` : '');
-            return `<div style="margin-top:2px;">${escHtml(it.item)} × ${it.qty} ${priceDetail ? `<span style="color:var(--gold-color); font-size:12px; font-weight:600;">· ${priceDetail}</span>` : ''}</div>`;
+          const crossTag = t.payer !== t.holder
+            ? `<span class="pill-tag pill-gold">掛 ${escHtml(memberName(t.holder))} 名下</span>`
+            : '';
+          const lines = (t.items || []).map(it => {
+            const upTxt = it.unitPrice === 0 ? '贈品 $0' : `${fmtMoney(it.unitPrice)}/堂${it.listPrice ? ` (${fmtDisc(it.unitPrice, it.listPrice)})` : ''}`;
+            return `<div style="margin-top:2px;">${escHtml(it.item)} × ${it.qty} <span style="color:var(--gold-color); font-size:12px; font-weight:600;">· ${upTxt}</span></div>`;
           }).join('');
-          const tag = d.source === 'sheet_history' ? '<span class="pill-tag pill-gray">歷史匯入</span>' : '';
           return `
             <div class="history-item">
               <div class="history-info">
-                <div class="history-date">${escHtml(d.date)} ｜ ${escHtml(d.buyer)} ${tag}</div>
+                <div class="history-date">${escHtml(t.date)} ｜ <strong>${escHtml(memberName(t.payer))}</strong> 付費 ${crossTag}</div>
                 <div class="history-main">${lines}</div>
-                ${d.note ? `<div class="history-note">${escHtml(d.note)}</div>` : ''}
+                ${t.note ? `<div class="history-note">${escHtml(t.note)}</div>` : ''}
               </div>
               <div class="history-right">
-                <div class="qty-positive">${fmtMoney(d.price)}</div>
-                ${d.discount > 0 ? `<div class="history-price">折 ${fmtMoney(d.discount)}</div>` : ''}
-                ${d.source !== 'sheet_history' ? `<button type="button" class="history-del-btn" onclick="deleteHistoryRecord('${d.id}')">刪除</button>` : ''}
+                <div class="qty-positive">${fmtMoney(t.price)}</div>
+                ${t.discount > 0 ? `<div class="history-price">折 ${fmtMoney(t.discount)}</div>` : ''}
+                ${canDel ? `<button type="button" class="history-del-btn" onclick="deleteTransaction('${t.id}')">刪除</button>` : ''}
               </div>
             </div>
           `;
@@ -1809,13 +2085,73 @@
       }).join('');
     }
 
-    // ========= 6. 常態定價表管理 Modal =========
-    window.openCatalogModal = function() {
-      renderCatalogEditList();
-      document.getElementById('catalog-modal').classList.add('open');
+    // ========= 6. 管理員設定 Modal（5 人 Gmail 白名單 + 常態定價表） =========
+    window.openAdminModal = function(tab = 'members') {
+      if (!myProfile?.isAdmin) return;
+      window.switchAdminModalTab(tab);
+      document.getElementById('admin-modal').classList.add('open');
     };
-    window.closeCatalogModal = function() {
-      document.getElementById('catalog-modal').classList.remove('open');
+    window.closeAdminModal = function() { document.getElementById('admin-modal').classList.remove('open'); };
+    window.switchAdminModalTab = function(tab) {
+      document.getElementById('mtab-members').classList.toggle('active', tab === 'members');
+      document.getElementById('mtab-catalog').classList.toggle('active', tab === 'catalog');
+      document.getElementById('admin-panel-members').style.display = tab === 'members' ? 'block' : 'none';
+      document.getElementById('admin-panel-catalog').style.display = tab === 'catalog' ? 'block' : 'none';
+      if (tab === 'members') renderMemberAdminList();
+      if (tab === 'catalog') renderCatalogEditList();
+    };
+
+    function renderMemberAdminList() {
+      const list = sortedMembers();
+      const emailByMember = {};
+      Object.values(memberEmailsMap).forEach(e => { if (e.active !== false) emailByMember[e.memberId] = e.email; });
+
+      document.getElementById('member-admin-list').innerHTML = list.map(m => {
+        const curEmail = emailByMember[m.memberId] || '';
+        return `
+          <div class="member-row">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong style="font-size:14px;">${escHtml(m.memberId)} ${m.role==='admin' ? '<span class="pill-tag pill-gold">管理員</span>' : ''}</strong>
+              <span style="font-size:11.5px; color:${curEmail?'var(--green-color)':'var(--muted-text)'};">${curEmail ? '已綁定 Gmail' : '尚未綁定'}</span>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <input type="text" id="mname-${m.memberId}" class="form-control" style="height:36px; font-size:13px;" value="${escHtml(m.displayName)}" placeholder="顯示名稱">
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="email" id="memail-${m.memberId}" class="form-control" style="height:36px; font-size:13px; flex:1;" value="${escHtml(curEmail)}" placeholder="輸入成員 Gmail (例: xxx@gmail.com)" ${m.role==='admin'?'readonly':''}>
+              <button type="button" class="btn-primary" style="width:auto; padding:0 14px; height:36px; font-size:12.5px;" onclick="saveMemberBinding('${m.memberId}', '${escHtml(curEmail)}')">儲存</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.saveMemberBinding = async function(memberId, oldEmail) {
+      if (!myProfile?.isAdmin) return;
+      const newName = document.getElementById(`mname-${memberId}`).value.trim();
+      const newEmail = document.getElementById(`memail-${memberId}`).value.trim().toLowerCase();
+      if (!newName) return window.showMessage("顯示名稱不可空白", true);
+
+      const m = membersMap[memberId];
+      try {
+        const batch = writeBatch(db);
+        batch.set(doc(db, 'members', memberId), {
+          memberId, displayName: newName, role: m.role || 'member', active: true, sortOrder: m.sortOrder ?? 10
+        });
+        if (oldEmail && oldEmail !== newEmail && oldEmail !== ADMIN_EMAIL) {
+          batch.delete(doc(db, 'memberEmails', oldEmail));
+        }
+        if (newEmail) {
+          batch.set(doc(db, 'memberEmails', newEmail), {
+            email: newEmail, memberId, displayName: newName, role: m.role || 'member', active: true
+          });
+        }
+        await batch.commit();
+        window.showMessage(`✅ 已更新 ${newName} 的設定與白名單`);
+      } catch (e) {
+        logFirestoreError('write', `members/${memberId}`, e);
+        window.showMessage(`儲存失敗：${e.message}`, true);
+      }
     };
 
     function renderCatalogEditList() {
@@ -1830,115 +2166,60 @@
     }
 
     window.updateCatalogField = async function(itemName, field, rawVal) {
-      if (!currentUser) return;
+      if (!myProfile?.isAdmin) return;
       const val = rawVal === '' ? null : Math.max(0, parseInt(rawVal) || 0);
       const cur = catalogMap[itemName] || { itemName, category: itemName.split(' - ')[0] || '其他', listPrice: 0, halfRef: null, sortOrder: 100 };
-      const updated = { ...cur, [field]: val };
       try {
-        await setDoc(getCatalogRef(itemName), updated);
+        await setDoc(doc(db, 'catalog', safeId(itemName)), { ...cur, [field]: val });
         window.showMessage(`✅ 已更新「${itemName}」定價`);
       } catch (e) {
-        console.error(e);
-        window.showMessage("更新定價失敗", true);
+        logFirestoreError('write', `catalog/${safeId(itemName)}`, e);
+        window.showMessage("更新失敗", true);
       }
     };
 
     window.addCatalogItem = async function() {
-      if (!currentUser) return;
+      if (!myProfile?.isAdmin) return;
       const grp = document.getElementById('new-cat-group').value;
       const rawName = document.getElementById('new-cat-name').value.trim();
       const listPrice = parseInt(document.getElementById('new-cat-list').value) || 0;
       const halfVal = document.getElementById('new-cat-half').value.trim();
       const halfRef = halfVal === '' ? (listPrice > 0 ? Math.round(listPrice / 2) : null) : parseInt(halfVal);
-
       if (!rawName) return window.showMessage("請輸入療程名稱", true);
       const fullName = rawName.includes(' - ') ? rawName : `${grp} - ${rawName}`;
       try {
-        await setDoc(getCatalogRef(fullName), {
-          itemName: fullName,
-          category: grp,
-          listPrice,
-          halfRef,
-          sortOrder: 100
-        });
+        await setDoc(doc(db, 'catalog', safeId(fullName)), { itemName: fullName, category: grp, listPrice, halfRef, sortOrder: 100 });
         document.getElementById('new-cat-name').value = '';
         document.getElementById('new-cat-list').value = '';
         document.getElementById('new-cat-half').value = '';
         window.showMessage(`✅ 已新增「${fullName}」`);
       } catch (e) {
-        console.error(e);
+        logFirestoreError('write', `catalog/${safeId(fullName)}`, e);
         window.showMessage("新增失敗", true);
       }
     };
 
-    // ========= Firebase Init & Realtime Subscriptions =========
-    function setupListeners() {
-      if (unsubCat) unsubCat();
-      if (unsubInv) unsubInv();
-      if (unsubHist) unsubHist();
-
-      unsubCat = onSnapshot(collection(db, 'catalog'), (snap) => {
-        if (!snap.empty) {
-          const next = {};
-          snap.forEach(d => {
-            const data = d.data();
-            if (data.itemName) next[data.itemName] = data;
-          });
-          catalogMap = next;
-        }
-        renderBuyItemSelect();
-        renderPriceTab(false);
-        renderCatalogEditList();
-        window.renderBuyPreview();
-      });
-
-      unsubInv = onSnapshot(collection(db, 'inventory'), (snap) => {
-        realtimeInventory = { Pei: {}, Guan: {} };
-        snap.forEach(d => {
-          const data = d.data();
-          if (realtimeInventory[data.person]) {
-            realtimeInventory[data.person][data.itemName] = Number(data.remaining) || 0;
-          }
-        });
-        renderInventory();
-        window.renderUseItemOptions();
-      });
-
-      unsubHist = onSnapshot(collection(db, 'history'), (snap) => {
-        rawHistoryDocs = [];
-        snap.forEach(d => rawHistoryDocs.push({ id: d.id, ...d.data() }));
-        renderPriceTab(true);
-        renderInventory();
-        renderHistory();
-        window.renderBuyPreview();
-      }, (err) => {
-        console.error("讀取歷史失敗:", err);
-        window.showMessage("資料載入失敗，請重新整理", true);
-      });
-    }
-
+    // ========= Init =========
     async function initApp() {
       const today = getLocalToday();
       document.getElementById('buy-date').value = today;
       document.getElementById('use-date').value = today;
 
-      try {
-        const app = initializeApp(firebaseConfig);
-        auth = getAuth(app);
-        db = getFirestore(app);
-        await signInAnonymously(auth);
-        onAuthStateChanged(auth, (user) => {
-          if (user) {
-            currentUser = user;
-            setupListeners();
-          } else {
-            currentUser = null;
-          }
-        });
-      } catch (e) {
-        console.error("Firebase 初始化失敗:", e);
-        window.showMessage("系統連線異常，請稍後再試", true);
-      }
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      getRedirectResult(auth).catch(e => console.error("Redirect auth error:", e));
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          handleAuthedUser(user);
+        } else {
+          currentUser = null;
+          myProfile = null;
+          cleanupListeners();
+          showScreen('login');
+        }
+      });
     }
 
     initApp();

@@ -1,0 +1,326 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection members (ID: memberId, ^[a-zA-Z0-9-]+$) -> memberId: string (1..40), displayName: string (1..60), role: 'admin'|'member', active: bool, sortOrder: number (0..999) [NO PII]
+// - Collection memberEmails (ID: lowercase email) -> email: string (valid email, 5..320), memberId: string (1..40, ^[a-zA-Z0-9-]+$), displayName: string (1..60), role: 'admin'|'member', active: bool
+// - Collection catalog (ID: safeItemId) -> itemName: string (1..80), category: string (1..30), listPrice: number (0..10000000), halfRef: number|null, sortOrder: number (0..9999)
+// - Collection holdings (ID: holder__payer__safeItem) -> holder: string (1..40, immutable), payer: string (1..40, immutable), itemName: string (1..80, immutable), remaining: number (0..10000), updatedAt: string (1..40)
+// - Collection transactions (ID: alphanumeric/dash/underscore) ->
+//     buy: type=='buy', date: YYYY-MM-DD, timestamp: string (1..40), payer: string (1..40), holder: string (1..40), involvedMembers: unique list == {payer, holder}, grossPrice: number, discount: number, price: number, note: string (0..300), items: list<BuyItem> (1..12, each validated), source: string (1..30), createdByUid: string (1..128, immutable)
+//     use: type=='use', date: YYYY-MM-DD, timestamp: string (1..40), user: string (1..40), payer: string (1..40), holder: string (1..40), involvedMembers: unique list == {user, payer, holder}, item: string (1..80), quantity: number (1..100), note: string (0..300), source: string (1..30), createdByUid: string (1..128, immutable)
+// - Collection priceLogs (ID: txId_idx, idx 0..11) -> anonymized shared price history: txId: string (1..80, ^[a-zA-Z0-9_-]+$), date: YYYY-MM-DD, item: string (1..80), unitPrice: number (1..10000000), listPrice: number (0..10000000), qty: number (1..1000), source: string (1..30), timestamp: string (1..40), createdByUid: string (1..128, immutable)
+//
+// Access Matrix:
+// - members: get/list: admin or whitelisted member; create/update/delete: admin only
+// - memberEmails: get: admin or verified email owner; list/create/update/delete: admin only
+// - catalog: get/list: admin or whitelisted member; create/update/delete: admin only
+// - holdings: get: admin or whitelisted member (existing holder/payer, or non-existent valid 3-part holdingId encoding caller); list/create/update: admin or whitelisted member where holder==me or payer==me; delete: admin only
+// - transactions: get/list: admin or whitelisted member in involvedMembers; create: admin or whitelisted member where payer==me or holder==me with existing member refs, exact involvedMembers set, createdByUid==auth.uid; update: admin only; delete: admin or creator
+// - priceLogs: get/list: admin or whitelisted member (anonymized shared unit prices only); create: admin or whitelisted member strictly verified against parent buy tx items[idx] via existsAfter/getAfter; update: admin only; delete: admin or creator
+// - legacy inventory & history: read: admin only; write: denied
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isVerifiedAuth() {
+      return request.auth != null
+        && request.auth.token.get('email', null) is string
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedAuth() && request.auth.token.email.lower() == 'lycapei@gmail.com';
+    }
+
+    function myEmailDocPath() {
+      return /databases/$(database)/documents/memberEmails/$(request.auth.token.email.lower());
+    }
+
+    function isWhitelistedMember() {
+      return isVerifiedAuth()
+        && exists(myEmailDocPath())
+        && get(myEmailDocPath()).data.get('active', false) == true;
+    }
+
+    function myMemberId() {
+      return get(myEmailDocPath()).data.get('memberId', '');
+    }
+
+    function memberExists(memberId) {
+      return exists(/databases/$(database)/documents/members/$(memberId));
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidDateStr(s) {
+      return s is string && s.size() == 10 && s.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidMemberId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 40 && id.matches('^[a-zA-Z0-9-]+$');
+    }
+
+    function isValidDocKey(id) {
+      return id is string && id.size() >= 1 && id.size() <= 80 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 320
+        && email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$');
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll(['memberId', 'displayName', 'role', 'active', 'sortOrder'])
+        && data.keys().hasOnly(['memberId', 'displayName', 'role', 'active', 'sortOrder'])
+        && isValidMemberId(data.memberId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && (data.role == 'admin' || data.role == 'member')
+        && data.active is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999;
+    }
+
+    function isValidMemberEmail(data, emailLower) {
+      return data.keys().hasAll(['email', 'memberId', 'displayName', 'role', 'active'])
+        && data.keys().hasOnly(['email', 'memberId', 'displayName', 'role', 'active'])
+        && isValidEmail(data.email)
+        && data.email.lower() == emailLower
+        && isValidMemberId(data.memberId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && (data.role == 'admin' || data.role == 'member')
+        && data.active is bool;
+    }
+
+    function isValidCatalog(data) {
+      return data.keys().hasAll(['itemName', 'category', 'listPrice', 'halfRef', 'sortOrder'])
+        && data.keys().hasOnly(['itemName', 'category', 'listPrice', 'halfRef', 'sortOrder'])
+        && data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 80
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 30
+        && data.listPrice is number && data.listPrice >= 0 && data.listPrice <= 10000000
+        && (data.halfRef == null || (data.halfRef is number && data.halfRef >= 0 && data.halfRef <= 10000000))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999;
+    }
+
+    function isValidHolding(data) {
+      return data.keys().hasAll(['holder', 'payer', 'itemName', 'remaining', 'updatedAt'])
+        && data.keys().hasOnly(['holder', 'payer', 'itemName', 'remaining', 'updatedAt'])
+        && isValidMemberId(data.holder)
+        && isValidMemberId(data.payer)
+        && data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 80
+        && data.remaining is number && data.remaining >= 0 && data.remaining <= 10000
+        && data.updatedAt is string && data.updatedAt.size() >= 1 && data.updatedAt.size() <= 40;
+    }
+
+    function isValidHoldingIdShape(holdingId) {
+      let parts = holdingId.split('__');
+      return parts.size() == 3
+        && parts[0].size() >= 1 && parts[0].size() <= 40
+        && parts[1].size() >= 1 && parts[1].size() <= 40
+        && parts[2].size() >= 1 && parts[2].size() <= 100;
+    }
+
+    function isValidBuyItem(it) {
+      return it is map
+        && it.keys().hasAll(['item', 'qty', 'mode', 'unitPrice', 'listPrice'])
+        && it.keys().hasOnly(['item', 'qty', 'mode', 'unitPrice', 'listPrice'])
+        && it.item is string && it.item.size() >= 1 && it.item.size() <= 80
+        && it.qty is number && it.qty >= 1 && it.qty <= 1000
+        && (it.mode == 'ratio' || it.mode == 'free' || it.mode == 'fixed')
+        && it.unitPrice is number && it.unitPrice >= 0 && it.unitPrice <= 10000000
+        && it.listPrice is number && it.listPrice >= 0 && it.listPrice <= 10000000;
+    }
+
+    function isValidBuyItemsList(items) {
+      return items is list && items.size() >= 1 && items.size() <= 12
+        && (items.size() <= 0 || isValidBuyItem(items[0]))
+        && (items.size() <= 1 || isValidBuyItem(items[1]))
+        && (items.size() <= 2 || isValidBuyItem(items[2]))
+        && (items.size() <= 3 || isValidBuyItem(items[3]))
+        && (items.size() <= 4 || isValidBuyItem(items[4]))
+        && (items.size() <= 5 || isValidBuyItem(items[5]))
+        && (items.size() <= 6 || isValidBuyItem(items[6]))
+        && (items.size() <= 7 || isValidBuyItem(items[7]))
+        && (items.size() <= 8 || isValidBuyItem(items[8]))
+        && (items.size() <= 9 || isValidBuyItem(items[9]))
+        && (items.size() <= 10 || isValidBuyItem(items[10]))
+        && (items.size() <= 11 || isValidBuyItem(items[11]));
+    }
+
+    function isValidBuyTx(data) {
+      return data.get('type', '') == 'buy'
+        && data.keys().hasAll(['type', 'date', 'timestamp', 'payer', 'holder', 'involvedMembers', 'grossPrice', 'discount', 'price', 'note', 'items', 'source', 'createdByUid'])
+        && data.keys().hasOnly(['type', 'date', 'timestamp', 'payer', 'holder', 'involvedMembers', 'grossPrice', 'discount', 'price', 'note', 'items', 'source', 'createdByUid'])
+        && isValidDateStr(data.date)
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
+        && isValidMemberId(data.payer)
+        && isValidMemberId(data.holder)
+        && data.involvedMembers is list && data.involvedMembers.size() >= 1 && data.involvedMembers.size() <= 2
+        && data.involvedMembers.size() == data.involvedMembers.toSet().size()
+        && data.involvedMembers.toSet() == [data.payer, data.holder].toSet()
+        && data.grossPrice is number && data.grossPrice >= 0 && data.grossPrice <= 50000000
+        && data.discount is number && data.discount >= 0 && data.discount <= 50000000
+        && data.price is number && data.price >= 0 && data.price <= 50000000
+        && data.note is string && data.note.size() <= 300
+        && isValidBuyItemsList(data.items)
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 30
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128;
+    }
+
+    function isValidUseTx(data) {
+      return data.get('type', '') == 'use'
+        && data.keys().hasAll(['type', 'date', 'timestamp', 'user', 'payer', 'holder', 'involvedMembers', 'item', 'quantity', 'note', 'source', 'createdByUid'])
+        && data.keys().hasOnly(['type', 'date', 'timestamp', 'user', 'payer', 'holder', 'involvedMembers', 'item', 'quantity', 'note', 'source', 'createdByUid'])
+        && isValidDateStr(data.date)
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
+        && isValidMemberId(data.user)
+        && isValidMemberId(data.payer)
+        && isValidMemberId(data.holder)
+        && data.involvedMembers is list && data.involvedMembers.size() >= 1 && data.involvedMembers.size() <= 3
+        && data.involvedMembers.size() == data.involvedMembers.toSet().size()
+        && data.involvedMembers.toSet() == [data.user, data.payer, data.holder].toSet()
+        && data.item is string && data.item.size() >= 1 && data.item.size() <= 80
+        && data.quantity is number && data.quantity >= 1 && data.quantity <= 100
+        && data.note is string && data.note.size() <= 300
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 30
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128;
+    }
+
+    function isValidTransaction(data) {
+      return isValidBuyTx(data) || isValidUseTx(data);
+    }
+
+    function txMemberRefsExist(data) {
+      return memberExists(data.payer)
+        && memberExists(data.holder)
+        && (data.get('type', '') != 'use' || memberExists(data.user));
+    }
+
+    function isValidPriceLog(data) {
+      return data.keys().hasAll(['txId', 'date', 'item', 'unitPrice', 'listPrice', 'qty', 'source', 'timestamp', 'createdByUid'])
+        && data.keys().hasOnly(['txId', 'date', 'item', 'unitPrice', 'listPrice', 'qty', 'source', 'timestamp', 'createdByUid'])
+        && isValidDocKey(data.txId)
+        && isValidDateStr(data.date)
+        && data.item is string && data.item.size() >= 1 && data.item.size() <= 80
+        && data.unitPrice is number && data.unitPrice >= 1 && data.unitPrice <= 10000000
+        && data.listPrice is number && data.listPrice >= 0 && data.listPrice <= 10000000
+        && data.qty is number && data.qty >= 1 && data.qty <= 1000
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 30
+        && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128;
+    }
+
+    function hasValidPriceLogPrefix(txId, logId) {
+      return logId.size() >= txId.size() + 2
+        && logId.size() <= txId.size() + 3
+        && logId[0:txId.size() + 1] == txId + '_';
+    }
+
+    function matchesParentBuyTxItem(data, logId) {
+      let suffix = logId[data.txId.size() + 1:logId.size()];
+      let txPath = /databases/$(database)/documents/transactions/$(data.txId);
+      return suffix.matches('^([0-9]|1[01])$')
+        && existsAfter(txPath)
+        && verifyParentBuyTxFields(getAfter(txPath).data, data, int(suffix));
+    }
+
+    function verifyParentBuyTxFields(tx, data, idx) {
+      return tx.get('type', '') == 'buy'
+        && tx.date == data.date
+        && idx < tx.items.size()
+        && tx.items[idx].item == data.item
+        && tx.items[idx].unitPrice == data.unitPrice
+        && tx.items[idx].listPrice == data.listPrice
+        && tx.items[idx].qty == data.qty
+        && (isAdmin()
+            || (tx.createdByUid == request.auth.uid
+                && (tx.payer == myMemberId() || tx.holder == myMemberId())));
+    }
+
+    match /members/{memberId} {
+      allow get, list: if isAdmin() || isWhitelistedMember();
+      allow create, update: if isAdmin() && isValidMember(request.resource.data) && request.resource.data.memberId == memberId;
+      allow delete: if isAdmin();
+    }
+
+    match /memberEmails/{emailLower} {
+      allow get: if isAdmin() || (isVerifiedAuth() && request.auth.token.email.lower() == emailLower);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidMemberEmail(request.resource.data, emailLower);
+      allow delete: if isAdmin();
+    }
+
+    match /catalog/{itemId} {
+      allow get, list: if isAdmin() || isWhitelistedMember();
+      allow create, update: if isAdmin() && isValidCatalog(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /holdings/{holdingId} {
+      allow get: if isAdmin()
+        || (isWhitelistedMember()
+            && ((resource == null
+                 && isValidHoldingIdShape(holdingId)
+                 && (holdingId.split('__')[0] == myMemberId() || holdingId.split('__')[1] == myMemberId()))
+                || (resource != null
+                    && (resource.data.holder == myMemberId() || resource.data.payer == myMemberId()))));
+      allow list: if isAdmin()
+        || (isWhitelistedMember() && (resource.data.holder == myMemberId() || resource.data.payer == myMemberId()));
+      allow create: if (isAdmin() || isWhitelistedMember())
+        && isValidHolding(request.resource.data)
+        && isValidHoldingIdShape(holdingId)
+        && holdingId.split('__')[0] == request.resource.data.holder
+        && holdingId.split('__')[1] == request.resource.data.payer
+        && memberExists(request.resource.data.holder)
+        && memberExists(request.resource.data.payer)
+        && (isAdmin() || request.resource.data.holder == myMemberId() || request.resource.data.payer == myMemberId());
+      allow update: if (isAdmin() || isWhitelistedMember())
+        && isValidHolding(request.resource.data)
+        && areImmutableFieldsUnchanged(['holder', 'payer', 'itemName'])
+        && (isAdmin() || resource.data.holder == myMemberId() || resource.data.payer == myMemberId());
+      allow delete: if isAdmin();
+    }
+
+    match /transactions/{txId} {
+      allow get, list: if isAdmin()
+        || (isWhitelistedMember() && (myMemberId() in resource.data.involvedMembers));
+      allow create: if (isAdmin() || isWhitelistedMember())
+        && isValidTransaction(request.resource.data)
+        && txMemberRefsExist(request.resource.data)
+        && request.resource.data.createdByUid == request.auth.uid
+        && (isAdmin() || request.resource.data.payer == myMemberId() || request.resource.data.holder == myMemberId());
+      allow update: if isAdmin()
+        && isValidTransaction(request.resource.data)
+        && txMemberRefsExist(request.resource.data)
+        && areImmutableFieldsUnchanged(['type', 'createdByUid']);
+      allow delete: if isAdmin()
+        || (isWhitelistedMember() && resource.data.get('createdByUid', '') == request.auth.uid);
+    }
+
+    match /priceLogs/{logId} {
+      allow get, list: if isAdmin() || isWhitelistedMember();
+      allow create: if (isAdmin() || isWhitelistedMember())
+        && isValidPriceLog(request.resource.data)
+        && request.resource.data.createdByUid == request.auth.uid
+        && hasValidPriceLogPrefix(request.resource.data.txId, logId)
+        && matchesParentBuyTxItem(request.resource.data, logId);
+      allow update: if isAdmin()
+        && isValidPriceLog(request.resource.data)
+        && areImmutableFieldsUnchanged(['txId', 'createdByUid']);
+      allow delete: if isAdmin()
+        || (isWhitelistedMember() && resource.data.get('createdByUid', '') == request.auth.uid);
+    }
+
+    match /inventory/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /history/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+  }
+}
