@@ -687,7 +687,7 @@
     .qty-negative { color: var(--error-color); font-size: 15px; font-weight: 700; }
     .history-price { font-size: 12px; color: var(--gold-color); font-weight: 600; margin-top: 2px; white-space: nowrap; }
     .history-del-btn {
-      margin-top: 6px;
+      margin-top: 4px;
       border: 1px solid #EBD4D3;
       background: var(--error-soft);
       color: var(--error-color);
@@ -697,6 +697,125 @@
       border-radius: 6px;
       cursor: pointer;
     }
+
+    /* Yearly Timeline + 3-Role Capsules */
+    .tl-year-group { margin-bottom: 18px; }
+    .tl-year-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 10px;
+    }
+    .tl-year-num {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary-text);
+      letter-spacing: 0.4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tl-year-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--secondary-text);
+      background: #EAE4DB;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .tl-list {
+      position: relative;
+      padding-left: 18px;
+    }
+    .tl-list::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 16px;
+      bottom: 16px;
+      width: 2px;
+      background: #DFD8CD;
+      border-radius: 2px;
+    }
+    .tl-item {
+      position: relative;
+      background: var(--surface-color);
+      border: 1px solid rgba(235, 231, 225, 0.85);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 10px rgba(45, 40, 34, 0.035);
+    }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: -17px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #D4A373;
+      border: 2px solid var(--bg-color);
+    }
+    .tl-item.is-buy::before { background: #6B8249; }
+    .tl-item.is-use::before { background: #C96A67; }
+    .tl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .tl-top-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tl-date {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--secondary-text);
+      font-variant-numeric: tabular-nums;
+    }
+    .tl-type-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .tl-type-badge.buy { background: #E9EDC9; color: #384B25; }
+    .tl-type-badge.use { background: #FCF0EF; color: #B85250; }
+    .tl-main {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--primary-text);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+    .role-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+    .role-pill .role-k {
+      font-weight: 500;
+      opacity: 0.78;
+    }
+    .role-pill.rp-user { background: #E9EDC9; color: #384B25; }
+    .role-pill.rp-payer { background: #FAEDCD; color: #8C5522; }
+    .role-pill.rp-holder { background: #EFECE6; color: #574D43; }
+    .role-pill.rp-hidden { background: #FEFAE0; color: #8C5522; border: 1px solid #DFC8AB; }
 
     .empty-state { text-align: center; color: var(--secondary-text); padding: 22px 12px; font-size: 13.5px; }
 
@@ -1017,7 +1136,7 @@
                 <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-weight:600; color:var(--accent-dark);">
                   <input type="checkbox" id="buy-hidden-toggle" style="width:16px; height:16px; accent-color:#8C5522;">
                   <svg class="ico ico-sm"><use href="#ico-eye-off"/></svg>
-                  <span>隱藏此筆購買（僅管理員可見，不出現在他人查價中）</span>
+                  <span>隱藏此筆購買</span>
                 </label>
               </div>
 
@@ -1068,7 +1187,7 @@
             </div>
           </div>
 
-          <!-- 分頁 5: 歷史紀錄 (History) -->
+          <!-- 分頁 5: 歷史紀錄 (History - 年份時間軸 + 三角色膠囊) -->
           <div id="history-tab" class="tab-content">
             <div class="chip-group" style="margin-bottom:12px;">
               <div class="chip active" onclick="setHistoryFilter(this,'all')">全部</div>
@@ -1076,8 +1195,8 @@
               <div class="chip" onclick="setHistoryFilter(this,'use')">使用</div>
               <div class="chip" onclick="setHistoryFilter(this,'cross')">跨人掛帳/使用</div>
             </div>
-            <div class="card" id="history-list-container">
-              <div class="empty-state">連線載入中...</div>
+            <div id="history-list-container">
+              <div class="card"><div class="empty-state">連線載入中...</div></div>
             </div>
           </div>
 
@@ -2316,6 +2435,10 @@
       }
     };
 
+    function renderRolePill(kind, iconId, label, name) {
+      return `<span class="role-pill ${kind}"><svg class="ico ico-sm"><use href="#${iconId}"/></svg><span class="role-k">${label}</span><span>${escHtml(name)}</span></span>`;
+    }
+
     function renderHistory() {
       const container = document.getElementById('history-list-container');
       const me = activePersonaId();
@@ -2332,52 +2455,93 @@
         .sort((a, b) => (b.date||'').localeCompare(a.date||'') || (b.timestamp||'').localeCompare(a.timestamp||''));
 
       if (filtered.length === 0) {
-        container.innerHTML = '<div class="empty-state">此篩選條件下尚無紀錄</div>';
+        container.innerHTML = '<div class="card"><div class="empty-state">此篩選條件下尚無紀錄</div></div>';
         return;
       }
 
-      container.innerHTML = filtered.map(t => {
-        const canDel = t.source !== 'sheet_history' && (myProfile?.isAdmin || t.createdByUid === currentUser?.uid);
-        if (t.type === 'use') {
-          const tags = [];
-          if (t.payer !== t.user) tags.push(`<span class="pill-tag pill-gold">${escHtml(memberName(t.payer))} 付費</span>`);
-          if (t.holder !== t.user) tags.push(`<span class="pill-tag pill-gray">扣 ${escHtml(memberName(t.holder))} 名下</span>`);
-          return `
-            <div class="history-item">
-              <div class="history-info">
-                <div class="history-date">${escHtml(t.date)} ｜ <strong>${escHtml(memberName(t.user))}</strong> 使用 ${tags.join(' ')}</div>
-                <div class="history-main">${escHtml(t.item)}</div>
-                ${t.note ? `<div class="history-note">${escHtml(t.note)}</div>` : ''}
-              </div>
-              <div class="history-right">
-                <div class="qty-negative">-${t.quantity} 堂</div>
-                ${canDel ? `<button type="button" class="history-del-btn" onclick="deleteTransaction('${t.id}')">刪除</button>` : ''}
-              </div>
-            </div>
-          `;
-        } else {
-          const crossTag = t.payer !== t.holder
-            ? `<span class="pill-tag pill-gold">掛 ${escHtml(memberName(t.holder))} 名下</span>`
-            : '';
-          const lines = (t.items || []).map(it => {
-            const upTxt = it.unitPrice === 0 ? '贈品 $0' : `${fmtMoney(it.unitPrice)}/堂${it.listPrice ? ` (${fmtDisc(it.unitPrice, it.listPrice)})` : ''}`;
-            return `<div style="margin-top:2px;">${escHtml(it.item)} × ${it.qty} <span style="color:var(--gold-color); font-size:12px; font-weight:600;">· ${upTxt}</span></div>`;
-          }).join('');
-          return `
-            <div class="history-item">
-              <div class="history-info">
-                <div class="history-date">${escHtml(t.date)} ｜ <strong>${escHtml(memberName(t.payer))}</strong> 付費 ${crossTag}</div>
-                <div class="history-main">${lines}</div>
-                ${t.note ? `<div class="history-note">${escHtml(t.note)}</div>` : ''}
-              </div>
-              <div class="history-right">
-                <div class="qty-positive">${fmtMoney(t.price)}</div>
-                ${t.discount > 0 ? `<div class="history-price">折 ${fmtMoney(t.discount)}</div>` : ''}
-                ${canDel ? `<button type="button" class="history-del-btn" onclick="deleteTransaction('${t.id}')">刪除</button>` : ''}
-              </div>
-            </div>
-          `;
+      // Group by year descending (e.g. 2026, 2025, 2024...)
+      const groups = [];
+      const groupMap = {};
+      filtered.forEach(t => {
+        const yr = (t.date || '').slice(0, 4) || '其他';
+        if (!groupMap[yr]) {
+          groupMap[yr] = { year: yr, items: [] };
+          groups.push(groupMap[yr]);
         }
+        groupMap[yr].items.push(t);
+      });
+
+      container.innerHTML = groups.map(g => {
+        const cards = g.items.map(t => {
+          const canDel = t.source !== 'sheet_history' && (myProfile?.isAdmin || t.createdByUid === currentUser?.uid);
+          const md = (t.date || '').length >= 10 ? t.date.slice(5, 10).replace('-', '/') : (t.date || '');
+
+          if (t.type === 'use') {
+            const isCross = (t.payer !== t.user) || (t.holder !== t.user);
+            const pills = [renderRolePill('rp-user', 'ico-user', '使用', memberName(t.user))];
+            if (isCross) {
+              pills.push(renderRolePill('rp-payer', 'ico-wallet', '付費', memberName(t.payer)));
+              pills.push(renderRolePill('rp-holder', 'ico-tag', '掛帳', memberName(t.holder)));
+            }
+            return `
+              <div class="tl-item is-use">
+                <div class="tl-top">
+                  <div class="tl-top-left">
+                    <span class="tl-date">${escHtml(md)}</span>
+                    <span class="tl-type-badge use">使用</span>
+                  </div>
+                  <div class="history-right">
+                    <div class="qty-negative">-${t.quantity} 堂</div>
+                    ${canDel ? `<button type="button" class="history-del-btn" onclick="deleteTransaction('${t.id}')">刪除</button>` : ''}
+                  </div>
+                </div>
+                <div class="tl-main">${escHtml(t.item)}</div>
+                <div class="role-pills">${pills.join('')}</div>
+                ${t.note ? `<div class="history-note" style="margin-top:6px;">${escHtml(t.note)}</div>` : ''}
+              </div>
+            `;
+          } else {
+            const pills = [renderRolePill('rp-payer', 'ico-wallet', '付費', memberName(t.payer))];
+            if (t.holder !== t.payer) {
+              pills.push(renderRolePill('rp-holder', 'ico-tag', '掛帳', memberName(t.holder)));
+            }
+            if (t.hiddenFromOthers === true && myProfile?.isAdmin) {
+              pills.push(`<span class="role-pill rp-hidden"><svg class="ico ico-sm"><use href="#ico-eye-off"/></svg><span>僅自己看</span></span>`);
+            }
+            const lines = (t.items || []).map(it => {
+              const upTxt = it.unitPrice === 0 ? '贈品 $0' : `${fmtMoney(it.unitPrice)}/堂${it.listPrice ? ` (${fmtDisc(it.unitPrice, it.listPrice)})` : ''}`;
+              return `<div style="margin-top:2px;">${escHtml(it.item)} × ${it.qty} <span style="color:#8C5522; font-size:12px; font-weight:600;">· ${upTxt}</span></div>`;
+            }).join('');
+            return `
+              <div class="tl-item is-buy">
+                <div class="tl-top">
+                  <div class="tl-top-left">
+                    <span class="tl-date">${escHtml(md)}</span>
+                    <span class="tl-type-badge buy">買進</span>
+                  </div>
+                  <div class="history-right">
+                    <div class="qty-positive" style="color:#384B25;">${fmtMoney(t.price)}</div>
+                    ${t.discount > 0 ? `<div class="history-price">折 ${fmtMoney(t.discount)}</div>` : ''}
+                    ${canDel ? `<button type="button" class="history-del-btn" onclick="deleteTransaction('${t.id}')">刪除</button>` : ''}
+                  </div>
+                </div>
+                <div class="tl-main">${lines}</div>
+                <div class="role-pills">${pills.join('')}</div>
+                ${t.note ? `<div class="history-note" style="margin-top:6px;">${escHtml(t.note)}</div>` : ''}
+              </div>
+            `;
+          }
+        }).join('');
+
+        return `
+          <div class="tl-year-group">
+            <div class="tl-year-head">
+              <span class="tl-year-num">${escHtml(g.year)}</span>
+              <span class="tl-year-count">共 ${g.items.length} 筆</span>
+            </div>
+            <div class="tl-list">${cards}</div>
+          </div>
+        `;
       }).join('');
     }
 
