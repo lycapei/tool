@@ -6,17 +6,17 @@ rules_version = '2';
 // - Collection catalog (ID: safeItemId) -> itemName: string (1..80), category: string (1..30), listPrice: number (0..10000000), halfRef: number|null, sortOrder: number (0..9999)
 // - Collection holdings (ID: holder__payer__safeItem) -> holder: string (1..40, immutable), payer: string (1..40, immutable), itemName: string (1..80, immutable), remaining: number (0..10000), updatedAt: string (1..40)
 // - Collection transactions (ID: alphanumeric/dash/underscore) ->
-//     buy: type=='buy', date: YYYY-MM-DD, timestamp: string (1..40), payer: string (1..40), holder: string (1..40), involvedMembers: unique list == {payer, holder}, grossPrice: number, discount: number, price: number, note: string (0..300), items: list<BuyItem> (1..12, each validated), source: string (1..30), createdByUid: string (1..128, immutable)
+//     buy: type=='buy', date: YYYY-MM-DD, timestamp: string (1..40), payer: string (1..40), holder: string (1..40), involvedMembers: unique list == {payer, holder}, grossPrice: number, discount: number, price: number, note: string (0..300), items: list<BuyItem> (1..12, each validated), source: string (1..30), createdByUid: string (1..128, immutable), hiddenFromOthers?: bool (admin-only true)
 //     use: type=='use', date: YYYY-MM-DD, timestamp: string (1..40), user: string (1..40), payer: string (1..40), holder: string (1..40), involvedMembers: unique list == {user, payer, holder}, item: string (1..80), quantity: number (1..100), note: string (0..300), source: string (1..30), createdByUid: string (1..128, immutable)
-// - Collection priceLogs (ID: txId_idx, idx 0..11) -> anonymized shared price history: txId: string (1..80, ^[a-zA-Z0-9_-]+$), date: YYYY-MM-DD, item: string (1..80), unitPrice: number (1..10000000), listPrice: number (0..10000000), qty: number (1..1000), source: string (1..30), timestamp: string (1..40), createdByUid: string (1..128, immutable)
+// - Collection priceLogs (ID: txId_idx, idx 0..11) -> shared price history with payer attribution and admin-only visibility toggle: txId: string (1..80, ^[a-zA-Z0-9_-]+$), date: YYYY-MM-DD, item: string (1..80), unitPrice: number (1..10000000), listPrice: number (0..10000000), qty: number (1..1000), payer: string (1..40, valid memberId), hiddenFromOthers: bool (admin-only true), source: string (1..30), timestamp: string (1..40), createdByUid: string (1..128, immutable)
 //
 // Access Matrix:
 // - members: get/list: admin or whitelisted member; create/update/delete: admin only
 // - memberEmails: get: admin or verified email owner; list/create/update/delete: admin only
 // - catalog: get/list: admin or whitelisted member; create/update/delete: admin only
 // - holdings: get: admin or whitelisted member (existing holder/payer, or non-existent valid 3-part holdingId encoding caller); list/create/update: admin or whitelisted member where holder==me or payer==me; delete: admin only
-// - transactions: get/list: admin or whitelisted member in involvedMembers; create: admin or whitelisted member where payer==me or holder==me with existing member refs, exact involvedMembers set, createdByUid==auth.uid; update: admin only; delete: admin or creator
-// - priceLogs: get/list: admin or whitelisted member (anonymized shared unit prices only); create: admin or whitelisted member strictly verified against parent buy tx items[idx] via existsAfter/getAfter; update: admin only; delete: admin or creator
+// - transactions: get/list: admin or whitelisted member in involvedMembers; create: admin or whitelisted member where payer==me or holder==me with existing member refs, exact involvedMembers set, createdByUid==auth.uid, hiddenFromOthers false unless admin; update: admin only; delete: admin or creator
+// - priceLogs: get/list: admin (all) or whitelisted member where hiddenFromOthers==false; create: admin or whitelisted member strictly verified against parent buy tx items[idx] via existsAfter/getAfter (hiddenFromOthers false unless admin); update: admin only (may only toggle hiddenFromOthers); delete: admin or creator
 // - legacy inventory & history: read: admin only; write: denied
 
 service cloud.firestore {
@@ -152,7 +152,7 @@ service cloud.firestore {
     function isValidBuyTx(data) {
       return data.get('type', '') == 'buy'
         && data.keys().hasAll(['type', 'date', 'timestamp', 'payer', 'holder', 'involvedMembers', 'grossPrice', 'discount', 'price', 'note', 'items', 'source', 'createdByUid'])
-        && data.keys().hasOnly(['type', 'date', 'timestamp', 'payer', 'holder', 'involvedMembers', 'grossPrice', 'discount', 'price', 'note', 'items', 'source', 'createdByUid'])
+        && data.keys().hasOnly(['type', 'date', 'timestamp', 'payer', 'holder', 'involvedMembers', 'grossPrice', 'discount', 'price', 'note', 'items', 'source', 'createdByUid', 'hiddenFromOthers'])
         && isValidDateStr(data.date)
         && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
         && isValidMemberId(data.payer)
@@ -166,7 +166,8 @@ service cloud.firestore {
         && data.note is string && data.note.size() <= 300
         && isValidBuyItemsList(data.items)
         && data.source is string && data.source.size() >= 1 && data.source.size() <= 30
-        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128;
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && (!('hiddenFromOthers' in data) || data.hiddenFromOthers is bool);
     }
 
     function isValidUseTx(data) {
@@ -199,14 +200,16 @@ service cloud.firestore {
     }
 
     function isValidPriceLog(data) {
-      return data.keys().hasAll(['txId', 'date', 'item', 'unitPrice', 'listPrice', 'qty', 'source', 'timestamp', 'createdByUid'])
-        && data.keys().hasOnly(['txId', 'date', 'item', 'unitPrice', 'listPrice', 'qty', 'source', 'timestamp', 'createdByUid'])
+      return data.keys().hasAll(['txId', 'date', 'item', 'unitPrice', 'listPrice', 'qty', 'payer', 'hiddenFromOthers', 'source', 'timestamp', 'createdByUid'])
+        && data.keys().hasOnly(['txId', 'date', 'item', 'unitPrice', 'listPrice', 'qty', 'payer', 'hiddenFromOthers', 'source', 'timestamp', 'createdByUid'])
         && isValidDocKey(data.txId)
         && isValidDateStr(data.date)
         && data.item is string && data.item.size() >= 1 && data.item.size() <= 80
         && data.unitPrice is number && data.unitPrice >= 1 && data.unitPrice <= 10000000
         && data.listPrice is number && data.listPrice >= 0 && data.listPrice <= 10000000
         && data.qty is number && data.qty >= 1 && data.qty <= 1000
+        && isValidMemberId(data.payer)
+        && data.hiddenFromOthers is bool
         && data.source is string && data.source.size() >= 1 && data.source.size() <= 30
         && data.timestamp is string && data.timestamp.size() >= 1 && data.timestamp.size() <= 40
         && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128;
@@ -229,6 +232,8 @@ service cloud.firestore {
     function verifyParentBuyTxFields(tx, data, idx) {
       return tx.get('type', '') == 'buy'
         && tx.date == data.date
+        && tx.payer == data.payer
+        && tx.get('hiddenFromOthers', false) == data.hiddenFromOthers
         && idx < tx.items.size()
         && tx.items[idx].item == data.item
         && tx.items[idx].unitPrice == data.unitPrice
@@ -290,6 +295,7 @@ service cloud.firestore {
         && isValidTransaction(request.resource.data)
         && txMemberRefsExist(request.resource.data)
         && request.resource.data.createdByUid == request.auth.uid
+        && (isAdmin() || request.resource.data.get('hiddenFromOthers', false) == false)
         && (isAdmin() || request.resource.data.payer == myMemberId() || request.resource.data.holder == myMemberId());
       allow update: if isAdmin()
         && isValidTransaction(request.resource.data)
@@ -300,15 +306,19 @@ service cloud.firestore {
     }
 
     match /priceLogs/{logId} {
-      allow get, list: if isAdmin() || isWhitelistedMember();
+      allow get, list: if isAdmin()
+        || (isWhitelistedMember() && resource.data.hiddenFromOthers == false);
       allow create: if (isAdmin() || isWhitelistedMember())
         && isValidPriceLog(request.resource.data)
+        && memberExists(request.resource.data.payer)
+        && (isAdmin() || request.resource.data.hiddenFromOthers == false)
         && request.resource.data.createdByUid == request.auth.uid
         && hasValidPriceLogPrefix(request.resource.data.txId, logId)
         && matchesParentBuyTxItem(request.resource.data, logId);
       allow update: if isAdmin()
         && isValidPriceLog(request.resource.data)
-        && areImmutableFieldsUnchanged(['txId', 'createdByUid']);
+        && memberExists(request.resource.data.payer)
+        && areImmutableFieldsUnchanged(['txId', 'date', 'item', 'unitPrice', 'listPrice', 'qty', 'payer', 'source', 'timestamp', 'createdByUid']);
       allow delete: if isAdmin()
         || (isWhitelistedMember() && resource.data.get('createdByUid', '') == request.auth.uid);
     }

@@ -229,6 +229,7 @@
     .scroll-area {
       flex: 1;
       overflow-y: auto;
+      scrollbar-gutter: stable;
       -webkit-overflow-scrolling: touch;
       padding-top: calc(env(safe-area-inset-top, 0px) + 60px + 12px);
       padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
@@ -355,6 +356,8 @@
     }
 
     .card {
+      width: 100%;
+      overflow: hidden;
       background: var(--surface-color);
       padding: 18px 18px;
       border-radius: var(--border-radius);
@@ -460,50 +463,42 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
 
-    /* KPI 3-column grid */
+    /* KPI 3-column grid (Coolors: #ccd5ae #e9edc9 #fefae0 #faedcd #d4a373) */
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 12px 0 14px 0; }
     .kpi-box {
-      background: var(--bg-color);
-      border: 1px solid var(--border-color);
+      background: #FEFAE0;
+      border: 1px solid #E9E2C2;
       border-radius: 12px;
       padding: 10px 8px;
       text-align: center;
+      min-width: 0;
     }
-    .kpi-box.highlight-low { background: var(--green-soft); border-color: #CCE2D5; }
-    .kpi-box.highlight-latest { background: var(--gold-soft); border-color: #EBD8C1; }
-    .kpi-title { font-size: 11px; color: var(--secondary-text); margin-bottom: 3px; }
-    .kpi-val { font-size: 18px; font-weight: 700; color: var(--primary-text); font-variant-numeric: tabular-nums; line-height: 1.2; }
-    .kpi-box.highlight-low .kpi-val { color: var(--green-color); }
-    .kpi-box.highlight-latest .kpi-val { color: var(--gold-color); }
-    .kpi-sub { font-size: 11px; color: var(--secondary-text); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-box.highlight-low { background: #E9EDC9; border-color: #CCD5AE; }
+    .kpi-box.highlight-latest { background: #FAEDCD; border-color: #D4A373; }
+    .kpi-title { font-size: 11px; font-weight: 600; color: #7C7360; margin-bottom: 3px; }
+    .kpi-box.highlight-low .kpi-title { color: #4E5E3B; }
+    .kpi-box.highlight-latest .kpi-title { color: #83582E; }
+    .kpi-val { font-size: 18px; font-weight: 700; color: #3A342B; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .kpi-box.highlight-low .kpi-val { color: #384B25; }
+    .kpi-box.highlight-latest .kpi-val { color: #8C5522; }
+    .kpi-sub { font-size: 10.5px; color: #867C68; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-box.highlight-low .kpi-sub { color: #566941; }
+    .kpi-box.highlight-latest .kpi-sub { color: #96683C; }
 
     /* Chart Area */
     .chart-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .chart-title { font-size: 16px; font-weight: 700; color: var(--primary-text); }
-    .chart-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--secondary-text); margin-bottom: 8px; align-items: center; }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--secondary-text); margin-bottom: 8px; align-items: center; }
     .legend-dot { display: inline-flex; align-items: center; gap: 4px; }
     .legend-line { width: 14px; height: 2px; display: inline-block; }
     .legend-line.dashed-list { border-top: 2px dashed #C96A67; }
-    .legend-line.dashed-half { border-top: 2px dashed #C49562; }
     .legend-line.solid-price { background: #8C7A6B; height: 2.5px; }
 
-    .chart-scroll-shell { display: flex; align-items: stretch; width: 100%; }
-    .chart-y-fixed { width: 50px; flex-shrink: 0; }
-    .chart-x-scroll { flex: 1; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-    .chart-svg { display: block; height: 220px; overflow: visible; }
+    .chart-scroll-shell { display: flex; align-items: stretch; width: 100%; min-width: 0; }
+    .chart-y-fixed { width: 52px; flex-shrink: 0; }
+    .chart-x-scroll { flex: 1 1 0%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .chart-svg { display: block; height: 220px; }
     .scroll-hint { font-size: 11px; color: var(--muted-text); text-align: right; margin-top: 2px; }
-
-    .point-inspector {
-      margin-top: 10px;
-      padding: 12px 14px;
-      background: var(--bg-color);
-      border-left: 3.5px solid var(--accent-color);
-      border-radius: 10px;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-    .point-inspector-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; }
-    .point-price-big { font-size: 17px; font-weight: 700; color: var(--gold-color); font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
 
     .pill-tag {
       display: inline-block;
@@ -514,29 +509,50 @@
       vertical-align: middle;
       white-space: nowrap;
     }
-    .pill-green { background: var(--green-soft); color: var(--green-color); }
-    .pill-gold { background: var(--gold-soft); color: var(--gold-color); }
+    .pill-green { background: #E9EDC9; color: #384B25; }
+    .pill-gold { background: #FAEDCD; color: #8C5522; }
     .pill-red { background: var(--error-soft); color: var(--error-color); }
     .pill-gray { background: #EFECE7; color: var(--secondary-text); }
 
     .price-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 11px 6px;
+      align-items: flex-start;
+      padding: 11px 8px;
       border-bottom: 1px dashed var(--border-color);
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: 10px;
       gap: 10px;
+      transition: background 0.15s ease;
     }
     .price-row:last-child { border-bottom: none; }
-    .price-row.selected-row { background: #F5F0E8; }
+    .price-row.selected-row { background: #FEFAE0; box-shadow: inset 3px 0 0 #D4A373; }
+    .price-row.is-hidden-row { opacity: 0.78; background: #FAF8F4; }
     .price-row-left { min-width: 0; flex: 1; }
-    .price-row-date { font-size: 12px; color: var(--secondary-text); margin-bottom: 2px; }
-    .price-row-note { font-size: 13px; color: var(--primary-text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .price-row-right { text-align: right; flex-shrink: 0; }
-    .price-row-val { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .price-row-date { font-size: 12px; color: var(--secondary-text); margin-bottom: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .price-row-note { font-size: 13px; color: var(--primary-text); font-weight: 500; line-height: 1.4; word-break: break-word; }
+    .price-row-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .price-row-val { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
     .price-row-disc { font-size: 11px; color: var(--secondary-text); }
+    .vis-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 2px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: #FFFFFF;
+      color: var(--secondary-text);
+      cursor: pointer;
+    }
+    .vis-toggle-btn.hidden-on {
+      background: #FAEDCD;
+      border-color: #D4A373;
+      color: #8C5522;
+    }
 
     /* Form Controls */
     .form-group { margin-bottom: 14px; }
@@ -812,6 +828,7 @@
     <symbol id="ico-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
     <symbol id="ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
     <symbol id="ico-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="ico-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol>
   </svg>
   <div id="toast">訊息通知</div>
 
@@ -883,16 +900,13 @@
             </div>
           </div>
 
-          <!-- 分頁 2: 查價與歷史折線圖 (Price - 全體共享匿名單價!) -->
+          <!-- 分頁 2: 查價與歷史折線圖 -->
           <div id="price-tab" class="tab-content">
             <div id="price-back-row" class="price-back-row" style="display:none;">
               <button type="button" class="price-back-btn" onclick="backToStockFromPrice()">
                 <svg class="ico ico-sm"><use href="#ico-arrow-left"/></svg>
                 <span>返回庫存</span>
               </button>
-            </div>
-            <div class="section-label">
-              <span>全體共享歷史單價（點任一療程隨時比價）</span>
             </div>
             <div class="item-pills" id="price-item-pills"></div>
 
@@ -913,7 +927,7 @@
                 <div class="kpi-box">
                   <div class="kpi-title">常態定價</div>
                   <div class="kpi-val" id="kpi-list">—</div>
-                  <div class="kpi-sub" id="kpi-half">—</div>
+                  <div class="kpi-sub" id="kpi-list-sub">單堂原價</div>
                 </div>
                 <div class="kpi-box highlight-low">
                   <div class="kpi-title" id="kpi-min-title">歷史最低</div>
@@ -930,11 +944,9 @@
               <div class="chart-legend">
                 <span class="legend-dot"><span class="legend-line solid-price"></span>歷次單價</span>
                 <span class="legend-dot"><span class="legend-line dashed-list"></span>常態定價</span>
-                <span class="legend-dot"><span class="legend-line dashed-half"></span>折半參考</span>
               </div>
 
               <div id="price-chart-wrap"></div>
-              <div class="point-inspector" id="point-inspector" style="display:none;"></div>
             </div>
 
             <div class="card">
@@ -1000,6 +1012,14 @@
               </div>
 
               <div class="calc-preview" id="buy-calc-preview"></div>
+
+              <div id="buy-admin-privacy" style="display:none; margin:12px 0; padding:10px 12px; border-radius:10px; background:#FEFAE0; border:1px solid #E5DAB9; font-size:12.5px; color:var(--accent-dark);">
+                <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-weight:600; color:var(--accent-dark);">
+                  <input type="checkbox" id="buy-hidden-toggle" style="width:16px; height:16px; accent-color:#8C5522;">
+                  <svg class="ico ico-sm"><use href="#ico-eye-off"/></svg>
+                  <span>隱藏此筆購買（僅管理員可見，不出現在他人查價中）</span>
+                </label>
+              </div>
 
               <button class="btn-primary" id="btn-buy" onclick="submitBuy()">確認紀錄購買</button>
             </div>
@@ -1157,7 +1177,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, query, where, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, query, where, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyACTCcnwXoY5hkKEHIUPPiNzm59Uf1MQ6o",
@@ -1290,6 +1310,8 @@
       document.getElementById('btn-user-account').style.display = mode === 'app' ? 'inline-flex' : 'none';
       const vBtn = document.getElementById('btn-view-as');
       if (vBtn) vBtn.style.display = (mode === 'app' && myProfile?.isAdmin) ? 'inline-flex' : 'none';
+      const buyPriv = document.getElementById('buy-admin-privacy');
+      if (buyPriv) buyPriv.style.display = (mode === 'app' && myProfile?.isAdmin) ? 'block' : 'none';
       if (mode !== 'app') window.closeViewAsMenu?.();
     }
 
@@ -1358,8 +1380,11 @@
         if (myProfile.isAdmin) renderCatalogEditList();
       }, err => logFirestoreError('list', 'catalog', err)));
 
-      // 3. shared anonymized priceLogs
-      unsubs.push(onSnapshot(collection(db, 'priceLogs'), snap => {
+      // 3. shared priceLogs (admin sees all incl. hidden; regular members only query hiddenFromOthers==false)
+      const priceLogsQuery = myProfile.isAdmin
+        ? collection(db, 'priceLogs')
+        : query(collection(db, 'priceLogs'), where('hiddenFromOthers', '==', false));
+      unsubs.push(onSnapshot(priceLogsQuery, snap => {
         priceLogsList = [];
         snap.forEach(d => priceLogsList.push({ id: d.id, ...d.data() }));
         renderPriceTab(true);
@@ -1471,6 +1496,7 @@
       renderAdminBar();
       renderMemberSelectors();
       renderInventory();
+      renderPriceTab(false);
       renderUseHoldingOptions();
       renderHistory();
       window.showMessage(target === 'ALL' ? '已切換為全體總覽' : `已切換檢視：${memberName(target)}`);
@@ -1655,20 +1681,28 @@
       container.innerHTML = html;
     }
 
-    // ========= 2. 查價折線圖（全體共享匿名 priceLogs + 自己交易補註解） =========
+    // ========= 2. 查價折線圖（顯示購買人 + 管理員可單筆隱藏） =========
+    function isViewingAsOtherMember() {
+      return Boolean(myProfile?.isAdmin && viewAs !== myProfile.memberId && viewAs !== 'ALL');
+    }
+
     function buildPriceMap() {
       const txById = {};
       transactionsList.forEach(t => { txById[t.id] = t; });
+      const hideSecret = isViewingAsOtherMember();
 
       const map = {};
       priceLogsList.forEach(p => {
         if (!p.item || !p.unitPrice || p.unitPrice <= 0) return;
-        const ownTx = txById[p.txId]; // Only present if user is involved or admin!
+        if (hideSecret && p.hiddenFromOthers === true) return;
+        const ownTx = txById[p.txId];
+        const payerId = p.payer || ownTx?.payer || '';
         if (!map[p.item]) map[p.item] = [];
         map[p.item].push({
           ...p,
-          payerLabel: ownTx ? memberName(ownTx.payer) : '群組成員',
-          note: ownTx?.note || `群組共享購入價（${p.qty} 堂）`,
+          payerLabel: payerId ? memberName(payerId) : '群組成員',
+          note: ownTx?.note || `購入單價（${p.qty} 堂）`,
+          hiddenFromOthers: p.hiddenFromOthers === true,
           isOwn: Boolean(ownTx)
         });
       });
@@ -1694,7 +1728,29 @@
       renderPriceTab(true);
     };
     window.selectPriceItem = function(name) { selectedPriceItem = name; selectedPointIdx = null; renderPriceTab(true); };
-    window.focusPoint = function(idx) { selectedPointIdx = idx; renderPriceTab(false); };
+    window.focusPoint = function(idx, scrollToRow = false) {
+      selectedPointIdx = idx;
+      renderPriceTab(false);
+      if (scrollToRow) {
+        const rowEl = document.getElementById(`price-row-${idx}`);
+        if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+
+    window.togglePriceLogHidden = async function(ev, logId) {
+      if (ev) ev.stopPropagation();
+      if (!myProfile?.isAdmin) return;
+      const log = priceLogsList.find(p => p.id === logId);
+      if (!log) return;
+      const nextHidden = !(log.hiddenFromOthers === true);
+      try {
+        await updateDoc(doc(db, 'priceLogs', logId), { hiddenFromOthers: nextHidden });
+        window.showMessage(nextHidden ? '已設為僅管理員可見（他人查價不再顯示）' : '已恢復公開於群組查價明細');
+      } catch (e) {
+        logFirestoreError('update', `priceLogs/${logId}`, e);
+        window.showMessage(`更新失敗：${e.message}`, true);
+      }
+    };
 
     function renderPriceTab(autoScrollRight = true) {
       const priceMap = buildPriceMap();
@@ -1715,14 +1771,15 @@
 
       const fullRecs = priceMap[selectedPriceItem] || [];
       const recs = filterRecordsByRange(fullRecs, priceRange);
-      const meta = catalogMap[selectedPriceItem] || { listPrice: 0, halfRef: null };
+      const meta = catalogMap[selectedPriceItem] || { listPrice: 0 };
 
       document.getElementById('chart-item-name').textContent = selectedPriceItem;
       document.getElementById('chart-item-subtitle').textContent =
         priceRange === 'all' ? `全部共 ${fullRecs.length} 筆購買單價` : `顯示 ${recs.length} / 全部 ${fullRecs.length} 筆`;
       document.getElementById('kpi-min-title').textContent = priceRange === 'all' ? '歷史最低' : (priceRange === '2y' ? '近2年最低' : '近5年最低');
       document.getElementById('kpi-list').textContent = meta.listPrice ? fmtMoney(meta.listPrice) : '—';
-      document.getElementById('kpi-half').textContent = meta.halfRef ? `折半券 ${fmtMoney(meta.halfRef)}` : '無折半參考';
+      const listSub = document.getElementById('kpi-list-sub');
+      if (listSub) listSub.textContent = meta.listPrice ? '單堂原價' : '未設定定價';
 
       if (recs.length === 0) {
         document.getElementById('kpi-min').textContent = '—';
@@ -1730,7 +1787,6 @@
         document.getElementById('kpi-latest').textContent = '—';
         document.getElementById('kpi-latest-sub').textContent = '請切換「全部」';
         document.getElementById('price-chart-wrap').innerHTML = '<div class="empty-state">此區間無紀錄，點右上角「全部」可看更早歷史</div>';
-        document.getElementById('point-inspector').style.display = 'none';
         document.getElementById('price-history-rows').innerHTML = '';
         document.getElementById('price-record-count').textContent = '0 次';
         return;
@@ -1742,28 +1798,29 @@
       const minPrice = Math.min(...prices);
       const minIdx = prices.indexOf(minPrice);
       const latest = recs[recs.length - 1];
-      const shortYm = (dt) => dt.slice(2, 7).replace('-', '/');
+      const fullYm = (dt) => dt.slice(0, 7).replace('-', '/');
 
       document.getElementById('kpi-min').textContent = fmtMoney(minPrice);
-      document.getElementById('kpi-min-sub').textContent = (meta.listPrice ? fmtDisc(minPrice, meta.listPrice) + ' · ' : '') + shortYm(recs[minIdx].date);
+      document.getElementById('kpi-min-sub').textContent = (meta.listPrice ? fmtDisc(minPrice, meta.listPrice) + ' · ' : '') + fullYm(recs[minIdx].date);
       document.getElementById('kpi-latest').textContent = fmtMoney(latest.unitPrice);
-      document.getElementById('kpi-latest-sub').textContent = (meta.listPrice ? fmtDisc(latest.unitPrice, meta.listPrice) + ' · ' : '') + shortYm(latest.date);
+      document.getElementById('kpi-latest-sub').textContent = (meta.listPrice ? fmtDisc(latest.unitPrice, meta.listPrice) + ' · ' : '') + fullYm(latest.date);
 
       renderScrollableSVGChart(recs, meta, minIdx, autoScrollRight);
-      renderPointInspector(recs, meta, minPrice);
       renderPriceRows(recs, meta, minPrice);
     }
 
     function renderScrollableSVGChart(recs, meta, minIdx, autoScrollRight) {
-      const H = 220, padT = 24, padB = 30, plotH = H - padT - padB, yAxisW = 50;
-      const padL = 22, padR = 26;
-      const plotW = Math.max(300, (recs.length - 1) * 58);
-      const svgW = plotW + padL + padR;
-      const isScrollable = recs.length > 7;
+      const H = 220, padT = 24, padB = 30, plotH = H - padT - padB, yAxisW = 52;
+      const padL = 28, padR = 32;
+      const wrapEl = document.getElementById('price-chart-wrap');
+      const availW = Math.max(240, (wrapEl?.clientWidth || 300) - yAxisW);
+      const neededW = padL + padR + Math.max(1, recs.length - 1) * 68;
+      const svgW = Math.max(availW, neededW);
+      const plotW = svgW - padL - padR;
+      const isScrollable = svgW > availW + 4;
 
       const allVals = recs.map(r => r.unitPrice);
       if (meta.listPrice) allVals.push(meta.listPrice);
-      if (meta.halfRef) allVals.push(meta.halfRef);
 
       const rawMax = Math.max(...allVals), rawMin = Math.min(...allVals);
       const maxY = Math.ceil((rawMax * 1.12) / 100) * 100;
@@ -1784,15 +1841,11 @@
       let refSvg = '';
       if (meta.listPrice) {
         const ly = yFor(meta.listPrice);
+        const badgeW = 92;
+        const badgeX = Math.max(4, svgW - badgeW - 6);
         refSvg += `<line x1="0" y1="${ly}" x2="${svgW}" y2="${ly}" stroke="#C96A67" stroke-width="1.5" stroke-dasharray="5,4"/>`;
-        refSvg += `<rect x="${svgW - 88}" y="${ly - 18}" width="84" height="16" rx="4" fill="#FCF0EF"/>`;
-        refSvg += `<text x="${svgW - 46}" y="${ly - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#C96A67">常態 ${fmtMoney(meta.listPrice)}</text>`;
-      }
-      if (meta.halfRef) {
-        const hy = yFor(meta.halfRef);
-        refSvg += `<line x1="0" y1="${hy}" x2="${svgW}" y2="${hy}" stroke="#C49562" stroke-width="1.3" stroke-dasharray="4,4"/>`;
-        refSvg += `<rect x="${svgW - 88}" y="${hy + 4}" width="84" height="16" rx="4" fill="#FBF4EB"/>`;
-        refSvg += `<text x="${svgW - 46}" y="${hy + 15}" text-anchor="middle" font-size="10" font-weight="600" fill="#B87B4B">折半 ${fmtMoney(meta.halfRef)}</text>`;
+        refSvg += `<rect x="${badgeX}" y="${ly - 18}" width="${badgeW}" height="16" rx="4" fill="#FCF0EF"/>`;
+        refSvg += `<text x="${badgeX + badgeW / 2}" y="${ly - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#C96A67">常態 ${fmtMoney(meta.listPrice)}</text>`;
       }
 
       const pts = recs.map((r, i) => [xFor(i), yFor(r.unitPrice)]);
@@ -1803,29 +1856,29 @@
       recs.forEach((r, i) => {
         const [x, y] = pts[i];
         const isSel = i === selectedPointIdx, isMin = i === minIdx;
-        xLabels += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="${isSel ? '#2D2A27' : '#9A938A'}" font-weight="${isSel ? '700' : '400'}">${r.date.slice(2,7).replace('-','/')}</text>`;
+        xLabels += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="${isSel ? '#2D2A27' : '#9A938A'}" font-weight="${isSel ? '700' : '400'}">${r.date.slice(0,7).replace('-','/')}</text>`;
         if (isSel) {
-          dotsSvg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#D9CFC3" stroke-width="1" stroke-dasharray="3,3"/>`;
-          dotsSvg += `<circle cx="${x}" cy="${y}" r="13" fill="${isMin ? 'rgba(77,130,102,0.16)' : 'rgba(184,123,75,0.16)'}"/>`;
+          dotsSvg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#D4A373" stroke-width="1" stroke-dasharray="3,3"/>`;
+          dotsSvg += `<circle cx="${x}" cy="${y}" r="13" fill="${isMin ? 'rgba(204,213,174,0.45)' : 'rgba(212,163,115,0.28)'}"/>`;
         }
-        const fill = isMin ? '#4D8266' : (isSel ? '#B87B4B' : '#FFFFFF');
-        const stroke = isMin ? '#4D8266' : (isSel ? '#B87B4B' : '#8C7A6B');
-        dotsSvg += `<circle cx="${x}" cy="${y}" r="16" fill="transparent" style="cursor:pointer;" onclick="focusPoint(${i})"/>`;
-        dotsSvg += `<circle cx="${x}" cy="${y}" r="${isSel ? 6.5 : 4.8}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" style="cursor:pointer;" onclick="focusPoint(${i})"/>`;
+        const fill = isMin ? '#586E3E' : (isSel ? '#D4A373' : '#FFFFFF');
+        const stroke = isMin ? '#586E3E' : (isSel ? '#B87B4B' : '#8C7A6B');
+        dotsSvg += `<circle cx="${x}" cy="${y}" r="16" fill="transparent" style="cursor:pointer;" onclick="focusPoint(${i}, true)"/>`;
+        dotsSvg += `<circle cx="${x}" cy="${y}" r="${isSel ? 6.5 : 4.8}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" style="cursor:pointer;" onclick="focusPoint(${i}, true)"/>`;
         if (isSel || isMin) {
           const labelY = isMin && y < padT + plotH - 26 ? y + 19 : y - 13;
           const anchor = (i === recs.length - 1) ? 'end' : (i === 0 ? 'start' : 'middle');
           const labelX = (i === recs.length - 1) ? x + 4 : (i === 0 ? x - 4 : x);
-          dotsSvg += `<text x="${labelX}" y="${labelY}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${isMin ? '#4D8266' : '#8C5B32'}">${fmtMoney(r.unitPrice)}</text>`;
+          dotsSvg += `<text x="${labelX}" y="${labelY}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${isMin ? '#384B25' : '#8C5522'}">${fmtMoney(r.unitPrice)}</text>`;
         }
       });
 
-      document.getElementById('price-chart-wrap').innerHTML = `
+      wrapEl.innerHTML = `
         <div class="chart-scroll-shell">
           <div class="chart-y-fixed"><svg width="${yAxisW}" height="${H}" viewBox="0 0 ${yAxisW} ${H}">${yAxisSvg}</svg></div>
           <div class="chart-x-scroll" id="chart-x-scroller">
             <svg class="chart-svg" width="${svgW}" height="${H}" viewBox="0 0 ${svgW} ${H}">
-              <defs><linearGradient id="priceAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8C7A6B" stop-opacity="0.22"/><stop offset="100%" stop-color="#8C7A6B" stop-opacity="0.01"/></linearGradient></defs>
+              <defs><linearGradient id="priceAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4A373" stop-opacity="0.22"/><stop offset="100%" stop-color="#D4A373" stop-opacity="0.01"/></linearGradient></defs>
               ${gridSvg}${refSvg}
               ${recs.length > 1 ? `<path d="${areaPath}" fill="url(#priceAreaGrad)"/>` : ''}
               ${recs.length > 1 ? `<path d="${linePath}" fill="none" stroke="#8C7A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
@@ -1839,37 +1892,30 @@
       if (scroller && autoScrollRight) scroller.scrollLeft = scroller.scrollWidth;
     }
 
-    function renderPointInspector(recs, meta, minPrice) {
-      const box = document.getElementById('point-inspector');
-      const r = recs[selectedPointIdx];
-      if (!r) { box.style.display = 'none'; return; }
-      box.style.display = 'block';
-      const diffMin = r.unitPrice - minPrice;
-      const badge = diffMin === 0 ? '<span class="pill-tag pill-green">區間最低價</span>' : `<span class="pill-tag pill-gray">比最低貴 ${fmtMoney(diffMin)}</span>`;
-      const vsList = meta.listPrice ? `常態 ${fmtDisc(r.unitPrice, meta.listPrice)}（省 ${fmtMoney(meta.listPrice - r.unitPrice)}/堂）` : '';
-      box.innerHTML = `
-        <div class="point-inspector-top">
-          <div><strong>${escHtml(r.date)}</strong> · ${escHtml(r.payerLabel)} · ${r.qty} 堂 ${badge}</div>
-          <div class="point-price-big">${fmtMoney(r.unitPrice)}<span style="font-size:11px; font-weight:500;">/堂</span></div>
-        </div>
-        <div style="color:var(--secondary-text); font-size:12.5px;">${escHtml(r.note)}</div>
-        ${vsList ? `<div style="color:var(--green-color); font-size:12px; font-weight:600; margin-top:3px;">${vsList}</div>` : ''}
-      `;
-    }
-
     function renderPriceRows(recs, meta, minPrice) {
       document.getElementById('price-record-count').textContent = `共 ${recs.length} 次`;
+      const showAdminHideBtn = Boolean(myProfile?.isAdmin && !isViewingAsOtherMember());
+
       document.getElementById('price-history-rows').innerHTML = recs.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => {
         const isMin = r.unitPrice === minPrice, isSel = i === selectedPointIdx;
+        const isHidden = r.hiddenFromOthers === true;
+        const visBtn = showAdminHideBtn
+          ? `<button type="button" class="vis-toggle-btn ${isHidden ? 'hidden-on' : ''}" onclick="togglePriceLogHidden(event, '${escHtml(r.id)}')" title="${isHidden ? '目前僅管理員可見，點此公開' : '點此隱藏不讓其他人看到'}"><svg class="ico ico-sm"><use href="#${isHidden ? 'ico-eye-off' : 'ico-eye'}"/></svg><span>${isHidden ? '已隱藏' : '公開'}</span></button>`
+          : '';
         return `
-          <div class="price-row ${isSel ? 'selected-row' : ''}" onclick="focusPoint(${i})">
+          <div id="price-row-${i}" class="price-row ${isSel ? 'selected-row' : ''} ${isHidden ? 'is-hidden-row' : ''}" onclick="focusPoint(${i}, false)">
             <div class="price-row-left">
-              <div class="price-row-date">${escHtml(r.date)} ｜ ${escHtml(r.payerLabel)} ｜ ${r.qty} 堂 ${isMin ? '<span class="pill-tag pill-green">最低</span>' : ''}</div>
+              <div class="price-row-date">
+                <span>${escHtml(r.date)} ｜ ${escHtml(r.payerLabel)} ｜ ${r.qty} 堂</span>
+                ${isMin ? '<span class="pill-tag pill-green">最低</span>' : ''}
+                ${isHidden ? '<span class="pill-tag pill-gold">僅自己看</span>' : ''}
+              </div>
               <div class="price-row-note">${escHtml(r.note)}</div>
             </div>
             <div class="price-row-right">
-              <div class="price-row-val" style="color:${isMin ? 'var(--green-color)' : 'var(--primary-text)'}">${fmtMoney(r.unitPrice)}</div>
+              <div class="price-row-val" style="color:${isMin ? '#384B25' : 'var(--primary-text)'}">${fmtMoney(r.unitPrice)}</div>
               <div class="price-row-disc">${meta.listPrice ? fmtDisc(r.unitPrice, meta.listPrice) : ''}</div>
+              ${visBtn}
             </div>
           </div>
         `;
@@ -2044,6 +2090,7 @@
       const { gross, discount, net, results } = computeAllocation();
       const date = document.getElementById('buy-date').value;
       const note = document.getElementById('buy-note').value.trim();
+      const hiddenFromOthers = Boolean(myProfile.isAdmin && document.getElementById('buy-hidden-toggle')?.checked);
       const nowIso = new Date().toISOString();
       const involved = Array.from(new Set([payer, holder]));
 
@@ -2065,17 +2112,19 @@
           payer, holder, involvedMembers: involved,
           grossPrice: gross, discount, price: net,
           note, items: cleanItems, source: 'app',
-          createdByUid: currentUser.uid
+          createdByUid: currentUser.uid,
+          hiddenFromOthers
         });
 
         for (let idx = 0; idx < cleanItems.length; idx++) {
           const it = cleanItems[idx];
-          // Shared anonymized priceLog (strictly matched against tx.items[idx] in rules!)
+          // Shared priceLog (strictly matched against tx.items[idx] in rules!)
           if (it.unitPrice > 0) {
             const plRef = doc(db, 'priceLogs', `${txId}_${idx}`);
             batch.set(plRef, {
               txId, date, item: it.item,
               unitPrice: it.unitPrice, listPrice: it.listPrice, qty: it.qty,
+              payer, hiddenFromOthers,
               source: 'app', timestamp: nowIso, createdByUid: currentUser.uid
             });
           }
@@ -2092,12 +2141,14 @@
         }
 
         await batch.commit();
-        window.showMessage(`已紀錄購買（${memberName(payer)} 付費／掛 ${memberName(holder)} 名下，實付 ${fmtMoney(net)}）`);
+        window.showMessage(`已紀錄購買（${memberName(payer)} 付費／掛 ${memberName(holder)} 名下，實付 ${fmtMoney(net)}${hiddenFromOthers ? ' · 已隱藏' : ''}）`);
         buyCart = [];
         renderBuyCart();
         document.getElementById('buy-gross').value = '';
         document.getElementById('buy-discount').value = '0';
         document.getElementById('buy-note').value = '';
+        const hChk = document.getElementById('buy-hidden-toggle');
+        if (hChk) hChk.checked = false;
         window.renderBuyPreview();
       } catch (e) {
         logFirestoreError('write', 'transactions/holdings/priceLogs', e);
