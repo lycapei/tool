@@ -1444,7 +1444,7 @@
               <div id="buy-custom-wrap" class="custom-item-box" style="display:none;">
                 <div class="custom-item-row">
                   <div style="flex:0.95;">
-                    <select id="buy-custom-cat" class="form-control" style="font-size:13.5px;">
+                    <select id="buy-custom-cat" class="form-control" style="font-size:13.5px;" onchange="updateBuyQtyBadge('custom')">
                       <option value="美療">美療</option>
                       <option value="雷射">雷射</option>
                       <option value="微整">微整</option>
@@ -2069,6 +2069,10 @@
       return idx === -1 ? STOCK_CATEGORY_ORDER.length : idx;
     }
 
+    function getItemUnit(itemName) {
+      return getItemCategory(itemName) === '電音波' ? '條' : '堂';
+    }
+
     function getItemBaseName(itemName) {
       const s = String(itemName || '');
       return s.includes(' - ') ? s.split(' - ').slice(1).join(' - ').trim() : s.trim();
@@ -2106,9 +2110,9 @@
                   <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
                     <div class="list-item-left">
                       <span class="title">${escHtml(h.itemName)} ${badge}</span>
-                      <span class="meta">${latestPrice[h.itemName] ? `最近 ${fmtMoney(latestPrice[h.itemName])}/堂 ›` : '尚無單價 ›'}</span>
+                      <span class="meta">${latestPrice[h.itemName] ? `最近 ${fmtMoney(latestPrice[h.itemName])}/${getItemUnit(h.itemName)} ›` : '尚無單價 ›'}</span>
                     </div>
-                    <span class="count">${h.remaining} 堂</span>
+                    <span class="count">${h.remaining} ${getItemUnit(h.itemName)}</span>
                   </div>
                 `;
               }).join('');
@@ -2148,9 +2152,9 @@
                 <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
                   <div class="list-item-left">
                     <span class="title">${escHtml(h.itemName)}</span>
-                    <span class="meta">${latestPrice[h.itemName] ? `最近 ${fmtMoney(latestPrice[h.itemName])}/堂 ›` : '尚無單價 ›'}</span>
+                    <span class="meta">${latestPrice[h.itemName] ? `最近 ${fmtMoney(latestPrice[h.itemName])}/${getItemUnit(h.itemName)} ›` : '尚無單價 ›'}</span>
                   </div>
-                  <span class="count">${h.remaining} 堂</span>
+                  <span class="count">${h.remaining} ${getItemUnit(h.itemName)}</span>
                 </div>
               `).join('')
           }
@@ -2171,7 +2175,7 @@
                   <span class="title">${escHtml(h.itemName)}</span>
                   <span class="meta"><span class="pill-tag pill-gold">掛在 ${escHtml(memberName(h.holder))} 名下</span><span>到診所扣課請報 ${escHtml(memberName(h.holder))}</span></span>
                 </div>
-                <span class="count" style="color:var(--gold-color);">${h.remaining} 堂</span>
+                <span class="count" style="color:var(--gold-color);">${h.remaining} ${getItemUnit(h.itemName)}</span>
               </div>
             `).join('')}
           </div>
@@ -2192,7 +2196,7 @@
                   <span class="title">${escHtml(h.itemName)}</span>
                   <span class="meta"><span class="pill-tag pill-red">${escHtml(memberName(h.payer))} 付費</span><span>僅掛在你名下，請勿自行使用</span></span>
                 </div>
-                <span class="count" style="color:var(--error-color);">${h.remaining} 堂</span>
+                <span class="count" style="color:var(--error-color);">${h.remaining} ${getItemUnit(h.itemName)}</span>
               </div>
             `).join('')}
           </div>
@@ -2222,7 +2226,7 @@
         map[p.item].push({
           ...p,
           payerLabel: payerId ? memberName(payerId) : '群組成員',
-          note: ownTx?.note || `購入單價（${p.qty} 堂）`,
+          note: ownTx?.note || `購入單價（${p.qty} ${getItemUnit(p.item)}）`,
           hiddenFromOthers: p.hiddenFromOthers === true,
           isOwn: Boolean(ownTx)
         });
@@ -2315,7 +2319,7 @@
       document.getElementById('kpi-min-title').textContent = priceRange === 'all' ? '歷史最低' : (priceRange === '2y' ? '近2年最低' : '近5年最低');
       document.getElementById('kpi-list').textContent = meta.listPrice ? fmtMoney(meta.listPrice) : '—';
       const listSub = document.getElementById('kpi-list-sub');
-      if (listSub) listSub.textContent = meta.listPrice ? '單堂原價' : '未設定定價';
+      if (listSub) listSub.textContent = meta.listPrice ? `單${getItemUnit(selectedPriceItem)}原價` : '未設定定價';
 
       if (recs.length === 0) {
         document.getElementById('kpi-min').textContent = '—';
@@ -2446,7 +2450,7 @@
           <div id="price-row-${i}" data-pt-idx="${ptIdx}" class="price-row ${isSel ? 'selected-row' : ''} ${isHidden ? 'is-hidden-row' : ''}" onclick="focusPoint(${ptIdx}, false)">
             <div class="price-row-left">
               <div class="price-row-date">
-                <span>${escHtml(r.date)} ｜ ${escHtml(r.payerLabel)} ｜ ${r.qty} 堂</span>
+                <span>${escHtml(r.date)} ｜ ${escHtml(r.payerLabel)} ｜ ${r.qty} ${getItemUnit(selectedPriceItem)}</span>
                 ${isMin ? '<span class="pill-tag pill-green">最低</span>' : ''}
                 ${isHidden ? '<span class="pill-tag pill-gold">僅自己看</span>' : ''}
               </div>
@@ -2589,8 +2593,12 @@
       const perSet = Math.max(0, parseInt(document.getElementById(isCustom ? 'buy-custom-per-set' : 'buy-per-set')?.value) || 0);
       const total = sets * perSet;
       const badge = document.getElementById(isCustom ? 'buy-custom-total-badge' : 'buy-total-badge');
+      const curItemName = isCustom
+        ? (document.getElementById('buy-custom-cat')?.value || '')
+        : (document.getElementById('buy-item')?.value || '');
+      const u = curItemName === '電音波' ? '條' : getItemUnit(curItemName);
       if (badge) {
-        badge.textContent = `共 ${total} 堂`;
+        badge.textContent = `共 ${total} ${u}`;
         badge.classList.toggle('highlight', perSet > 1 && total > 0);
       }
     };
@@ -2707,7 +2715,8 @@
         return;
       }
       el.innerHTML = buyCart.map((c, idx) => {
-        const setHint = (c.perSet > 1 && c.sets) ? `<span style="font-size:11.5px; color:var(--secondary-text); font-weight:500; margin-left:4px;">(${c.sets}套×${c.perSet}堂)</span>` : '';
+        const u = getItemUnit(c.item);
+        const setHint = (c.perSet > 1 && c.sets) ? `<span style="font-size:11.5px; color:var(--secondary-text); font-weight:500; margin-left:4px;">(${c.sets}套×${c.perSet}${u})</span>` : '';
         const modeRow = isGift
           ? `<div style="font-size:11.5px; color:#384B25; font-weight:600; margin-top:4px;">贈品 / 抽獎 $0 · 入庫存、不計查價</div>`
           : `<div class="mode-pills">
@@ -2720,7 +2729,7 @@
         return `
         <div class="cart-card">
           <div class="cart-top">
-            <div><span class="cart-name">${escHtml(c.item)}</span><span class="cart-qty">× ${c.qty} 堂</span>${setHint}</div>
+            <div><span class="cart-name">${escHtml(c.item)}</span><span class="cart-qty">× ${c.qty} ${u}</span>${setHint}</div>
             <span class="cart-del" onclick="removeBuyItem(${idx})" aria-label="移除"><svg class="ico ico-sm"><use href="#ico-x"/></svg></span>
           </div>
           ${modeRow}
@@ -2823,15 +2832,15 @@
             <span>贈品 / 抽獎入庫預覽（$0）</span>
             <span class="pill-tag pill-green">不計入查價</span>
           </div>
-          ${results.map(r => `
+          ${results.map(r => { const u = getItemUnit(r.item); return `
             <div class="free-row">
               <div>
                 <span class="gauge-name">${escHtml(r.item)}</span>
-                <span class="gauge-qty">× ${r.qty} 堂</span>
+                <span class="gauge-qty">× ${r.qty} ${u}</span>
               </div>
-              <div class="gauge-price" style="font-size:14px; color:#384B25;">$0<span>/堂</span></div>
+              <div class="gauge-price" style="font-size:14px; color:#384B25;">$0<span>/${u}</span></div>
             </div>
-          `).join('')}
+          `; }).join('')}
         `;
         return;
       }
@@ -2846,15 +2855,16 @@
           ${overallDisc ? `<span class="pill-tag pill-gold">整體約 ${overallDisc}</span>` : ''}
         </div>
         ${results.map(r => {
+          const u = getItemUnit(r.item);
           if (r.mode === 'free' || r.unitPrice === 0) {
             return `
               <div class="free-row">
                 <div>
                   <span class="gauge-name">${escHtml(r.item)}</span>
-                  <span class="gauge-qty">× ${r.qty} 堂</span>
+                  <span class="gauge-qty">× ${r.qty} ${u}</span>
                   <span class="pill-tag pill-green" style="margin-left:6px;">贈品不計比價</span>
                 </div>
-                <div class="gauge-price" style="font-size:14px; color:#384B25;">$0<span>/堂</span></div>
+                <div class="gauge-price" style="font-size:14px; color:#384B25;">$0<span>/${u}</span></div>
               </div>
             `;
           }
@@ -2869,8 +2879,8 @@
             return `
               <div class="gauge-item">
                 <div class="gauge-top">
-                  <div><span class="gauge-name">${escHtml(r.item)}</span><span class="gauge-qty">× ${r.qty} 堂</span></div>
-                  <div class="gauge-price">${fmtMoney(r.unitPrice)}<span>/堂</span></div>
+                  <div><span class="gauge-name">${escHtml(r.item)}</span><span class="gauge-qty">× ${r.qty} ${u}</span></div>
+                  <div class="gauge-price">${fmtMoney(r.unitPrice)}<span>/${u}</span></div>
                 </div>
                 <div class="gauge-verdict" style="margin-bottom:0;">
                   <span class="verdict-pill v-new"><span class="vdot"></span>首次紀錄 · 無歷史區間</span>
@@ -2883,8 +2893,8 @@
           return `
             <div class="gauge-item">
               <div class="gauge-top">
-                <div><span class="gauge-name">${escHtml(r.item)}</span><span class="gauge-qty">× ${r.qty} 堂</span></div>
-                <div class="gauge-price">${fmtMoney(r.unitPrice)}<span>/堂</span></div>
+                <div><span class="gauge-name">${escHtml(r.item)}</span><span class="gauge-qty">× ${r.qty} ${u}</span></div>
+                <div class="gauge-price">${fmtMoney(r.unitPrice)}<span>/${u}</span></div>
               </div>
               <div class="gauge-verdict">
                 <span class="verdict-pill v-${gauge.zone}"><span class="vdot"></span>${gauge.pillText}</span>
@@ -3031,17 +3041,17 @@
       let html = '<option value="" disabled selected>請選擇要扣除的課程</option>';
       if (own.length > 0) {
         html += `<optgroup label="[本人自有課程]">` + own.map(h =>
-          `<option value="${escHtml(h.id)}">${escHtml(h.itemName)}（掛 ${escHtml(memberName(h.holder))}｜剩 ${h.remaining} 堂）</option>`
+          `<option value="${escHtml(h.id)}">${escHtml(h.itemName)}（掛 ${escHtml(memberName(h.holder))}｜剩 ${h.remaining} ${getItemUnit(h.itemName)}）</option>`
         ).join('') + `</optgroup>`;
       }
       if (paidOthers.length > 0) {
         html += `<optgroup label="[自己課程掛在他人名下]">` + paidOthers.map(h =>
-          `<option value="${escHtml(h.id)}">${escHtml(h.itemName)}（掛 ${escHtml(memberName(h.holder))} 名下｜剩 ${h.remaining} 堂）</option>`
+          `<option value="${escHtml(h.id)}">${escHtml(h.itemName)}（掛 ${escHtml(memberName(h.holder))} 名下｜剩 ${h.remaining} ${getItemUnit(h.itemName)}）</option>`
         ).join('') + `</optgroup>`;
       }
       if (allowOthers && heldOthers.length > 0) {
         html += `<optgroup label="[他人課程掛在自己名下，請確認再扣]">` + heldOthers.map(h =>
-          `<option value="${escHtml(h.id)}">[他人付費] ${escHtml(h.itemName)}（${escHtml(memberName(h.payer))} 付費｜剩 ${h.remaining} 堂）</option>`
+          `<option value="${escHtml(h.id)}">[他人付費] ${escHtml(h.itemName)}（${escHtml(memberName(h.payer))} 付費｜剩 ${h.remaining} ${getItemUnit(h.itemName)}）</option>`
         ).join('') + `</optgroup>`;
       }
       sel.innerHTML = html;
@@ -3081,7 +3091,7 @@
 
       const ex = useCart.find(c => c.hid === hid);
       const nextQty = (ex ? ex.qty : 0) + qty;
-      if (h.remaining < nextQty) return window.showMessage(`剩餘堂數不足（僅剩 ${h.remaining} 堂）`, true);
+      if (h.remaining < nextQty) return window.showMessage(`剩餘數量不足（僅剩 ${h.remaining} ${getItemUnit(h.itemName)}）`, true);
       if (ex) ex.qty = nextQty;
       else useCart.push({ hid, qty });
 
@@ -3110,7 +3120,7 @@
           <div class="cart-card" style="padding:10px 12px; margin-bottom:6px;">
             <div class="cart-top" style="margin-bottom:0;">
               <div style="min-width:0;">
-                <span class="cart-name">${escHtml(h.itemName)}</span><span class="cart-qty">-${c.qty} 堂</span>
+                <span class="cart-name">${escHtml(h.itemName)}</span><span class="cart-qty">-${c.qty} ${getItemUnit(h.itemName)}</span>
                 <div style="font-size:11.5px; color:var(--secondary-text); margin-top:2px;">${escHtml(meta)}</div>
               </div>
               <span class="cart-del" onclick="removeUseItem(${idx})" aria-label="移除"><svg class="ico ico-sm"><use href="#ico-x"/></svg></span>
@@ -3145,7 +3155,7 @@
         const h = holdingsMap[entry.hid];
         if (!h) return window.showMessage("找不到對應課程庫存", true);
         if (!entry.qty || entry.qty <= 0) return window.showMessage("請輸入正確堂數", true);
-        if (h.remaining < entry.qty) return window.showMessage(`「${h.itemName}」剩餘堂數不足（僅剩 ${h.remaining} 堂）`, true);
+        if (h.remaining < entry.qty) return window.showMessage(`「${h.itemName}」剩餘數量不足（僅剩 ${h.remaining} ${getItemUnit(h.itemName)}）`, true);
         if (h.payer !== me && h.holder === me) {
           warnOthers.push(`${h.itemName}（${memberName(h.payer)}付費）`);
         }
@@ -3208,7 +3218,7 @@
       const tx = transactionsList.find(t => t.id === txId);
       if (!tx) return;
       const label = tx.type === 'use'
-        ? `${tx.item} -${tx.quantity} 堂`
+        ? `${tx.item} -${tx.quantity} ${getItemUnit(tx.item)}`
         : `${(tx.items||[]).map(i => `${i.item}×${i.qty}`).join('、')} (${fmtMoney(tx.price)})`;
       if (!confirm(`確定要刪除 ${tx.date.replace(/-/g,'/')} 的這筆紀錄並自動還原庫存嗎？\n\n${label}`)) return;
 
@@ -3253,7 +3263,7 @@
       if (txs.length === 0) return;
       if (txs.length === 1) return window.deleteTransaction(txs[0].id);
 
-      const listStr = txs.map(t => `・${t.item} -${t.quantity} 堂`).join('\n');
+      const listStr = txs.map(t => `・${t.item} -${t.quantity} ${getItemUnit(t.item)}`).join('\n');
       if (!confirm(`確定要刪除 ${txs[0].date.replace(/-/g,'/')} 這張卡片中的全部 ${txs.length} 項使用紀錄並自動回補庫存嗎？\n\n${listStr}`)) return;
 
       try {
@@ -3395,7 +3405,7 @@
                     ${subRole}
                   </div>
                   <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-                    <span class="hist-qty-use">-${t.quantity} 堂</span>
+                    <span class="hist-qty-use">-${t.quantity} ${getItemUnit(t.item)}</span>
                     ${canDelRow ? `<button type="button" onclick="deleteTransaction('${t.id}')" aria-label="刪除此項" style="border:none;background:transparent;color:var(--muted-text);cursor:pointer;padding:2px;display:inline-flex;"><svg class="ico ico-sm"><use href="#ico-x"/></svg></button>` : ''}
                   </div>
                 </div>
@@ -3431,7 +3441,7 @@
             const itemRows = (t.items || []).map(it => {
               const upTxt = it.unitPrice === 0
                 ? (isGift ? '贈品/抽獎 $0' : '贈品 $0')
-                : `${fmtMoney(it.unitPrice)}/堂${it.listPrice ? ` <span class="hist-disc">(${fmtDisc(it.unitPrice, it.listPrice)})</span>` : ''}`;
+                : `${fmtMoney(it.unitPrice)}/${getItemUnit(it.item)}${it.listPrice ? ` <span class="hist-disc">(${fmtDisc(it.unitPrice, it.listPrice)})</span>` : ''}`;
               return `
                 <div class="hist-item-row">
                   <span class="hist-item-name">${escHtml(it.item)} <span class="hist-x-qty">× ${it.qty}</span></span>
