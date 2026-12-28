@@ -458,6 +458,53 @@
       display: flex;
       gap: 8px;
     }
+    .qty-calc-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .qty-mini-field {
+      flex: 1;
+      min-width: 0;
+    }
+    .qty-mini-field span {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--secondary-text);
+      margin-bottom: 4px;
+    }
+    .qty-mini-field input {
+      text-align: center;
+      padding: 9px 6px;
+    }
+    .qty-op {
+      color: var(--muted-text);
+      font-weight: 700;
+      font-size: 14px;
+      padding-bottom: 10px;
+      user-select: none;
+    }
+    .qty-total-pill {
+      flex: 1.15;
+      height: 41px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: #F4EFE6;
+      border: 1px solid #E4DAC8;
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      padding: 0 8px;
+    }
+    .qty-total-pill.highlight {
+      background: #FEFAE0;
+      border-color: #D4A373;
+      color: #8C5522;
+    }
     .price-back-row {
       margin: 2px 0 10px;
     }
@@ -1226,12 +1273,20 @@
                 </div>
               </div>
 
-              <div id="buy-select-wrap" style="display:flex; gap:8px; margin-bottom:10px;">
-                <div style="flex:2.2;">
-                  <select id="buy-item" class="form-control" onchange="handleBuyItemSelectChange(this)"></select>
-                </div>
-                <div style="flex:0.85;">
-                  <input type="number" id="buy-qty" class="form-control" value="1" min="1" placeholder="堂數">
+              <div id="buy-select-wrap" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+                <select id="buy-item" class="form-control" onchange="handleBuyItemSelectChange(this)"></select>
+                <div class="qty-calc-row">
+                  <div class="qty-mini-field">
+                    <span>數量／套數</span>
+                    <input type="number" id="buy-sets" class="form-control" value="1" min="1" oninput="updateBuyQtyBadge('select')">
+                  </div>
+                  <div class="qty-op">×</div>
+                  <div class="qty-mini-field">
+                    <span>每套堂數</span>
+                    <input type="number" id="buy-per-set" class="form-control" value="1" min="1" oninput="updateBuyQtyBadge('select')">
+                  </div>
+                  <div class="qty-op">＝</div>
+                  <div id="buy-total-badge" class="qty-total-pill">共 1 堂</div>
                 </div>
               </div>
 
@@ -1249,16 +1304,22 @@
                     </select>
                   </div>
                   <div style="flex:2;">
-                    <input type="text" id="buy-custom-name" class="form-control" placeholder="輸入療程名稱（例：保濕點滴）" maxlength="60">
+                    <input type="text" id="buy-custom-name" class="form-control" placeholder="輸入療程名稱（例：雷射五選三）" maxlength="60" oninput="autoDetectCustomPerSet(this.value)">
                   </div>
                 </div>
-                <div class="custom-item-row">
-                  <div style="flex:1.6;">
-                    <input type="number" id="buy-custom-list" class="form-control" min="0" placeholder="單堂原價（選填，供比例攤提）">
+                <input type="number" id="buy-custom-list" class="form-control" min="0" placeholder="單堂原價（選填，供比例攤提）">
+                <div class="qty-calc-row">
+                  <div class="qty-mini-field">
+                    <span>數量／套數</span>
+                    <input type="number" id="buy-custom-sets" class="form-control" value="1" min="1" oninput="updateBuyQtyBadge('custom')">
                   </div>
-                  <div style="flex:0.85;">
-                    <input type="number" id="buy-custom-qty" class="form-control" value="1" min="1" placeholder="堂數">
+                  <div class="qty-op">×</div>
+                  <div class="qty-mini-field">
+                    <span>每套堂數</span>
+                    <input type="number" id="buy-custom-per-set" class="form-control" value="1" min="1" oninput="updateBuyQtyBadge('custom')">
                   </div>
+                  <div class="qty-op">＝</div>
+                  <div id="buy-custom-total-badge" class="qty-total-pill">共 1 堂</div>
                 </div>
               </div>
               <button type="button" class="btn-secondary" onclick="addBuyItem()">+ 加入套組明細</button>
@@ -2259,14 +2320,51 @@
       }
     };
 
+    function detectDefaultPerSet(name) {
+      const s = String(name || '');
+      if (/選三|選3/.test(s)) return 3;
+      if (/選二|選2/.test(s)) return 2;
+      return 1;
+    }
+
+    window.updateBuyQtyBadge = function(mode) {
+      const isCustom = mode === 'custom';
+      const sets = Math.max(0, parseInt(document.getElementById(isCustom ? 'buy-custom-sets' : 'buy-sets')?.value) || 0);
+      const perSet = Math.max(0, parseInt(document.getElementById(isCustom ? 'buy-custom-per-set' : 'buy-per-set')?.value) || 0);
+      const total = sets * perSet;
+      const badge = document.getElementById(isCustom ? 'buy-custom-total-badge' : 'buy-total-badge');
+      if (badge) {
+        badge.textContent = `共 ${total} 堂`;
+        badge.classList.toggle('highlight', perSet > 1 && total > 0);
+      }
+    };
+
+    window.autoDetectCustomPerSet = function(val) {
+      const perEl = document.getElementById('buy-custom-per-set');
+      if (!perEl) return;
+      const detected = detectDefaultPerSet(val);
+      if (detected > 1 && (parseInt(perEl.value) || 1) === 1) {
+        perEl.value = String(detected);
+        window.updateBuyQtyBadge('custom');
+      }
+    };
+
     window.handleBuyItemSelectChange = function(sel) {
       if (sel.value === '__CUSTOM__') {
         window.setBuyInputMode('custom');
+        return;
+      }
+      const perEl = document.getElementById('buy-per-set');
+      if (perEl) {
+        perEl.value = String(detectDefaultPerSet(sel.value));
+        window.updateBuyQtyBadge('select');
       }
     };
 
     window.addBuyItem = function() {
       let item = '';
+      let sets = 0;
+      let perSet = 0;
       let qty = 0;
       let customListPrice = null;
       let customCategory = '';
@@ -2275,9 +2373,11 @@
         const rawName = (document.getElementById('buy-custom-name')?.value || '').trim();
         const cat = (document.getElementById('buy-custom-cat')?.value || '').trim();
         const rawList = document.getElementById('buy-custom-list')?.value;
-        qty = parseInt(document.getElementById('buy-custom-qty')?.value);
+        sets = parseInt(document.getElementById('buy-custom-sets')?.value);
+        perSet = parseInt(document.getElementById('buy-custom-per-set')?.value);
         if (!rawName) return window.showMessage("請輸入療程名稱", true);
-        if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
+        if (!sets || sets <= 0 || !perSet || perSet <= 0) return window.showMessage("請輸入正確套數與每套堂數", true);
+        qty = sets * perSet;
 
         const hasPrefix = rawName.includes(' - ') || rawName.includes('－') || (rawName.includes('-') && !rawName.startsWith('-'));
         item = (cat && !hasPrefix) ? `${cat} - ${rawName}` : rawName;
@@ -2289,22 +2389,28 @@
       } else {
         const sel = document.getElementById('buy-item');
         item = sel.value;
-        qty = parseInt(document.getElementById('buy-qty').value);
+        sets = parseInt(document.getElementById('buy-sets')?.value);
+        perSet = parseInt(document.getElementById('buy-per-set')?.value);
         if (!item || item === '__CUSTOM__') return window.showMessage("請先選擇療程項目", true);
-        if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
+        if (!sets || sets <= 0 || !perSet || perSet <= 0) return window.showMessage("請輸入正確套數與每套堂數", true);
+        qty = sets * perSet;
       }
 
+      if (qty > 1000) return window.showMessage("單項總堂數上限為 1,000 堂", true);
       if (buyCart.length >= 12) return window.showMessage("單筆最多加入 12 項療程", true);
 
       const effectiveList = customListPrice !== null ? customListPrice : (catalogMap[item]?.listPrice || 0);
       const ex = buyCart.find(c => c.item === item);
       if (ex) {
         ex.qty += qty;
+        ex.sets = (ex.perSet === perSet) ? ((ex.sets || 1) + sets) : null;
         if (customListPrice !== null) ex.customListPrice = customListPrice;
       } else {
         buyCart.push({
           item,
           qty,
+          sets,
+          perSet,
           mode: 'ratio',
           fixedPrice: effectiveList || 1000,
           customListPrice,
@@ -2315,10 +2421,14 @@
       if (buyInputMode === 'custom') {
         document.getElementById('buy-custom-name').value = '';
         document.getElementById('buy-custom-list').value = '';
-        document.getElementById('buy-custom-qty').value = '1';
+        document.getElementById('buy-custom-sets').value = '1';
+        document.getElementById('buy-custom-per-set').value = '1';
+        window.updateBuyQtyBadge('custom');
       } else {
         document.getElementById('buy-item').value = '';
-        document.getElementById('buy-qty').value = '1';
+        document.getElementById('buy-sets').value = '1';
+        document.getElementById('buy-per-set').value = '1';
+        window.updateBuyQtyBadge('select');
       }
       renderBuyCart();
       window.renderBuyPreview();
@@ -2339,10 +2449,12 @@
         el.innerHTML = '<div style="text-align:center; color:var(--muted-text); font-size:13px; padding:10px 0;">尚未加入套組明細</div>';
         return;
       }
-      el.innerHTML = buyCart.map((c, idx) => `
+      el.innerHTML = buyCart.map((c, idx) => {
+        const setHint = (c.perSet > 1 && c.sets) ? `<span style="font-size:11.5px; color:var(--secondary-text); font-weight:500; margin-left:4px;">(${c.sets}套×${c.perSet}堂)</span>` : '';
+        return `
         <div class="cart-card">
           <div class="cart-top">
-            <div><span class="cart-name">${escHtml(c.item)}</span><span class="cart-qty">× ${c.qty} 堂</span></div>
+            <div><span class="cart-name">${escHtml(c.item)}</span><span class="cart-qty">× ${c.qty} 堂</span>${setHint}</div>
             <span class="cart-del" onclick="removeBuyItem(${idx})" aria-label="移除"><svg class="ico ico-sm"><use href="#ico-x"/></svg></span>
           </div>
           <div class="mode-pills">
@@ -2353,7 +2465,8 @@
             ${c.mode==='fixed' ? `<input type="number" class="fixed-input" value="${c.fixedPrice}" oninput="setCartFixed(${idx}, this.value)">` : ''}
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function computeAllocation() {
