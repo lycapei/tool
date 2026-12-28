@@ -1495,6 +1495,7 @@
                       <option value="電音波">電音波</option>
                       <option value="育髮">育髮</option>
                       <option value="體雕">體雕</option>
+                      <option value="其它">其它</option>
                       <option value="">不加分類</option>
                     </select>
                   </div>
@@ -1679,6 +1680,7 @@
               <option value="電音波">電音波</option>
               <option value="育髮">育髮</option>
               <option value="體雕">體雕</option>
+              <option value="其它">其它</option>
             </select>
             <input type="text" id="new-cat-name" class="form-control" style="flex:1.6; height:38px; font-size:13.5px;" placeholder="療程名稱 (例：粉餅雷射)">
           </div>
@@ -2094,18 +2096,18 @@
       }
     };
 
-    const STOCK_CATEGORY_ORDER = ['美療', '雷射', '微整', '電音波', '育髮', '體雕', '其他'];
+    const STOCK_CATEGORY_ORDER = ['美療', '雷射', '微整', '電音波', '育髮', '體雕', '其它'];
 
     function normalizeCategory(raw) {
       const c = String(raw || '').trim();
-      if (c === '其它') return '其他';
+      if (c === '其他') return '其它';
       return STOCK_CATEGORY_ORDER.includes(c) ? c : '';
     }
 
     function getItemCategory(itemName) {
       const s = String(itemName || '');
       const prefix = s.includes(' - ') ? s.split(' - ')[0].trim() : '';
-      return normalizeCategory(prefix) || normalizeCategory(catalogMap[itemName]?.category) || '其他';
+      return normalizeCategory(prefix) || normalizeCategory(catalogMap[itemName]?.category) || '其它';
     }
 
     function getCategoryRank(itemName) {
@@ -2728,7 +2730,7 @@
         customListPrice = (rawList !== '' && rawList !== null && rawList !== undefined)
           ? Math.max(0, Math.min(10000000, parseInt(rawList) || 0))
           : (catalogMap[item]?.listPrice ?? 0);
-        customCategory = cat || (item.includes(' - ') ? item.split(' - ')[0].trim() : '其他');
+        customCategory = cat || (item.includes(' - ') ? item.split(' - ')[0].trim() : '其它');
       } else {
         const sel = document.getElementById('buy-item');
         item = sel.value;
@@ -3059,7 +3061,7 @@
 
           // Admin auto-saves brand-new custom courses to catalog so they appear in future dropdowns
           if (myProfile.isAdmin && !catalogMap[it.item]) {
-            const catLabel = (srcRow.customCategory || (it.item.includes(' - ') ? it.item.split(' - ')[0].trim() : '其他')).slice(0, 30) || '其他';
+            const catLabel = (srcRow.customCategory || (it.item.includes(' - ') ? it.item.split(' - ')[0].trim() : '其它')).slice(0, 30) || '其它';
             batch.set(doc(db, 'catalog', safeId(it.item)), {
               itemName: it.item,
               category: catLabel,
@@ -3381,7 +3383,7 @@
       let totalSpend = 0;
       buyTxs.forEach(t => {
         const amt = Math.max(0, Number(t.price) || 0);
-        const yr = (t.date || '').slice(0, 4) || '其他';
+        const yr = (t.date || '').slice(0, 4) || '其它';
         totalSpend += amt;
         yearSpendMap[yr] = (yearSpendMap[yr] || 0) + amt;
       });
@@ -3439,7 +3441,7 @@
       const yearGroups = [];
       const yearMap = {};
       entries.forEach(e => {
-        const yr = (e.date || '').slice(0, 4) || '其他';
+        const yr = (e.date || '').slice(0, 4) || '其它';
         if (!yearMap[yr]) {
           yearMap[yr] = { year: yr, entries: [] };
           yearGroups.push(yearMap[yr]);
@@ -3645,7 +3647,7 @@
     window.updateCatalogField = async function(itemName, field, rawVal) {
       if (!myProfile?.isAdmin) return;
       const val = rawVal === '' ? null : Math.max(0, parseInt(rawVal) || 0);
-      const cur = catalogMap[itemName] || { itemName, category: itemName.split(' - ')[0] || '其他', listPrice: 0, halfRef: null, sortOrder: 100 };
+      const cur = catalogMap[itemName] || { itemName, category: itemName.split(' - ')[0] || '其它', listPrice: 0, halfRef: null, sortOrder: 100 };
       try {
         await setDoc(doc(db, 'catalog', safeId(itemName)), { ...cur, [field]: val });
         window.showMessage(`已更新「${itemName}」定價`);
