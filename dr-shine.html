@@ -752,10 +752,12 @@
     .scroll-hint { font-size: 11px; color: var(--muted-text); text-align: right; margin-top: 2px; }
 
     .pill-tag {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       font-size: 11px;
       font-weight: 600;
-      padding: 2px 7px;
+      line-height: 1.25;
+      padding: 3px 7px;
       border-radius: 6px;
       vertical-align: middle;
       white-space: nowrap;
@@ -922,9 +924,9 @@
       cursor: pointer;
     }
     .list-item:last-child { border-bottom: none; }
-    .list-item-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .list-item .title { font-weight: 600; font-size: 14px; }
-    .list-item .meta { font-size: 11.5px; color: var(--secondary-text); }
+    .list-item-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .list-item .title { font-weight: 600; font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .list-item .meta { font-size: 11.5px; color: var(--secondary-text); line-height: 1.35; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .list-item .count { color: var(--accent-color); font-weight: 700; font-size: 17px; white-space: nowrap; margin-left: 8px; }
 
     .history-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 13px 0; border-bottom: 1px dashed var(--border-color); gap: 10px; }
@@ -2167,7 +2169,7 @@
               <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
                 <div class="list-item-left">
                   <span class="title">${escHtml(h.itemName)}</span>
-                  <span class="meta"><span class="pill-tag pill-gold">掛在 ${escHtml(memberName(h.holder))} 名下</span> 到診所扣課請報 ${escHtml(memberName(h.holder))}</span>
+                  <span class="meta"><span class="pill-tag pill-gold">掛在 ${escHtml(memberName(h.holder))} 名下</span><span>到診所扣課請報 ${escHtml(memberName(h.holder))}</span></span>
                 </div>
                 <span class="count" style="color:var(--gold-color);">${h.remaining} 堂</span>
               </div>
@@ -2188,7 +2190,7 @@
               <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
                 <div class="list-item-left">
                   <span class="title">${escHtml(h.itemName)}</span>
-                  <span class="meta"><span class="pill-tag pill-red">${escHtml(memberName(h.payer))} 付費</span> 僅掛在你名下，請勿自行使用</span>
+                  <span class="meta"><span class="pill-tag pill-red">${escHtml(memberName(h.payer))} 付費</span><span>僅掛在你名下，請勿自行使用</span></span>
                 </div>
                 <span class="count" style="color:var(--error-color);">${h.remaining} 堂</span>
               </div>
