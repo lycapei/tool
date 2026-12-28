@@ -1163,11 +1163,11 @@
             </div>
           </div>
 
-          <!-- 分頁 4: 使用課程 (Use - 支援 B 買 C 用 + 別人掛我名下防誤用鎖!) -->
+          <!-- 分頁 4: 使用課程 (Use - 支援單次多項扣課 + B 買 C 用 + 防誤用鎖) -->
           <div id="use-tab" class="tab-content">
             <div class="card">
               <div class="section-label">
-                <span>紀錄課程使用（自動防誤用他人掛帳課程）</span>
+                <span>紀錄課程使用（可一次加入多項，同日自動合為一張卡）</span>
               </div>
 
               <div class="form-group">
@@ -1180,10 +1180,21 @@
                 <select id="use-user" class="form-control" onchange="updateUseNotice()"></select>
               </div>
 
-              <div class="form-group">
-                <label><span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-clipboard"/></svg><span>扣除哪一筆課程（標明「掛帳帳戶 / 付款人」）</span></span></label>
-                <select id="use-holding" class="form-control" onchange="updateUseNotice()"></select>
+              <div class="form-group" style="margin-bottom:8px;">
+                <label><span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-clipboard"/></svg><span>扣除哪一筆課程與堂數</span></span></label>
+                <div style="display:flex; gap:8px;">
+                  <div style="flex:2.4; min-width:0;">
+                    <select id="use-holding" class="form-control" onchange="updateUseNotice()"></select>
+                  </div>
+                  <div style="flex:0.75;">
+                    <input type="number" id="use-qty" class="form-control" value="1" min="1" placeholder="堂數">
+                  </div>
+                </div>
               </div>
+
+              <button type="button" class="btn-secondary" style="margin-bottom:10px;" onclick="addUseItem()">+ 加入本次使用明細</button>
+
+              <div id="use-cart-list" style="margin-bottom:10px;"></div>
 
               <div style="margin-bottom:14px; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--error-color);">
                 <input type="checkbox" id="use-allow-others" onchange="renderUseHoldingOptions()" style="width:16px; height:16px; accent-color:var(--error-color);">
@@ -1191,11 +1202,6 @@
               </div>
 
               <div id="use-notice" class="info-callout gold" style="display:none;"></div>
-
-              <div class="form-group">
-                <label>使用堂數</label>
-                <input type="number" id="use-qty" class="form-control" value="1" min="1">
-              </div>
 
               <div class="form-group">
                 <label>備註（選填）</label>
@@ -2354,22 +2360,89 @@
       }
     };
 
+    let useCart = [];
+
+    window.addUseItem = function() {
+      const sel = document.getElementById('use-holding');
+      const hid = sel.value;
+      const qty = parseInt(document.getElementById('use-qty').value);
+      const h = holdingsMap[hid];
+      if (!h) return window.showMessage("請先選擇要扣除的課程", true);
+      if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
+
+      const ex = useCart.find(c => c.hid === hid);
+      const nextQty = (ex ? ex.qty : 0) + qty;
+      if (h.remaining < nextQty) return window.showMessage(`剩餘堂數不足（僅剩 ${h.remaining} 堂）`, true);
+      if (ex) ex.qty = nextQty;
+      else useCart.push({ hid, qty });
+
+      sel.value = '';
+      document.getElementById('use-qty').value = '1';
+      renderUseCart();
+      window.updateUseNotice();
+    };
+
+    window.removeUseItem = function(idx) {
+      useCart.splice(idx, 1);
+      renderUseCart();
+    };
+
+    function renderUseCart() {
+      const el = document.getElementById('use-cart-list');
+      if (!el) return;
+      if (useCart.length === 0) { el.innerHTML = ''; return; }
+      el.innerHTML = useCart.map((c, idx) => {
+        const h = holdingsMap[c.hid];
+        if (!h) return '';
+        const meta = h.payer !== h.holder
+          ? `${memberName(h.payer)}付費 · 掛帳${memberName(h.holder)}`
+          : `掛帳${memberName(h.holder)}`;
+        return `
+          <div class="cart-card" style="padding:10px 12px; margin-bottom:6px;">
+            <div class="cart-top" style="margin-bottom:0;">
+              <div style="min-width:0;">
+                <span class="cart-name">${escHtml(h.itemName)}</span><span class="cart-qty">-${c.qty} 堂</span>
+                <div style="font-size:11.5px; color:var(--secondary-text); margin-top:2px;">${escHtml(meta)}</div>
+              </div>
+              <span class="cart-del" onclick="removeUseItem(${idx})" aria-label="移除"><svg class="ico ico-sm"><use href="#ico-x"/></svg></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     window.submitUse = async function() {
       if (!currentUser || !myProfile) return window.showMessage("請先登入", true);
-      const hid = document.getElementById('use-holding').value;
       const user = document.getElementById('use-user').value;
-      const qty = parseInt(document.getElementById('use-qty').value);
       const date = document.getElementById('use-date').value;
       const note = document.getElementById('use-note').value.trim();
 
-      const h = holdingsMap[hid];
-      if (!h) return window.showMessage("請選擇要扣除的課程", true);
-      if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
-      if (h.remaining < qty) return window.showMessage(`剩餘堂數不足（僅剩 ${h.remaining} 堂）`, true);
+      // Support both multi-item useCart AND direct 1-tap submission from dropdown
+      let itemsToUse = [...useCart];
+      const curHid = document.getElementById('use-holding').value;
+      const curQty = parseInt(document.getElementById('use-qty').value) || 1;
+      if (itemsToUse.length === 0) {
+        if (!curHid) return window.showMessage("請選擇要扣除的課程", true);
+        itemsToUse = [{ hid: curHid, qty: curQty }];
+      } else if (curHid) {
+        const ex = itemsToUse.find(c => c.hid === curHid);
+        if (ex) ex.qty += curQty;
+        else itemsToUse.push({ hid: curHid, qty: curQty });
+      }
 
       const me = activePersonaId();
-      if (h.payer !== me && h.holder === me) {
-        if (!confirm(`注意：這是「${memberName(h.payer)}」付費的課程（僅掛在 ${memberName(h.holder)} 名下），確定要扣除嗎？`)) return;
+      const warnOthers = [];
+      for (const entry of itemsToUse) {
+        const h = holdingsMap[entry.hid];
+        if (!h) return window.showMessage("找不到對應課程庫存", true);
+        if (!entry.qty || entry.qty <= 0) return window.showMessage("請輸入正確堂數", true);
+        if (h.remaining < entry.qty) return window.showMessage(`「${h.itemName}」剩餘堂數不足（僅剩 ${h.remaining} 堂）`, true);
+        if (h.payer !== me && h.holder === me) {
+          warnOthers.push(`${h.itemName}（${memberName(h.payer)}付費）`);
+        }
+      }
+      if (warnOthers.length > 0) {
+        if (!confirm(`注意：包含他人付費的課程：${warnOthers.join('、')}，確定要扣除嗎？`)) return;
       }
 
       const btn = document.getElementById('btn-use');
@@ -2379,24 +2452,32 @@
       try {
         const nowIso = new Date().toISOString();
         const batch = writeBatch(db);
-        const hRef = doc(db, 'holdings', h.id);
-        batch.set(hRef, {
-          holder: h.holder, payer: h.payer, itemName: h.itemName,
-          remaining: h.remaining - qty, updatedAt: nowIso
-        });
-        const txRef = doc(collection(db, 'transactions'));
-        batch.set(txRef, {
-          type: 'use', date, timestamp: nowIso,
-          user, payer: h.payer, holder: h.holder,
-          involvedMembers: Array.from(new Set([user, h.payer, h.holder])),
-          item: h.itemName, quantity: qty, note, source: 'app',
-          createdByUid: currentUser.uid
-        });
+        for (const entry of itemsToUse) {
+          const h = holdingsMap[entry.hid];
+          const hRef = doc(db, 'holdings', h.id);
+          batch.set(hRef, {
+            holder: h.holder, payer: h.payer, itemName: h.itemName,
+            remaining: h.remaining - entry.qty, updatedAt: nowIso
+          });
+          const txRef = doc(collection(db, 'transactions'));
+          batch.set(txRef, {
+            type: 'use', date, timestamp: nowIso,
+            user, payer: h.payer, holder: h.holder,
+            involvedMembers: Array.from(new Set([user, h.payer, h.holder])),
+            item: h.itemName, quantity: entry.qty, note, source: 'app',
+            createdByUid: currentUser.uid
+          });
+        }
         await batch.commit();
 
-        window.showMessage(`已紀錄 ${memberName(user)} 使用 ${h.itemName} ${qty} 堂`);
+        const summary = itemsToUse.map(e => `${holdingsMap[e.hid]?.itemName || ''} × ${e.qty}`).join('、');
+        window.showMessage(`已紀錄 ${memberName(user)} 使用：${summary}`);
+        useCart = [];
+        renderUseCart();
+        document.getElementById('use-holding').value = '';
         document.getElementById('use-qty').value = '1';
         document.getElementById('use-note').value = '';
+        window.updateUseNotice();
       } catch (e) {
         logFirestoreError('write', 'transactions/holdings', e);
         window.showMessage(`扣除失敗：${e.message}`, true);
@@ -2417,7 +2498,10 @@
     window.deleteTransaction = async function(txId) {
       const tx = transactionsList.find(t => t.id === txId);
       if (!tx) return;
-      if (!confirm(`確定要刪除 ${tx.date} 的這筆紀錄並自動回補／扣回庫存嗎？`)) return;
+      const label = tx.type === 'use'
+        ? `${tx.item} -${tx.quantity} 堂`
+        : `${(tx.items||[]).map(i => `${i.item}×${i.qty}`).join('、')} (${fmtMoney(tx.price)})`;
+      if (!confirm(`確定要刪除 ${tx.date.replace(/-/g,'/')} 的這筆紀錄並自動還原庫存嗎？\n\n${label}`)) return;
 
       try {
         const nowIso = new Date().toISOString();
@@ -2447,9 +2531,44 @@
         }
         batch.delete(doc(db, 'transactions', tx.id));
         await batch.commit();
-        window.showMessage("已刪除紀錄並同步更新庫存");
+        window.showMessage("已從資料庫刪除並自動還原庫存");
       } catch (e) {
         logFirestoreError('delete', `transactions/${txId}`, e);
+        window.showMessage(`刪除失敗：${e.message}`, true);
+      }
+    };
+
+    window.deleteUseGroup = async function(txIdsStr) {
+      const ids = String(txIdsStr || '').split(',').filter(Boolean);
+      const txs = ids.map(id => transactionsList.find(t => t.id === id)).filter(Boolean);
+      if (txs.length === 0) return;
+      if (txs.length === 1) return window.deleteTransaction(txs[0].id);
+
+      const listStr = txs.map(t => `・${t.item} -${t.quantity} 堂`).join('\n');
+      if (!confirm(`確定要刪除 ${txs[0].date.replace(/-/g,'/')} 這張卡片中的全部 ${txs.length} 項使用紀錄並自動回補庫存嗎？\n\n${listStr}`)) return;
+
+      try {
+        const nowIso = new Date().toISOString();
+        const batch = writeBatch(db);
+        const holdingDeltas = {};
+        for (const tx of txs) {
+          if (tx.source !== 'sheet_history') {
+            const hid = makeHoldingId(tx.holder, tx.payer, tx.item);
+            if (!holdingDeltas[hid]) holdingDeltas[hid] = { holder: tx.holder, payer: tx.payer, itemName: tx.item, delta: 0 };
+            holdingDeltas[hid].delta += (Number(tx.quantity) || 0);
+          }
+          batch.delete(doc(db, 'transactions', tx.id));
+        }
+        for (const [hid, info] of Object.entries(holdingDeltas)) {
+          const hRef = doc(db, 'holdings', hid);
+          const snap = await getDoc(hRef);
+          const cur = snap.exists() ? (Number(snap.data().remaining) || 0) : 0;
+          batch.set(hRef, { holder: info.holder, payer: info.payer, itemName: info.itemName, remaining: cur + info.delta, updatedAt: nowIso });
+        }
+        await batch.commit();
+        window.showMessage(`已刪除 ${txs.length} 項使用紀錄並自動回補庫存`);
+      } catch (e) {
+        logFirestoreError('delete', 'transactions/useGroup', e);
         window.showMessage(`刪除失敗：${e.message}`, true);
       }
     };
@@ -2474,48 +2593,90 @@
         return;
       }
 
-      const groups = [];
-      const groupMap = {};
+      // Build unified display entries: merge same-day + same-user 'use' records into ONE card; keep each 'buy' card separate
+      const entries = [];
+      const useGroupMap = {};
       filtered.forEach(t => {
-        const yr = (t.date || '').slice(0, 4) || '其他';
-        if (!groupMap[yr]) {
-          groupMap[yr] = { year: yr, items: [] };
-          groups.push(groupMap[yr]);
+        if (t.type === 'use') {
+          const key = `${t.date}__${t.user}`;
+          if (!useGroupMap[key]) {
+            const grp = { kind: 'use_group', date: t.date, user: t.user, txs: [] };
+            useGroupMap[key] = grp;
+            entries.push(grp);
+          }
+          useGroupMap[key].txs.push(t);
+        } else {
+          entries.push({ kind: 'buy', date: t.date, tx: t });
         }
-        groupMap[yr].items.push(t);
+      });
+
+      const yearGroups = [];
+      const yearMap = {};
+      entries.forEach(e => {
+        const yr = (e.date || '').slice(0, 4) || '其他';
+        if (!yearMap[yr]) {
+          yearMap[yr] = { year: yr, entries: [] };
+          yearGroups.push(yearMap[yr]);
+        }
+        yearMap[yr].entries.push(e);
       });
 
       const fmtSlashDate = (d) => (d || '').replace(/-/g, '/');
 
-      container.innerHTML = groups.map(g => {
-        const cards = g.items.map(t => {
-          const canDel = t.source !== 'sheet_history' && (myProfile?.isAdmin || t.createdByUid === currentUser?.uid);
-          const delBtn = canDel ? `<button type="button" class="history-del-btn" style="margin-top:0;" onclick="deleteTransaction('${t.id}')">刪除</button>` : '';
+      container.innerHTML = yearGroups.map(g => {
+        const cards = g.entries.map(entry => {
+          if (entry.kind === 'use_group') {
+            const txs = entry.txs;
+            const deletableIds = txs
+              .filter(t => t.source !== 'sheet_history' && (myProfile?.isAdmin || t.createdByUid === currentUser?.uid))
+              .map(t => t.id);
+            const delBtn = deletableIds.length > 0
+              ? `<button type="button" class="history-del-btn" style="margin-top:0;" onclick="deleteUseGroup('${deletableIds.join(',')}')">刪除</button>`
+              : '';
 
-          if (t.type === 'use') {
-            const isCross = (t.payer !== t.user) || (t.holder !== t.user);
-            const pills = [`<span class="role-pill rp-user">${escHtml(memberName(t.user))}使用</span>`];
-            if (isCross) {
-              pills.push(`<span class="role-pill rp-payer">${escHtml(memberName(t.payer))}付費</span>`);
-              pills.push(`<span class="role-pill rp-holder">掛帳${escHtml(memberName(t.holder))}</span>`);
+            // Check if all items share identical payer & holder
+            const sameSource = txs.every(t => t.payer === txs[0].payer && t.holder === txs[0].holder);
+            const pills = [`<span class="role-pill rp-user">${escHtml(memberName(entry.user))}使用</span>`];
+            if (sameSource && ((txs[0].payer !== entry.user) || (txs[0].holder !== entry.user))) {
+              pills.push(`<span class="role-pill rp-payer">${escHtml(memberName(txs[0].payer))}付費</span>`);
+              pills.push(`<span class="role-pill rp-holder">掛帳${escHtml(memberName(txs[0].holder))}</span>`);
             }
+
+            const rows = txs.map(t => {
+              const canDelRow = txs.length > 1 && deletableIds.includes(t.id);
+              const subRole = (!sameSource && (t.payer !== entry.user || t.holder !== entry.user))
+                ? `<div style="font-size:11px; color:#8C5522; margin-top:1px;">${escHtml(memberName(t.payer))}付費 · 掛帳${escHtml(memberName(t.holder))}</div>`
+                : '';
+              return `
+                <div class="hist-item-row">
+                  <div style="min-width:0; flex:1;">
+                    <div class="hist-item-name">${escHtml(t.item)}</div>
+                    ${subRole}
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                    <span class="hist-qty-use">-${t.quantity} 堂</span>
+                    ${canDelRow ? `<button type="button" onclick="deleteTransaction('${t.id}')" aria-label="刪除此項" style="border:none;background:transparent;color:var(--muted-text);cursor:pointer;padding:2px;display:inline-flex;"><svg class="ico ico-sm"><use href="#ico-x"/></svg></button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            const notes = Array.from(new Set(txs.map(t => (t.note || '').trim()).filter(Boolean)));
             return `
               <div class="hist-card is-use">
                 <div class="hist-top">
-                  <span class="hist-date">${escHtml(fmtSlashDate(t.date))}</span>
+                  <span class="hist-date">${escHtml(fmtSlashDate(entry.date))}</span>
                   <div class="hist-top-right">${delBtn}</div>
                 </div>
                 <div class="role-pills">${pills.join('')}</div>
-                <div class="hist-items">
-                  <div class="hist-item-row">
-                    <span class="hist-item-name">${escHtml(t.item)}</span>
-                    <span class="hist-qty-use">-${t.quantity} 堂</span>
-                  </div>
-                </div>
-                ${t.note ? `<div class="history-note" style="margin-top:6px;">${escHtml(t.note)}</div>` : ''}
+                <div class="hist-items">${rows}</div>
+                ${notes.length ? `<div class="history-note" style="margin-top:6px;">${escHtml(notes.join(' / '))}</div>` : ''}
               </div>
             `;
           } else {
+            const t = entry.tx;
+            const canDel = t.source !== 'sheet_history' && (myProfile?.isAdmin || t.createdByUid === currentUser?.uid);
+            const delBtn = canDel ? `<button type="button" class="history-del-btn" style="margin-top:0;" onclick="deleteTransaction('${t.id}')">刪除</button>` : '';
             const pills = [`<span class="role-pill rp-payer">${escHtml(memberName(t.payer))}付費</span>`];
             if (t.holder !== t.payer) {
               pills.push(`<span class="role-pill rp-holder">掛帳${escHtml(memberName(t.holder))}</span>`);
@@ -2558,7 +2719,7 @@
           <div class="tl-year-group">
             <div class="tl-year-head">
               <span class="tl-year-num">${escHtml(g.year)}</span>
-              <span class="tl-year-count">共 ${g.items.length} 筆</span>
+              <span class="tl-year-count">共 ${g.entries.length} 筆</span>
             </div>
             <div class="hist-list">${cards}</div>
           </div>
