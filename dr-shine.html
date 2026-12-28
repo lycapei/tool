@@ -91,7 +91,7 @@
       height: 20px;
       width: auto;
       display: block;
-      max-width: 175px;
+      max-width: 165px;
       object-fit: contain;
     }
 
@@ -112,6 +112,90 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .view-as-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      color: var(--accent-dark);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 96px;
+      transition: all 0.15s ease;
+    }
+    .view-as-btn span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .view-as-btn.is-other {
+      background: #FBF4EB;
+      border-color: #DFC8AB;
+      color: var(--gold-color);
+    }
+
+    .view-as-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: transparent;
+    }
+    .view-as-backdrop.open { display: block; }
+    .view-as-popover {
+      display: none;
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 56px);
+      right: 14px;
+      width: 204px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(45, 38, 30, 0.16);
+      padding: 6px;
+      z-index: 60;
+      animation: fadeIn 0.14s ease;
+    }
+    .view-as-popover.open { display: block; }
+    .view-as-popover-head {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--secondary-text);
+      padding: 6px 10px 5px;
+      letter-spacing: 0.4px;
+    }
+    .view-as-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--primary-text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .view-as-opt:hover, .view-as-opt:active { background: var(--bg-color); }
+    .view-as-opt.active {
+      background: #FBF4EB;
+      color: var(--gold-color);
+      font-weight: 700;
+    }
+    .view-as-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 4px 6px;
     }
 
     .user-chip-btn {
@@ -303,7 +387,7 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 8px;
-      margin: 18px 2px 12px;
+      margin: 6px 2px 12px;
     }
     .stock-page-title {
       font-size: 18px;
@@ -735,12 +819,23 @@
       </button>
       <img class="header-logo" id="header-logo" src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
       <div class="header-right">
+        <button type="button" class="view-as-btn" id="btn-view-as" style="display:none;" onclick="toggleViewAsMenu(event)" aria-label="切換身份視角">
+          <svg class="ico ico-sm"><use href="#ico-eye"/></svg>
+          <span id="view-as-short">佩</span>
+        </button>
         <button type="button" class="user-chip-btn" id="btn-user-account" style="display:none;" onclick="handleAccountClick()">
           <span class="user-avatar" id="user-avatar">P</span>
           <span id="user-label">登入中</span>
         </button>
       </div>
     </header>
+
+    <!-- 管理員專屬：頂部眼睛下拉切換視角選單 -->
+    <div class="view-as-backdrop" id="view-as-backdrop" onclick="closeViewAsMenu()"></div>
+    <div class="view-as-popover" id="view-as-popover">
+      <div class="view-as-popover-head">切換身份視角</div>
+      <div id="view-as-menu-list"></div>
+    </div>
 
     <main class="scroll-area" id="main-scroll">
       <div class="container">
@@ -777,16 +872,7 @@
         <!-- 主畫面容器 -->
         <div id="app-main" style="display:none;">
 
-          <!-- 管理員專屬：切換視角列 -->
-          <div id="admin-persona-bar" class="admin-bar">
-            <div class="admin-bar-head">
-              <span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-eye"/></svg><span>切換身份視角</span></span>
-              <span id="admin-view-status" style="font-weight:500;">目前檢視：Pei</span>
-            </div>
-            <div class="persona-pills" id="persona-pills"></div>
-          </div>
-
-          <!-- 分頁 1: 剩餘查詢 (Stock - 三區分明防誤用!) -->
+          <!-- 分頁 1: 庫存查詢 (Stock - 三區分明防誤用!) -->
           <div id="stock-tab" class="tab-content active">
             <div class="stock-header-row">
               <span id="stock-subtitle" class="stock-page-title">療程總覽</span>
@@ -1196,6 +1282,9 @@
       document.getElementById('app-main').style.display = mode === 'app' ? 'block' : 'none';
       document.getElementById('bottom-nav').classList.toggle('visible', mode === 'app');
       document.getElementById('btn-user-account').style.display = mode === 'app' ? 'inline-flex' : 'none';
+      const vBtn = document.getElementById('btn-view-as');
+      if (vBtn) vBtn.style.display = (mode === 'app' && myProfile?.isAdmin) ? 'inline-flex' : 'none';
+      if (mode !== 'app') window.closeViewAsMenu?.();
     }
 
     async function handleAuthedUser(user) {
@@ -1321,23 +1410,58 @@
       }, err => logFirestoreError('list', 'transactions', err)));
     }
 
-    // ========= Admin Persona Switcher =========
-    function renderAdminBar() {
-      const bar = document.getElementById('admin-persona-bar');
-      if (!myProfile?.isAdmin) { bar.classList.remove('visible'); return; }
-      bar.classList.add('visible');
-      document.getElementById('admin-view-status').textContent =
-        viewAs === 'ALL' ? '目前檢視：全體 5 人總覽' : `目前檢視：${memberName(viewAs)}`;
-
-      const list = sortedMembers();
-      const pills = list.map(m =>
-        `<button type="button" class="persona-pill ${viewAs===m.memberId?'active':''}" onclick="setViewAs('${m.memberId}')">${escHtml(m.displayName)}</button>`
-      ).join('') + `<button type="button" class="persona-pill ${viewAs==='ALL'?'active':''}" onclick="setViewAs('ALL')">全部總覽</button>`;
-      document.getElementById('persona-pills').innerHTML = pills;
+    // ========= Admin Persona Switcher (Compact Header Eye + Popover) =========
+    function shortEyeLabel(target) {
+      if (target === 'ALL') return '全部';
+      const name = memberName(target);
+      const m = name.match(/[（(]([^）)]+)[）)]/);
+      if (m && m[1]) return m[1].trim();
+      return name;
     }
+
+    function renderAdminBar() {
+      const btn = document.getElementById('btn-view-as');
+      const shortEl = document.getElementById('view-as-short');
+      const listEl = document.getElementById('view-as-menu-list');
+      if (!btn || !listEl) return;
+      if (!myProfile?.isAdmin) {
+        btn.style.display = 'none';
+        closeViewAsMenu();
+        return;
+      }
+      btn.style.display = 'inline-flex';
+      shortEl.textContent = shortEyeLabel(viewAs);
+      btn.classList.toggle('is-other', viewAs !== myProfile.memberId);
+
+      const checkSvg = '<svg class="ico ico-sm"><use href="#ico-check"/></svg>';
+      const list = sortedMembers();
+      listEl.innerHTML = list.map(m => {
+        const active = viewAs === m.memberId;
+        const selfTag = m.memberId === myProfile.memberId ? ' <span style="font-size:11px;color:var(--secondary-text);font-weight:400;">本人</span>' : '';
+        return `<button type="button" class="view-as-opt ${active ? 'active' : ''}" onclick="setViewAs('${m.memberId}')"><span>${escHtml(m.displayName)}${selfTag}</span>${active ? checkSvg : ''}</button>`;
+      }).join('') +
+      `<div class="view-as-divider"></div>` +
+      `<button type="button" class="view-as-opt ${viewAs === 'ALL' ? 'active' : ''}" onclick="setViewAs('ALL')"><span>全部總覽（${list.length} 人）</span>${viewAs === 'ALL' ? checkSvg : ''}</button>`;
+    }
+
+    window.toggleViewAsMenu = function(ev) {
+      if (ev) ev.stopPropagation();
+      if (!myProfile?.isAdmin) return;
+      const pop = document.getElementById('view-as-popover');
+      const bd = document.getElementById('view-as-backdrop');
+      const willOpen = !pop.classList.contains('open');
+      pop.classList.toggle('open', willOpen);
+      bd.classList.toggle('open', willOpen);
+    };
+
+    window.closeViewAsMenu = function() {
+      document.getElementById('view-as-popover')?.classList.remove('open');
+      document.getElementById('view-as-backdrop')?.classList.remove('open');
+    };
 
     window.setViewAs = function(target) {
       viewAs = target;
+      closeViewAsMenu();
       renderAdminBar();
       renderMemberSelectors();
       renderInventory();
