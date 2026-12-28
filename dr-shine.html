@@ -2048,13 +2048,33 @@
       }
     };
 
+    const STOCK_CATEGORY_ORDER = ['美療', '雷射', '微整', '電音波', '育髮', '體雕', '其他'];
+
+    function getItemCategory(itemName) {
+      const rawCat = (catalogMap[itemName]?.category || '').trim();
+      const prefix = String(itemName || '').includes(' - ') ? String(itemName).split(' - ')[0].trim() : '';
+      const cat = rawCat || prefix || '其他';
+      if (cat === '其它') return '其他';
+      return STOCK_CATEGORY_ORDER.includes(cat) ? cat : '其他';
+    }
+
+    function getCategoryRank(itemName) {
+      const idx = STOCK_CATEGORY_ORDER.indexOf(getItemCategory(itemName));
+      return idx === -1 ? STOCK_CATEGORY_ORDER.length : idx;
+    }
+
+    function sortHoldings(arr) {
+      return arr.sort((a, b) =>
+        getCategoryRank(a.itemName) - getCategoryRank(b.itemName)
+        || (catalogMap[a.itemName]?.sortOrder ?? 999) - (catalogMap[b.itemName]?.sortOrder ?? 999)
+        || a.itemName.localeCompare(b.itemName, 'zh-Hant')
+      );
+    }
+
     function renderInventory() {
       const container = document.getElementById('inventory-list');
       const allActive = Object.values(holdingsMap).filter(h => (Number(h.remaining) || 0) > 0);
       const latestPrice = getLatestUnitPriceMap();
-      const sortHoldings = (arr) => arr.sort((a, b) =>
-        (catalogMap[a.itemName]?.sortOrder ?? 999) - (catalogMap[b.itemName]?.sortOrder ?? 999) || a.itemName.localeCompare(b.itemName)
-      );
       const possessiveName = (n) => n.endsWith('）') ? `${n}的` : `${n} 的`;
 
       // Admin ALL overview mode
@@ -2989,11 +3009,11 @@
 
       let own = [], paidOthers = [], heldOthers = [];
       if (myProfile?.isAdmin && viewAs === 'ALL') {
-        own = allActive;
+        own = sortHoldings([...allActive]);
       } else {
-        own = allActive.filter(h => h.holder === me && h.payer === me);
-        paidOthers = allActive.filter(h => h.payer === me && h.holder !== me);
-        heldOthers = allActive.filter(h => h.holder === me && h.payer !== me);
+        own = sortHoldings(allActive.filter(h => h.holder === me && h.payer === me));
+        paidOthers = sortHoldings(allActive.filter(h => h.payer === me && h.holder !== me));
+        heldOthers = sortHoldings(allActive.filter(h => h.holder === me && h.payer !== me));
       }
 
       let html = '<option value="" disabled selected>請選擇要扣除的課程</option>';
