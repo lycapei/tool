@@ -298,6 +298,19 @@
       justify-content: space-between;
       gap: 8px;
     }
+    .stock-header-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 2px 12px;
+    }
+    .stock-page-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-text);
+      letter-spacing: 0.3px;
+    }
 
     /* Item Pill Selector on Price Tab */
     .item-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
@@ -702,8 +715,7 @@
     <header class="app-header">
       <img class="header-logo" src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
       <div class="header-right">
-        <button type="button" class="header-btn inline-ico" id="btn-admin-modal" style="display:none;" onclick="openAdminModal('members')"><svg class="ico ico-sm"><use href="#ico-settings"/></svg><span>管理</span></button>
-        <button type="button" class="user-chip-btn" id="btn-user-account" style="display:none;" onclick="handleSignOutClick()">
+        <button type="button" class="user-chip-btn" id="btn-user-account" style="display:none;" onclick="handleAccountClick()">
           <span class="user-avatar" id="user-avatar">P</span>
           <span id="user-label">登入中</span>
         </button>
@@ -748,7 +760,7 @@
           <!-- 管理員專屬：切換視角列 -->
           <div id="admin-persona-bar" class="admin-bar">
             <div class="admin-bar-head">
-              <span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-eye"/></svg><span>管理員切換身份視角</span></span>
+              <span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-eye"/></svg><span>切換身份視角</span></span>
               <span id="admin-view-status" style="font-weight:500;">目前檢視：Pei</span>
             </div>
             <div class="persona-pills" id="persona-pills"></div>
@@ -756,9 +768,9 @@
 
           <!-- 分頁 1: 剩餘查詢 (Stock - 三區分明防誤用!) -->
           <div id="stock-tab" class="tab-content active">
-            <div class="section-label">
-              <span id="stock-subtitle">我的療程與跨人掛帳明細</span>
-              <span style="font-size:11.5px; color:var(--gold-color);">點項目可看折線圖</span>
+            <div class="stock-header-row">
+              <span id="stock-subtitle" class="stock-page-title">療程總覽</span>
+              <span style="font-size:11.5px; color:var(--gold-color); font-weight:500; white-space:nowrap;">點項目可看折線圖</span>
             </div>
             <div id="inventory-list">
               <div class="empty-state">連線載入中...</div>
@@ -1022,6 +1034,11 @@
         </div>
         <div id="catalog-edit-list"></div>
       </div>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border-color); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <span id="admin-modal-account" style="font-size:12px; color:var(--secondary-text);"></span>
+        <button type="button" class="header-btn" onclick="closeAdminModal(); handleSignOutClick();">登出 / 切換帳號</button>
+      </div>
     </div>
   </div>
 
@@ -1134,6 +1151,14 @@
       window.showMessage("已登出");
     };
 
+    window.handleAccountClick = function() {
+      if (myProfile?.isAdmin) {
+        window.openAdminModal('members');
+        return;
+      }
+      window.handleSignOutClick();
+    };
+
     window.handleSignOutClick = function() {
       if (confirm(`目前登入：${myProfile?.displayName} (${currentUser?.email})\n要登出或切換 Google 帳號嗎？`)) {
         window.signOutApp();
@@ -1151,7 +1176,6 @@
       document.getElementById('app-main').style.display = mode === 'app' ? 'block' : 'none';
       document.getElementById('bottom-nav').classList.toggle('visible', mode === 'app');
       document.getElementById('btn-user-account').style.display = mode === 'app' ? 'inline-flex' : 'none';
-      document.getElementById('btn-admin-modal').style.display = (mode === 'app' && myProfile?.isAdmin) ? 'inline-block' : 'none';
     }
 
     async function handleAuthedUser(user) {
@@ -1283,7 +1307,7 @@
       if (!myProfile?.isAdmin) { bar.classList.remove('visible'); return; }
       bar.classList.add('visible');
       document.getElementById('admin-view-status').textContent =
-        viewAs === 'ALL' ? '目前檢視：全體 5 人總覽' : `目前檢視：${memberName(viewAs)} 視角`;
+        viewAs === 'ALL' ? '目前檢視：全體 5 人總覽' : `目前檢視：${memberName(viewAs)}`;
 
       const list = sortedMembers();
       const pills = list.map(m =>
@@ -1299,7 +1323,7 @@
       renderInventory();
       renderUseHoldingOptions();
       renderHistory();
-      window.showMessage(target === 'ALL' ? '已切換為全體總覽視角' : `已切換為 ${memberName(target)} 的視角`);
+      window.showMessage(target === 'ALL' ? '已切換為全體總覽' : `已切換檢視：${memberName(target)}`);
     };
 
     // ========= Tabs =========
@@ -1343,10 +1367,11 @@
       const sortHoldings = (arr) => arr.sort((a, b) =>
         (catalogMap[a.itemName]?.sortOrder ?? 999) - (catalogMap[b.itemName]?.sortOrder ?? 999) || a.itemName.localeCompare(b.itemName)
       );
+      const possessiveName = (n) => n.endsWith('）') ? `${n}的` : `${n} 的`;
 
       // Admin ALL overview mode
       if (myProfile?.isAdmin && viewAs === 'ALL') {
-        document.getElementById('stock-subtitle').textContent = '全體成員剩餘療程總覽（依診所掛帳名下分組）';
+        document.getElementById('stock-subtitle').textContent = '全體成員療程總覽';
         const list = sortedMembers();
         container.innerHTML = list.map(m => {
           const underM = sortHoldings(allActive.filter(h => h.holder === m.memberId));
@@ -1361,7 +1386,7 @@
                   <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
                     <div class="list-item-left">
                       <span class="title">${escHtml(h.itemName)} ${badge}</span>
-                      <span class="meta">${latestPrice[h.itemName] ? `最近單價 ${fmtMoney(latestPrice[h.itemName])}/堂` : '贈品或無單價'}</span>
+                      <span class="meta">${latestPrice[h.itemName] ? `最近 ${fmtMoney(latestPrice[h.itemName])}/堂 ›` : '尚無單價 ›'}</span>
                     </div>
                     <span class="count">${h.remaining} 堂</span>
                   </div>
@@ -1382,7 +1407,7 @@
 
       // Single member perspective (either own login or admin viewAs)
       const me = activePersonaId();
-      document.getElementById('stock-subtitle').textContent = `${memberName(me)} 的療程與跨人掛帳狀態`;
+      document.getElementById('stock-subtitle').textContent = `${possessiveName(memberName(me))}療程總覽`;
 
       const ownCourses = sortHoldings(allActive.filter(h => h.holder === me && h.payer === me));
       const paidOnOthers = sortHoldings(allActive.filter(h => h.payer === me && h.holder !== me));
@@ -1403,7 +1428,7 @@
                 <div class="list-item" onclick="jumpToPrice('${h.itemName.replace(/'/g,"\\'")}')">
                   <div class="list-item-left">
                     <span class="title">${escHtml(h.itemName)}</span>
-                    <span class="meta">${latestPrice[h.itemName] ? `最近 ${fmtMoney(latestPrice[h.itemName])}/堂 · 點看折線圖 ›` : '點看價格'}</span>
+                    <span class="meta">${latestPrice[h.itemName] ? `最近 ${fmtMoney(latestPrice[h.itemName])}/堂 ›` : '尚無單價 ›'}</span>
                   </div>
                   <span class="count">${h.remaining} 堂</span>
                 </div>
@@ -1412,12 +1437,12 @@
         </div>
       `;
 
-      // Section 2: 我付費，但掛在別人名下
+      // Section 2: 自己課程掛在他人名下
       if (paidOnOthers.length > 0) {
         html += `
           <div class="card card-gold">
             <div class="stock-group-title" style="color:var(--gold-color); border-bottom-color:#E5D1B6;">
-              <span class="inline-ico"><svg class="ico"><use href="#ico-tag"/></svg><span>我付費・掛在別人名下（可用）</span></span>
+              <span class="inline-ico"><svg class="ico"><use href="#ico-tag"/></svg><span>自己課程掛在他人名下 (可用)</span></span>
               <span style="font-size:12px; font-weight:600;">${paidOnOthers.length} 項</span>
             </div>
             ${paidOnOthers.map(h => `
@@ -1933,7 +1958,7 @@
         ).join('') + `</optgroup>`;
       }
       if (paidOthers.length > 0) {
-        html += `<optgroup label="[我付費・掛在別人名下]">` + paidOthers.map(h =>
+        html += `<optgroup label="[自己課程掛在他人名下]">` + paidOthers.map(h =>
           `<option value="${escHtml(h.id)}">${escHtml(h.itemName)}（掛 ${escHtml(memberName(h.holder))} 名下｜剩 ${h.remaining} 堂）</option>`
         ).join('') + `</optgroup>`;
       }
@@ -2135,6 +2160,8 @@
     // ========= 6. 管理員設定 Modal（5 人 Gmail 白名單 + 常態定價表） =========
     window.openAdminModal = function(tab = 'members') {
       if (!myProfile?.isAdmin) return;
+      const accEl = document.getElementById('admin-modal-account');
+      if (accEl) accEl.textContent = `目前登入：${currentUser?.email || ''}`;
       window.switchAdminModalTab(tab);
       document.getElementById('admin-modal').classList.add('open');
     };
