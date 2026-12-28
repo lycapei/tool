@@ -2269,12 +2269,14 @@
         if (!p.item || !p.unitPrice || p.unitPrice <= 0) return;
         if (hideSecret && p.hiddenFromOthers === true) return;
         const ownTx = txById[p.txId];
+        const isMenuRef = p.source === 'menu_ref';
         const payerId = p.payer || ownTx?.payer || '';
         if (!map[p.item]) map[p.item] = [];
         map[p.item].push({
           ...p,
-          payerLabel: payerId ? memberName(payerId) : '群組成員',
-          note: ownTx?.note || `購入單價（${p.qty} ${getItemUnit(p.item)}）`,
+          isMenuRef,
+          payerLabel: isMenuRef ? '活動菜單參考' : (payerId ? memberName(payerId) : '群組成員'),
+          note: ownTx?.note || p.note || `購入單價（${p.qty} ${getItemUnit(p.item)}）`,
           hiddenFromOthers: p.hiddenFromOthers === true,
           isOwn: Boolean(ownTx)
         });
@@ -2526,6 +2528,7 @@
             <div class="price-row-left">
               <div class="price-row-date">
                 <span>${escHtml(r.date)} ｜ ${escHtml(r.payerLabel)} ｜ ${r.qty} ${getItemUnit(selectedPriceItem)}</span>
+                ${r.isMenuRef ? '<span class="pill-tag pill-gold">菜單參考</span>' : ''}
                 ${isMin ? '<span class="pill-tag pill-green">最低</span>' : ''}
                 ${isHidden ? '<span class="pill-tag pill-gold">僅自己看</span>' : ''}
               </div>
