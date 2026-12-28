@@ -276,6 +276,16 @@
       text-align: center;
     }
     .auth-screen.active { display: flex; }
+    .boot-spinner {
+      width: 28px;
+      height: 28px;
+      border: 2.5px solid rgba(154, 123, 79, 0.22);
+      border-top-color: var(--gold-color);
+      border-radius: 50%;
+      animation: bootSpin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes bootSpin { to { transform: rotate(360deg); } }
     .auth-card {
       width: 100%;
       max-width: 380px;
@@ -1021,8 +1031,14 @@
     <main class="scroll-area" id="main-scroll">
       <div class="container">
 
+        <!-- 啟動驗證中畫面（避免重整時閃過登入頁） -->
+        <div id="boot-screen" class="auth-screen active">
+          <div class="boot-spinner" aria-hidden="true"></div>
+          <div style="font-size:13px; color:var(--secondary-text); font-weight:500;">載入中...</div>
+        </div>
+
         <!-- 登入畫面 -->
-        <div id="login-screen" class="auth-screen active">
+        <div id="login-screen" class="auth-screen">
           <div class="auth-card">
             <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMjIwLjgzOSIgaGVpZ2h0PSIyMi43MTQiIHZpZXdCb3g9IjAgMCAyMjAuODM5IDIyLjcxNCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxpbmVhci1ncmFkaWVudCIgeDE9IjEiIHkxPSIxIiB4Mj0iMC4wMzciIHkyPSIxIiBncmFkaWVudFVuaXRzPSJvYmplY3RCb3VuZGluZ0JveCI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzllN2Y1NiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNDMzIiBzdG9wLWNvbG9yPSIjYTc4NTU4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC42NSIgc3RvcC1jb2xvcj0iI2JmOTQ1ZSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuODE4IiBzdG9wLWNvbG9yPSIjYWI4MjUyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2EwNzc0YiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPGcgaWQ9Ikdyb3VwXzg0MyIgZGF0YS1uYW1lPSJHcm91cCA4NDMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xLjE3NCkiPgogICAgPHBhdGggaWQ9IlVuaW9uXzUiIGRhdGEtbmFtZT0iVW5pb24gNSIgZD0iTTY0LjU0NiwyMC42NzFhMjkuNDA4LDI5LjQwOCwwLDAsMCw0LjU4OC0xLjQxNywyLjc1LDIuNzUsMCwwLDEsLjQwOC0uMTY4LDEzLjUsMTMuNSwwLDAsMCw2LjIxNy01Ljg1N2wxLjkyMS44MTVjLS40NjcuODgxLS44ODksMS42MTctMS4yNzIsMi4yMTFxLTIuOTUxLDQuMjIzLTEwLjgzLDYuNDZabTM2LjI2MSwxLjk5MVY4LjgzNkg5Ny4xMzJWMTIuMWExMS42MTYsMTEuNjE2LDAsMCwxLTEuMDU2LDUuMDQ0QTE4Ljg3NCwxOC44NzQsMCwwLDEsOTEuOSwyMi40NzRsLTEuNTgyLTEuNjgyYTE0LjYzMiwxNC42MzIsMCwwLDAsMy45MzktNC44LDEwLjAxLDEwLjAxLDAsMCwwLC43ODktMy44OVYxLjYyOWMtLjAzLS40NzYuMTUyLS43MjcuNTU0LS43NEE2My4yLDYzLjIsMCwwLDAsMTA0LjU3NS4xbC43MTYsMi4xMTJhNjAuMjIxLDYwLjIyMSwwLDAsMS03LjgyMy43NDUuMy4zLDAsMCwwLS4zMzYuMzU3VjYuNzQ2aDguMjZ2Mi4wOWgtMi41VjIyLjY2MlptLTYwLjU2MywwVjE5LjU5MkgzMi42NTl2LTEuOWg3LjU4NlYxNi4yNzdIMzMuOTA3di0xLjhoMy4zMzZjLS4xMTItLjM4NS0uMjQtLjc3My0uMzg1LTEuMTc2YTcuODE4LDcuODE4LDAsMCwxLS4zMS0uODE2SDMzLjA0MXYtMS45aDcuM1Y5LjI2NkgzNHYtMS44aDYuMzM3VjYuMUgzMy44NThhLjI0LjI0LDAsMCwxLS4yMzktLjI2M1YuOTgxYS4yMS4yMSwwLDAsMSwuMjM5LS4yMzZINDkuMDgxYy4xNzQsMCwuMjYxLjA3OS4yNjEuMjM2VjUuODM1Yy0uMDE1LjE3NS0uMS4yNjMtLjI2MS4yNjNINDIuMzMyVjcuNDY1aDYuNDgzdjEuOEg0Mi4zMzJ2MS4zMmg3LjUzOXYxLjlINDUuOTU5cS0uMjg4LDEuMDU2LS41MDUsMS45OTJoMy41NTR2MS44SDQyLjIzOXYxLjQxNkg1MC4xNnYxLjlINDIuMjM5djMuMDY5Wm0tLjkzNi04LjE4Nmg0LjA4MWMuMTc4LS41NDIuMzQ1LTEuMTEyLjUwNS0xLjdhMi40NTMsMi40NTMsMCwwLDEsLjA0OC0uMjg4SDM4LjYzNVEzOC42NTksMTIuNiwzOS4zMDgsMTQuNDc1Wm01LjQyNi05Ljk4OWgyLjUyYy4wNjMtLjAxNC4xLS4wNDYuMS0uMDkxVjIuNDI1YzAtLjA1LS4wMzItLjA3My0uMS0uMDczaC0yLjUyWm0tNC41MTYsMEg0Mi43NFYyLjM1Mkg0MC4yMThaTTM1LjYxLDIuNDI1VjQuMzk1Yy0uMDE2LjA0NS4wMDguMDc3LjA3MS4wOTFoMi41NDZWMi4zNTJIMzUuNjgyQzM1LjYxOCwyLjM1MiwzNS41OTQsMi4zNzUsMzUuNjEsMi40MjVaTTAsMjAuNzRhOS43NjMsOS43NjMsMCwwLDAsMy41My0xLjA1Niw2LjIxMSw2LjIxMSwwLDAsMCwxLjktMS43MjdRNi44LDE2LjAzNCw2Ljg2NywxMS42MTh2LS4zODRILjQ4VjkuMTQ1aDkuN1YuMDdoMi4xODNWOS4xNDVoOS42NTF2Mi4wODloLTYuNzJ2Ny43NTRhMS4zODYsMS4zODYsMCwwLDAsLjMzNC44NjYsMS40MTYsMS40MTYsMCwwLDAsLjg0Mi4zMzRoMi44OGExLDEsMCwwLDAsLjYyNC0uMjQxYy4xOTMtLjEyNS4zMzctMS41NjEuNDM0LTQuM2wyLjA2NS4zMTZxLS4yNjgsNC45NjctLjcyMiw1LjQ3NGEyLjExOCwyLjExOCwwLDAsMS0xLjQ4OS44MzhIMTUuMjk1YTIuNDE1LDIuNDE1LDAsMCwxLTEuNDg3LS43MTgsMi4wMiwyLjAyLDAsMCwxLS42LTEuMzk0VjExLjIzNEg4Ljk1NXYuMzg0QTE1LjY1OCwxNS42NTgsMCwwLDEsNy40LDE4Ljc1LDcuNzA3LDcuNzA3LDAsMCwxLDUuMjM1LDIxLjFhMTIuNDIsMTIuNDIsMCwwLDEtMy45NiwxLjUzN1ptMjcuNDI1LDEuMTMyYTIwLjAyOCwyMC4wMjgsMCwwLDAsMy4wMjMtOS4ybDIuMDY2LjIxN2EyMy4zMywyMy4zMywwLDAsMS0zLjA0OSw5LjdabTU1LjIwNy0uNzQ3YTMxLjc4MSwzMS43ODEsMCwwLDAsMS45LTEwLjY2VjEuNzI2Yy0uMDMyLS40NzcuMTI1LS43MjYuNDgtLjc0NUE0Ny4yLDQ3LjIsMCwwLDAsOTMuMDI4LjFsLjc2NywyLjA4OUE1NS4zNDgsNTUuMzQ4LDAsMCwxLDg2LjgzNSwzYy0uMjI3LDAtLjMyOS4xMjEtLjMxMy4zNjJWNS40aDYuMjlhLjU4My41ODMsMCwwLDEsLjY3LjY0OHY3LjNhLjU5NC41OTQsMCwwLDEtLjY3LjY3M0g4Ni4zNTVhMzUuNCwzNS40LDAsMCwxLTEuNzgsOC4xNTdabTMuODktMTAuNjZjLS4wMTYuNS0uMDMzLjk4Ni0uMDQ4LDEuNDY3aDQuNzA1YS4xOTMuMTkzLDAsMCwwLC4yMTYtLjIxN1Y3LjY4MmMwLS4xMy0uMDczLS4xOTUtLjIxNi0uMTk1SDg2LjUyMlpNNTUuNSwyMS45OTFWMTQuNDc1YS41NjYuNTY2LDAsMCwxLC42MjYtLjYyNWg2Ljc3cS42NDUuMDI3LjY0Ni42MjV2NS45NzlhLjU5Mi41OTIsMCwwLDEtLjY3LjY3MUg1Ny40ODd2Ljg2NlptMS45OTEtNS45MzJWMTkuMjNoMy42NTNjLjI3MS0uMDE3LjQwNy0uMTUyLjQwNy0uNDA3VjE2LjA1OWEuMy4zLDAsMCwwLS4zMzctLjMxSDU3LjhBLjI3OC4yNzgsMCwwLDAsNTcuNDg3LDE2LjA1OVptMTUxLjAzNiw1LjY2Vi45OTNoMTEuNjU1VjQuMTYxSDIxMy4xVjkuNDg2SDIyMC40djMuMTY3SDIxMy4xdjUuODA5aDcuNzQzVjIxLjcyWm0tNy4xNjYsMEwxOTIuMjU1LDguMlYyMS43MmgtMy43NDJWLjk5M2g0czguNTU1LDEyLjYzMiw5LjE1NywxMy41MTlWLjk5M2gzLjczOFYyMS43MlptLTIwLjUyNiwwVi45OTNoNC41NzZWMjEuNzJabS03LjY4OCwwVjEyLjQzNWgtOC4wOTRWMjEuNzJoLTQuNTc2Vi45OTNoNC41NzZWOS4yNjVoOC4wOTRWLjk5M2g0LjU3N1YyMS43MlptLTI5LjEtLjY3OC0uMTM4LS4wMjlWMTcuMjgzbC4yNDMuMWExNi44ODgsMTYuODg4LDAsMCwwLDMuMzQ3LDEuMTQ3LDEyLjI2NCwxMi4yNjQsMCwwLDAsMi4wMzUuMTg2QTMuNTA5LDMuNTA5LDAsMCwwLDE1MS45NDksMThhMi4yLDIuMiwwLDAsMCwuNzc4LTEuNywyLjM1OCwyLjM1OCwwLDAsMC0uNDI1LTEuMzcyLDcuNDY0LDcuNDY0LDAsMCwwLTIuMjI1LTEuNjE0bC0xLjMxMi0uNzI0YTEyLjYsMTIuNiwwLDAsMS0zLjg1OS0yLjkzOSw1LjEwOCw1LjEwOCwwLDAsMS0xLjA0NS0zLjE3NUE1LjEzLDUuMTMsMCwwLDEsMTQ1LjYsMi42LDcuMDIyLDcuMDIyLDAsMCwxLDE1MC41NDYuOTkzYTI0LjM3MywyNC4zNzMsMCwwLDEsNS4zMzkuNjc4bC4xMzUuMDI5VjUuMTYybC0uMjM2LS4wODRhMTQuODA5LDE0LjgwOSwwLDAsMC00LjcxNy0xLjA4NiwzLjI1LDMuMjUsMCwwLDAtMi4xMTMuNiwxLjc0NywxLjc0NywwLDAsMC0uNywxLjQsMS44NjgsMS44NjgsMCwwLDAsLjQxOSwxLjE3Miw4LjE1Nyw4LjE1NywwLDAsMCwyLjIxNywxLjU2OWwxLjQwNS43NzJhMTIuNTM5LDEyLjUzOSwwLDAsMSw0LjE3MSwzLjE4NCw1LjY4Nyw1LjY4NywwLDAsMS0uOTc1LDcuM2MtMS4yNDIsMS4xNTItMy4yMzQsMS43MzgtNS45MTYsMS43MzhBMjYuOTEyLDI2LjkxMiwwLDAsMSwxNDQuMDQ2LDIxLjA0MlptNy45MTktLjI3NWE1LjA5MSw1LjA5MSwwLDAsMCwzLjc3OC0xLjk3MmMtLjIyLjExNS0uNjYyLS4zOTMtLjY2Mi0uMzkzQzE1NC42ODYsMTkuNjYxLDE1MS45NjUsMjAuNzY2LDE1MS45NjUsMjAuNzY2Wk0xNDQuNzE4LDQuOTQ0czEuODctMi4yNjcsMy4xOTEtMi4yNjdjMCwwLS4zNTQtLjU3MS0uMTc0LS43NDdBNS4xLDUuMSwwLDAsMCwxNDQuNzE4LDQuOTQ0Wk0xMzcuNzYyLDE5LjUxYTIuMjA3LDIuMjA3LDAsMSwxLDIuMjA2LDIuMjFBMi4yMDUsMi4yMDUsMCwwLDEsMTM3Ljc2MiwxOS41MVptLjUzMi40NTlzLjM4NS0xLjIyMiwxLjM4NS0xLjM4M2MwLDAtLjUwNi0uMzgxLS41MDYtLjcwNkEyLjQ1MywyLjQ1MywwLDAsMCwxMzguMjk0LDE5Ljk2OVptLTQuMDg0LDEuNTc1LTMuNjk0LTguNjI1aC0xLjcwOHY4LjYyNWgtMS44MlYxLjE2OWgzLjlhMy4xLDMuMSwwLDAsMSwzLDEuNTM1LDcuMjcxLDcuMjcxLDAsMCwxLC44MywzLjUxNSw5LjA4Myw5LjA4MywwLDAsMS0uMjk0LDIuMjg1LDcuMjM0LDcuMjM0LDAsMCwxLS44MywyLjAwOUE0LjY3Miw0LjY3MiwwLDAsMSwxMzIuMTI3LDEybDQuMyw5LjU0N1ptLTUuNC0xMC43ODJoLjU5MmEyLjgyNywyLjgyNywwLDAsMCwyLjc0OC0xLjMzNiw2LjEyOSw2LjEyOSwwLDAsMCwuNzE1LTIuOTMsNC43MjksNC43MjksMCwwLDAtLjI2NS0xLjY2MSwyLjMzOCwyLjMzOCwwLDAsMC0uODMxLTEuMTExLDMuMiwzLjIsMCwwLDAtMS44MDctLjRoLTEuMTUyWk0xMTMuNjI5LDIxLjU0NFYxLjE2OWg0LjI5MWE1LjUxNiw1LjUxNiwwLDAsMSwzLjc2OSwxLjEzN0E3LjUsNy41LDAsMCwxLDEyMy43LDUuNjIyYTE2Ljc2NiwxNi43NjYsMCwwLDEsLjcyOCw1LjI1MywxOS45ODMsMTkuOTgzLDAsMCwxLS42NjksNS4zMjcsOS4xMzIsOS4xMzIsMCwwLDEtMi4wMjksMy44ODEsNC45MjEsNC45MjEsMCwwLDEtMy43ODksMS40NjFabTEuODE4LTIuMTU4SDExNy44YTMuNzQzLDMuNzQzLDAsMCwwLDIuNzUxLS45MTQsNi4zMTIsNi4zMTIsMCwwLDAsMS40MjktMi45LDE3LjU5MywxNy41OTMsMCwwLDAsLjUxOC00LjQyMSwxNi4xMDksMTYuMTA5LDAsMCwwLS40NDYtMy45MTcsNi4zODQsNi4zODQsMCwwLDAtMS40NDQtMi44NDFxLTEtMS4wNjUtMy42NDgtMS4wNjdoLTEuNTE1Wk02NC44ODIsMTUuMjY3YTIyLjAxMywyMi4wMTMsMCwwLDAsNC44NzUtMi4yMzIsMjMuMzQyLDIzLjM0MiwwLDAsMCw0LjItNC4wOGwxLjYzMiwxLjNBMTkuMjg4LDE5LjI4OCwwLDAsMSw2NS43LDE3LjIzNVptLTguOTA1LTIuNzgydi0xLjlINjMuMDF2MS45Wm04Ljc4NS0yLjU3MUExNS4xMjQsMTUuMTI0LDAsMCwwLDY4LjIsOC4yNTdhMTUuOCwxNS44LDAsMCwwLDIuOTUyLTIuOTQ5TDcyLjgsNi41NTFhMTQuNDMsMTQuNDMsMCwwLDEtNy4xNzQsNS4zMDhaTTI3LjQ3Myw4LjA5bDEuMjQ3LTEuNjgyYTIxLjA0OCwyMS4wNDgsMCwwLDEsMy42MjUsMi43ODdMMzEsMTAuODI3QTIzLjQsMjMuNCwwLDAsMCwyNy40NzMsOC4wOVptMjguNSwxLjAzMnYtMS45SDYzLjAxdjEuOVpNMi4wMTgsMi43NTlsMS43MjctMS4yQTI4Ljk1NSwyOC45NTUsMCwwLDEsNy4yNSw3LjAxMUw1LjQyNSw4LjA5QTMxLjc0NiwzMS43NDYsMCwwLDAsMi4wMTgsMi43NTlaTTE1LjI3MSw2LjkzNWEzMi42OTQsMzIuNjk0LDAsMCwwLDMuMjY0LTUuNTE5bDEuODQ3LDEuMDA5QTMwLjM2OCwzMC4zNjgsMCwwLDEsMTcuMDcsOC4wNDRaTTY0LjA0NCw1LjlhMjYuMjI5LDI2LjIyOSwwLDAsMCwzLjY5NC0yLjYxN0EyMC4xNDIsMjAuMTQyLDAsMCwwLDcwLjQ3NSwwbDEuNTg2Ljc0NWE0LjM2LDQuMzYsMCwwLDEtLjI4OS4zODVBMjIuNTU1LDIyLjU1NSwwLDAsMCw3Ny41Niw1LjU3TDc2LjIzOSw3LjIyM2EyMC4wNzMsMjAuMDczLDAsMCwxLTUuNTQ3LTQuNTg1LDI4LjA0MywyOC4wNDMsMCwwLDEtMS45MjEsMi4yODQsMjEuNDgzLDIxLjQ4MywwLDAsMS0zLjI0MiwyLjVaTTU1LjExMSw1Ljc2VjMuODY2SDYzLjc4VjUuNzZaTTI3LjY2NCwxLjgyNGwxLjMtMS42NThBMjEuMjM4LDIxLjIzOCwwLDAsMSwzMi42MzUsMy4xOUwzMS4yNDIsNC43OEEyNS4wNDMsMjUuMDQzLDAsMCwwLDI3LjY2NCwxLjgyNFptMjguNi42NzJWLjZINjMuMVYyLjVaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxLjE3NCkiIGZpbGw9InVybCgjbGluZWFyLWdyYWRpZW50KSIvPgogIDwvZz4KPC9zdmc+Cg==" alt="Dr. Shine" style="height:26px; margin-bottom:14px;">
             <div style="font-size:17px; font-weight:700; margin-bottom:8px;">療程紀錄與歷史比價本</div>
@@ -1474,6 +1490,9 @@
     }
 
     function showScreen(mode) {
+      if (window._bootTimer) { clearTimeout(window._bootTimer); window._bootTimer = null; }
+      const bootEl = document.getElementById('boot-screen');
+      if (bootEl) bootEl.classList.toggle('active', mode === 'boot');
       document.getElementById('login-screen').classList.toggle('active', mode === 'login');
       document.getElementById('denied-screen').classList.toggle('active', mode === 'denied');
       document.getElementById('app-main').style.display = mode === 'app' ? 'block' : 'none';
@@ -1492,11 +1511,13 @@
       const isAdmin = user.emailVerified && emailLower === ADMIN_EMAIL;
 
       let emailData = null;
-      try {
-        const snap = await getDoc(doc(db, 'memberEmails', emailLower));
-        if (snap.exists()) emailData = snap.data();
-      } catch (e) {
-        logFirestoreError('get', `memberEmails/${emailLower}`, e);
+      if (!isAdmin) {
+        try {
+          const snap = await getDoc(doc(db, 'memberEmails', emailLower));
+          if (snap.exists()) emailData = snap.data();
+        } catch (e) {
+          logFirestoreError('get', `memberEmails/${emailLower}`, e);
+        }
       }
 
       if (!isAdmin && (!emailData || emailData.active !== true)) {
@@ -2912,6 +2933,13 @@
       auth = getAuth(app);
       db = getFirestore(app);
       getRedirectResult(auth).catch(e => console.error("Redirect auth error:", e));
+
+      // 防止網路異常時無限停留在載入畫面
+      window._bootTimer = setTimeout(() => {
+        if (document.getElementById('boot-screen')?.classList.contains('active')) {
+          showScreen('login');
+        }
+      }, 10000);
 
       onAuthStateChanged(auth, (user) => {
         if (user) {
