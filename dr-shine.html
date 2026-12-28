@@ -505,6 +505,148 @@
       border-color: #D4A373;
       color: #8C5522;
     }
+    .entry-mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #F1ECE3;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+    .entry-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--secondary-text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .entry-mode-btn.active {
+      background: #FFFFFF;
+      color: var(--accent-dark);
+      box-shadow: 0 1px 4px rgba(45, 40, 34, 0.08);
+    }
+    .entry-mode-btn.active.gift-active {
+      background: #E9EDC9;
+      color: #384B25;
+    }
+    .info-callout.sage {
+      background: #F4F7E6;
+      border: 1px solid #CCD5AE;
+      color: #384B25;
+    }
+    .role-pill.rp-gift { background: #E9EDC9; color: #384B25; }
+
+    /* Google Flights style Low / Typical / High price gauge */
+    .gauge-item {
+      padding: 10px 0 14px;
+      border-bottom: 1px dashed #EAE2D4;
+    }
+    .gauge-item:last-child { border-bottom: none; padding-bottom: 4px; }
+    .gauge-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .gauge-name { font-size: 13.5px; font-weight: 700; color: var(--primary-text); }
+    .gauge-qty { font-size: 12px; font-weight: 600; color: var(--secondary-text); margin-left: 4px; }
+    .gauge-price { font-size: 15.5px; font-weight: 800; color: var(--primary-text); white-space: nowrap; }
+    .gauge-price span { font-size: 11px; font-weight: 500; color: var(--secondary-text); }
+    .gauge-verdict {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .verdict-pill .vdot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+    .verdict-pill.v-low { background: #E9EDC9; color: #384B25; }
+    .verdict-pill.v-low .vdot { background: #6D8B4C; }
+    .verdict-pill.v-mid { background: #FAEDCD; color: #8C5522; }
+    .verdict-pill.v-mid .vdot { background: #D4A373; }
+    .verdict-pill.v-high { background: #FBE9E8; color: #9E3D3A; }
+    .verdict-pill.v-high .vdot { background: #C96A67; }
+    .verdict-pill.v-new { background: #F1ECE3; color: var(--accent-dark); }
+    .verdict-pill.v-new .vdot { background: #9A7B4F; }
+    .verdict-desc { font-size: 11px; color: var(--secondary-text); }
+    .gf-wrap { position: relative; padding-top: 25px; padding-bottom: 2px; }
+    .gf-pointer {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 3;
+    }
+    .gf-bubble {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      line-height: 1.35;
+      box-shadow: 0 2px 5px rgba(45, 40, 34, 0.14);
+    }
+    .gf-bubble.low { background: #6D8B4C; }
+    .gf-bubble.mid { background: #B87B4B; }
+    .gf-bubble.high { background: #C96A67; }
+    .gf-arrow { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; margin-top: -1px; }
+    .gf-arrow.low { border-top: 5px solid #6D8B4C; }
+    .gf-arrow.mid { border-top: 5px solid #B87B4B; }
+    .gf-arrow.high { border-top: 5px solid #C96A67; }
+    .gf-bar-track { position: relative; display: flex; height: 8px; border-radius: 999px; gap: 3px; align-items: center; }
+    .gf-seg { height: 8px; border-radius: 999px; }
+    .gf-seg.s-low { flex: 28; background: #A5BE7E; }
+    .gf-seg.s-mid { flex: 44; background: #E3BA86; }
+    .gf-seg.s-high { flex: 28; background: #DF8A86; }
+    .gf-thumb {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #6D8B4C;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      z-index: 4;
+    }
+    .gf-thumb.low { border-color: #6D8B4C; }
+    .gf-thumb.mid { border-color: #B87B4B; }
+    .gf-thumb.high { border-color: #C96A67; }
+    .gf-ticks { position: relative; height: 28px; margin-top: 5px; font-size: 10.5px; color: var(--secondary-text); }
+    .gf-tick-edge-l { position: absolute; left: 0; top: 0; color: #384B25; font-weight: 600; }
+    .gf-tick-edge-r { position: absolute; right: 0; top: 0; color: #9E3D3A; font-weight: 600; }
+    .gf-tick-mark { position: absolute; top: 0; transform: translateX(-50%); text-align: center; line-height: 1.25; }
+    .gf-tick-mark strong { display: block; font-size: 10.5px; color: var(--primary-text); font-weight: 700; }
+    .gf-tick-mark span { display: block; font-size: 9.5px; color: var(--muted-text); }
+    .free-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px dashed #EAE2D4;
+    }
+    .free-row:last-child { border-bottom: none; padding-bottom: 2px; }
     .price-back-row {
       margin: 2px 0 10px;
     }
@@ -1238,22 +1380,27 @@
           <!-- 分頁 3: 買進試算與入帳 (In - 支援 A 付錢掛在 B 名下!) -->
           <div id="in-tab" class="tab-content">
             <div class="card">
-              <div class="section-label">
-                <span>買前即時攤提試算 ＋ 跨人掛帳紀錄</span>
+              <div class="entry-mode-bar" role="tablist" aria-label="入帳類型">
+                <button type="button" id="entry-mode-buy" class="entry-mode-btn active" onclick="setBuyEntryMode('buy')">一般購買</button>
+                <button type="button" id="entry-mode-gift" class="entry-mode-btn" onclick="setBuyEntryMode('gift')">贈品 / 抽獎</button>
+              </div>
+
+              <div id="buy-gift-notice" class="info-callout sage" style="display:none; margin-bottom:12px;">
+                抽獎、扭蛋或生日禮等免費項目：<strong>金額固定 $0</strong>，只會加進庫存與紀錄，<strong>不計入累計消費與查價歷史</strong>。
               </div>
 
               <div class="form-group">
-                <label>購買日期</label>
+                <label id="buy-date-label">購買日期</label>
                 <input type="date" id="buy-date" class="form-control">
               </div>
 
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
-                <div>
+              <div id="buy-people-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+                <div id="buy-payer-col">
                   <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;"><span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-wallet"/></svg><span>付款人（誰出錢）</span></span></label>
                   <select id="buy-payer" class="form-control" onchange="updateBuyCrossNotice()"></select>
                 </div>
                 <div>
-                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;"><span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-tag"/></svg><span>掛帳人（診所記誰名下）</span></span></label>
+                  <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;"><span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-tag"/></svg><span id="buy-holder-label">掛帳人（診所記誰名下）</span></span></label>
                   <select id="buy-holder" class="form-control" onchange="updateBuyCrossNotice()"></select>
                 </div>
               </div>
@@ -1326,7 +1473,7 @@
 
               <div id="buy-cart-list" style="margin-top:12px;"></div>
 
-              <div style="display:flex; gap:10px; margin-top:14px;">
+              <div id="buy-money-wrap" style="display:flex; gap:10px; margin-top:14px;">
                 <div style="flex:1;">
                   <label style="font-size:12px; color:var(--secondary-text); display:block; margin-bottom:5px; font-weight:600;">套組活動價（折前）</label>
                   <input type="number" id="buy-gross" class="form-control" placeholder="輸入金額" min="0" oninput="renderBuyPreview()">
@@ -1537,6 +1684,7 @@
     let priceLogsList = [];   // [{ id, txId, date, item, unitPrice, listPrice, qty, source, timestamp }]
 
     let buyCart = [];
+    let buyEntryMode = "buy";   // 'buy' | 'gift'
     let buyInputMode = "select"; // 'select' | 'custom'
     let selectedPriceItem = "美療 - AB酸";
     let priceRange = "all";
@@ -2295,10 +2443,65 @@
       window.updateBuyCrossNotice();
     }
 
+    window.setBuyEntryMode = function(mode) {
+      buyEntryMode = mode === 'gift' ? 'gift' : 'buy';
+      const isGift = buyEntryMode === 'gift';
+
+      const bBuy = document.getElementById('entry-mode-buy');
+      const bGift = document.getElementById('entry-mode-gift');
+      if (bBuy) bBuy.classList.toggle('active', !isGift);
+      if (bGift) {
+        bGift.classList.toggle('active', isGift);
+        bGift.classList.toggle('gift-active', isGift);
+      }
+
+      const giftNotice = document.getElementById('buy-gift-notice');
+      if (giftNotice) giftNotice.style.display = isGift ? 'block' : 'none';
+
+      const dateLabel = document.getElementById('buy-date-label');
+      if (dateLabel) dateLabel.textContent = isGift ? '獲得日期' : '購買日期';
+
+      const peopleGrid = document.getElementById('buy-people-grid');
+      const payerCol = document.getElementById('buy-payer-col');
+      const holderLabel = document.getElementById('buy-holder-label');
+      if (peopleGrid) peopleGrid.style.gridTemplateColumns = isGift ? '1fr' : '1fr 1fr';
+      if (payerCol) payerCol.style.display = isGift ? 'none' : 'block';
+      if (holderLabel) holderLabel.textContent = isGift ? '歸屬人（記在誰名下）' : '掛帳人（診所記誰名下）';
+
+      const noteEl = document.getElementById('buy-note');
+      if (noteEl) noteEl.placeholder = isGift ? '例：[2026週年慶] 扭蛋抽中 / 生日禮' : '例：[2027母親節] 粉刺套組 / 滿萬券折$1,000';
+
+      const moneyWrap = document.getElementById('buy-money-wrap');
+      if (moneyWrap) moneyWrap.style.display = isGift ? 'none' : 'flex';
+
+      const customListEl = document.getElementById('buy-custom-list');
+      if (customListEl) customListEl.style.display = isGift ? 'none' : 'block';
+
+      const buyPriv = document.getElementById('buy-admin-privacy');
+      if (buyPriv) buyPriv.style.display = (!isGift && myProfile?.isAdmin) ? 'block' : 'none';
+
+      const submitBtn = document.getElementById('btn-buy');
+      if (submitBtn && !submitBtn.disabled) submitBtn.textContent = isGift ? '確認入庫（$0 不計比價）' : '確認紀錄購買';
+
+      window.updateBuyCrossNotice();
+      renderBuyCart();
+      window.renderBuyPreview();
+    };
+
     window.updateBuyCrossNotice = function() {
       const p = document.getElementById('buy-payer').value;
       const h = document.getElementById('buy-holder').value;
       const box = document.getElementById('buy-cross-notice');
+      if (buyEntryMode === 'gift') {
+        if (!myProfile?.isAdmin && h !== myProfile?.memberId) {
+          box.className = 'info-callout warn';
+          box.style.display = 'block';
+          box.innerHTML = `<span class="inline-ico"><svg class="ico ico-sm"><use href="#ico-alert"/></svg><span>贈品／抽獎歸屬人必須是本人（${escHtml(memberName(myProfile.memberId))}）</span></span>`;
+        } else {
+          box.style.display = 'none';
+        }
+        return;
+      }
       if (!myProfile?.isAdmin && p !== myProfile?.memberId && h !== myProfile?.memberId) {
         box.className = 'info-callout warn';
         box.style.display = 'block';
@@ -2464,31 +2667,44 @@
 
     function renderBuyCart() {
       const el = document.getElementById('buy-cart-list');
+      const isGift = buyEntryMode === 'gift';
       if (buyCart.length === 0) {
-        el.innerHTML = '<div style="text-align:center; color:var(--muted-text); font-size:13px; padding:10px 0;">尚未加入套組明細</div>';
+        el.innerHTML = `<div style="text-align:center; color:var(--muted-text); font-size:13px; padding:10px 0;">${isGift ? '尚未加入贈品／抽獎項目' : '尚未加入套組明細'}</div>`;
         return;
       }
       el.innerHTML = buyCart.map((c, idx) => {
         const setHint = (c.perSet > 1 && c.sets) ? `<span style="font-size:11.5px; color:var(--secondary-text); font-weight:500; margin-left:4px;">(${c.sets}套×${c.perSet}堂)</span>` : '';
+        const modeRow = isGift
+          ? `<div style="font-size:11.5px; color:#384B25; font-weight:600; margin-top:4px;">贈品 / 抽獎 $0 · 入庫存、不計查價</div>`
+          : `<div class="mode-pills">
+              <span style="font-size:11.5px; color:var(--secondary-text);">攤提：</span>
+              <button type="button" class="mode-btn ${c.mode==='ratio'?'active':''}" onclick="setCartMode(${idx},'ratio')">依定價比例</button>
+              <button type="button" class="mode-btn ${c.mode==='free'?'active':''}" onclick="setCartMode(${idx},'free')">贈品/抽獎 $0</button>
+              <button type="button" class="mode-btn ${c.mode==='fixed'?'active':''}" onclick="setCartMode(${idx},'fixed')">指定單價</button>
+              ${c.mode==='fixed' ? `<input type="number" class="fixed-input" value="${c.fixedPrice}" oninput="setCartFixed(${idx}, this.value)">` : ''}
+            </div>`;
         return `
         <div class="cart-card">
           <div class="cart-top">
             <div><span class="cart-name">${escHtml(c.item)}</span><span class="cart-qty">× ${c.qty} 堂</span>${setHint}</div>
             <span class="cart-del" onclick="removeBuyItem(${idx})" aria-label="移除"><svg class="ico ico-sm"><use href="#ico-x"/></svg></span>
           </div>
-          <div class="mode-pills">
-            <span style="font-size:11.5px; color:var(--secondary-text);">攤提：</span>
-            <button type="button" class="mode-btn ${c.mode==='ratio'?'active':''}" onclick="setCartMode(${idx},'ratio')">依定價比例</button>
-            <button type="button" class="mode-btn ${c.mode==='free'?'active':''}" onclick="setCartMode(${idx},'free')">贈品 $0</button>
-            <button type="button" class="mode-btn ${c.mode==='fixed'?'active':''}" onclick="setCartMode(${idx},'fixed')">指定單價</button>
-            ${c.mode==='fixed' ? `<input type="number" class="fixed-input" value="${c.fixedPrice}" oninput="setCartFixed(${idx}, this.value)">` : ''}
-          </div>
+          ${modeRow}
         </div>
       `;
       }).join('');
     }
 
     function computeAllocation() {
+      if (buyEntryMode === 'gift') {
+        const results = buyCart.map(c => ({
+          ...c,
+          mode: 'free',
+          unitPrice: 0,
+          listPrice: c.customListPrice ?? catalogMap[c.item]?.listPrice ?? 0
+        }));
+        return { gross: 0, discount: 0, net: 0, results };
+      }
       const gross = parseInt(document.getElementById('buy-gross').value) || 0;
       const discount = parseInt(document.getElementById('buy-discount').value) || 0;
       const net = Math.max(0, gross - discount);
@@ -2510,13 +2726,82 @@
       return { gross, discount, net, results };
     }
 
+    function computeGaugeData(unitPrice, histPrices, listPrice) {
+      const valid = (histPrices || []).filter(p => Number.isFinite(p) && p > 0);
+      if (valid.length === 0) return null;
+
+      const minH = Math.min(...valid);
+      const maxH = Math.max(...valid);
+      const singlePoint = minH === maxH;
+      const lowTick = minH;
+      const lowLabel = singlePoint ? '歷史紀錄' : '歷史最低';
+      const highTick = singlePoint
+        ? ((listPrice && listPrice > minH) ? listPrice : Math.round(minH * 1.25))
+        : maxH;
+      const highLabel = singlePoint
+        ? ((listPrice && listPrice > minH) ? '常態原價' : '偏高參考')
+        : '歷史最高';
+
+      const span = Math.max(1, highTick - lowTick);
+      let pct, zone, pillText;
+      if (unitPrice <= lowTick) {
+        zone = 'low';
+        const diff = lowTick - unitPrice;
+        pillText = diff === 0
+          ? '追平歷史最低'
+          : `目前偏低 · 破最低省 ${fmtMoney(diff)}`;
+        const ratio = Math.min(1, diff / Math.max(span * 0.65, lowTick * 0.25, 100));
+        pct = diff === 0 ? 27 : Math.max(10, 27 - ratio * 17);
+      } else if (unitPrice <= highTick) {
+        zone = 'mid';
+        pillText = singlePoint ? '一般行情 · 高於前次紀錄' : '一般行情 · 歷史區間內';
+        pct = 28 + ((unitPrice - lowTick) / span) * 44;
+      } else {
+        zone = 'high';
+        const diff = unitPrice - highTick;
+        pillText = `目前偏高 · 比${highLabel.replace('歷史', '')}貴 ${fmtMoney(diff)}`;
+        const ratio = Math.min(1, diff / Math.max(span * 0.65, highTick * 0.25, 100));
+        pct = Math.min(90, 73 + ratio * 17);
+      }
+      return {
+        pct: Math.max(10, Math.min(90, pct)).toFixed(1),
+        zone,
+        pillText,
+        lowTick,
+        lowLabel,
+        highTick,
+        highLabel
+      };
+    }
+
     window.renderBuyPreview = function() {
       const wrap = document.getElementById('buy-calc-preview');
+      const isGift = buyEntryMode === 'gift';
       if (buyCart.length === 0) {
-        wrap.innerHTML = '<div style="font-size:13px; color:var(--secondary-text); text-align:center;">加入療程明細與金額後，會即時算出單堂價與歷史比價</div>';
+        wrap.innerHTML = `<div style="font-size:13px; color:var(--secondary-text); text-align:center;">${isGift ? '加入贈品／抽獎項目後，將直接以 $0 入庫（不計入查價）' : '加入療程明細與金額後，會即時算出單堂價與歷史高低區間'}</div>`;
         return;
       }
       const { net, results } = computeAllocation();
+
+      if (isGift) {
+        wrap.innerHTML = `
+          <div class="calc-preview-title">
+            <span>贈品 / 抽獎入庫預覽（$0）</span>
+            <span class="pill-tag pill-green">不計入查價</span>
+          </div>
+          ${results.map(r => `
+            <div class="free-row">
+              <div>
+                <span class="gauge-name">${escHtml(r.item)}</span>
+                <span class="gauge-qty">× ${r.qty} 堂</span>
+              </div>
+              <div class="gauge-price" style="font-size:14px; color:#384B25;">$0<span>/堂</span></div>
+            </div>
+          `).join('')}
+        `;
+        return;
+      }
+
       const totalList = results.reduce((s, r) => s + (r.mode === 'free' ? 0 : r.listPrice * r.qty), 0);
       const overallDisc = totalList > 0 ? fmtDisc(net, totalList) : '';
       const priceMap = buildPriceMap();
@@ -2527,26 +2812,68 @@
           ${overallDisc ? `<span class="pill-tag pill-gold">整體約 ${overallDisc}</span>` : ''}
         </div>
         ${results.map(r => {
-          const hist = priceMap[r.item] || [];
-          const minH = hist.length ? Math.min(...hist.map(h => h.unitPrice)) : null;
-          let badge = '';
-          if (r.mode === 'free') badge = '<span class="pill-tag pill-green">贈品不攤提</span>';
-          else if (minH !== null) {
-            const diff = r.unitPrice - minH;
-            if (diff < 0) badge = `<span class="pill-tag pill-green">破歷史低點省 ${fmtMoney(-diff)}</span>`;
-            else if (diff === 0) badge = '<span class="pill-tag pill-green">追平歷史最低</span>';
-            else badge = `<span class="pill-tag pill-red">比最低貴 ${fmtMoney(diff)}</span>`;
-          }
-          const discTxt = r.listPrice && r.mode !== 'free'
-            ? `常態 ${fmtDisc(r.unitPrice, r.listPrice)} (原${fmtMoney(r.listPrice)})`
-            : (r.mode === 'free' ? '贈品計 $0' : '未設定常態價');
-          return `
-            <div class="calc-item-row">
-              <div>
-                <div class="calc-item-left">${escHtml(r.item)} × ${r.qty}</div>
-                <div class="calc-item-sub">${discTxt} ${badge}</div>
+          if (r.mode === 'free' || r.unitPrice === 0) {
+            return `
+              <div class="free-row">
+                <div>
+                  <span class="gauge-name">${escHtml(r.item)}</span>
+                  <span class="gauge-qty">× ${r.qty} 堂</span>
+                  <span class="pill-tag pill-green" style="margin-left:6px;">贈品不計比價</span>
+                </div>
+                <div class="gauge-price" style="font-size:14px; color:#384B25;">$0<span>/堂</span></div>
               </div>
-              <div class="calc-unit-price">${fmtMoney(r.unitPrice)}<span style="font-size:11px; font-weight:500;">/堂</span></div>
+            `;
+          }
+
+          const histPrices = (priceMap[r.item] || []).map(h => h.unitPrice);
+          const gauge = computeGaugeData(r.unitPrice, histPrices, r.listPrice);
+          const discTxt = r.listPrice
+            ? `常態 ${fmtDisc(r.unitPrice, r.listPrice)} (原${fmtMoney(r.listPrice)})`
+            : '未設定常態價';
+
+          if (!gauge) {
+            return `
+              <div class="gauge-item">
+                <div class="gauge-top">
+                  <div><span class="gauge-name">${escHtml(r.item)}</span><span class="gauge-qty">× ${r.qty} 堂</span></div>
+                  <div class="gauge-price">${fmtMoney(r.unitPrice)}<span>/堂</span></div>
+                </div>
+                <div class="gauge-verdict" style="margin-bottom:0;">
+                  <span class="verdict-pill v-new"><span class="vdot"></span>首次紀錄 · 無歷史區間</span>
+                  <span class="verdict-desc">${discTxt}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="gauge-item">
+              <div class="gauge-top">
+                <div><span class="gauge-name">${escHtml(r.item)}</span><span class="gauge-qty">× ${r.qty} 堂</span></div>
+                <div class="gauge-price">${fmtMoney(r.unitPrice)}<span>/堂</span></div>
+              </div>
+              <div class="gauge-verdict">
+                <span class="verdict-pill v-${gauge.zone}"><span class="vdot"></span>${gauge.pillText}</span>
+                <span class="verdict-desc">${discTxt}</span>
+              </div>
+              <div class="gf-wrap">
+                <div class="gf-pointer" style="left:${gauge.pct}%;">
+                  <div class="gf-bubble ${gauge.zone}">${fmtMoney(r.unitPrice)}</div>
+                  <div class="gf-arrow ${gauge.zone}"></div>
+                </div>
+                <div class="gf-bar-track">
+                  <div class="gf-seg s-low"></div>
+                  <div class="gf-seg s-mid"></div>
+                  <div class="gf-seg s-high"></div>
+                  <div class="gf-thumb ${gauge.zone}" style="left:${gauge.pct}%;"></div>
+                </div>
+                <div class="gf-ticks">
+                  <span class="gf-tick-edge-l">低</span>
+                  <div class="gf-tick-mark" style="left:28%;"><strong>${fmtMoney(gauge.lowTick)}</strong><span>${gauge.lowLabel}</span></div>
+                  <div class="gf-tick-mark" style="left:72%;"><strong>${fmtMoney(gauge.highTick)}</strong><span>${gauge.highLabel}</span></div>
+                  <span class="gf-tick-edge-r">高</span>
+                </div>
+              </div>
             </div>
           `;
         }).join('')}
@@ -2555,18 +2882,19 @@
 
     window.submitBuy = async function() {
       if (!currentUser || !myProfile) return window.showMessage("請先登入", true);
-      if (buyCart.length === 0) return window.showMessage("請先加入購買明細", true);
+      if (buyCart.length === 0) return window.showMessage(buyEntryMode === 'gift' ? "請先加入贈品／抽獎項目" : "請先加入購買明細", true);
 
-      const payer = document.getElementById('buy-payer').value;
+      const isGift = buyEntryMode === 'gift';
       const holder = document.getElementById('buy-holder').value;
+      const payer = isGift ? holder : document.getElementById('buy-payer').value;
       if (!myProfile.isAdmin && payer !== myProfile.memberId && holder !== myProfile.memberId) {
-        return window.showMessage("付款人或掛帳人至少一位須為本人", true);
+        return window.showMessage(isGift ? "贈品／抽獎歸屬人必須是本人" : "付款人或掛帳人至少一位須為本人", true);
       }
 
       const { gross, discount, net, results } = computeAllocation();
       const date = document.getElementById('buy-date').value;
       const note = document.getElementById('buy-note').value.trim();
-      const hiddenFromOthers = Boolean(myProfile.isAdmin && document.getElementById('buy-hidden-toggle')?.checked);
+      const hiddenFromOthers = Boolean(!isGift && myProfile.isAdmin && document.getElementById('buy-hidden-toggle')?.checked);
       const nowIso = new Date().toISOString();
       const involved = Array.from(new Set([payer, holder]));
 
@@ -2587,7 +2915,7 @@
           type: 'buy', date, timestamp: nowIso,
           payer, holder, involvedMembers: involved,
           grossPrice: gross, discount, price: net,
-          note, items: cleanItems, source: 'app',
+          note, items: cleanItems, source: isGift ? 'app_gift' : 'app',
           createdByUid: currentUser.uid,
           hiddenFromOthers
         });
@@ -2595,8 +2923,8 @@
         for (let idx = 0; idx < cleanItems.length; idx++) {
           const it = cleanItems[idx];
           const srcRow = results[idx];
-          // Shared priceLog (strictly matched against tx.items[idx] in rules!)
-          if (it.unitPrice > 0) {
+          // Shared priceLog (only written when unitPrice > 0, so $0 gifts/lotteries NEVER pollute price history)
+          if (!isGift && it.unitPrice > 0) {
             const plRef = doc(db, 'priceLogs', `${txId}_${idx}`);
             batch.set(plRef, {
               txId, date, item: it.item,
@@ -2630,7 +2958,9 @@
         }
 
         await batch.commit();
-        window.showMessage(`已紀錄購買（${memberName(payer)} 付費／掛 ${memberName(holder)} 名下，實付 ${fmtMoney(net)}${hiddenFromOthers ? ' · 已隱藏' : ''}）`);
+        window.showMessage(isGift
+          ? `已入庫贈品／抽獎（歸屬 ${memberName(holder)}，計 $0 不影響查價）`
+          : `已紀錄購買（${memberName(payer)} 付費／掛 ${memberName(holder)} 名下，實付 ${fmtMoney(net)}${hiddenFromOthers ? ' · 已隱藏' : ''}）`);
         buyCart = [];
         renderBuyCart();
         document.getElementById('buy-gross').value = '';
@@ -2644,7 +2974,7 @@
         window.showMessage(`紀錄失敗：${e.message}`, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "確認紀錄購買";
+        btn.textContent = buyEntryMode === 'gift' ? "確認入庫（$0 不計比價）" : "確認紀錄購買";
       }
     };
 
@@ -3052,10 +3382,13 @@
             `;
           } else {
             const t = entry.tx;
+            const isGift = t.source === 'app_gift' || ((Number(t.price) || 0) === 0 && (t.items || []).length > 0 && (t.items || []).every(it => (Number(it.unitPrice) || 0) === 0));
             const canDel = t.source !== 'sheet_history' && (myProfile?.isAdmin || t.createdByUid === currentUser?.uid);
             const delBtn = canDel ? `<button type="button" class="history-del-btn" style="margin-top:0;" onclick="deleteTransaction('${t.id}')">刪除</button>` : '';
-            const pills = [`<span class="role-pill rp-payer">${escHtml(memberName(t.payer))}付費</span>`];
-            if (t.holder !== t.payer) {
+            const pills = isGift
+              ? [`<span class="role-pill rp-gift">贈品/抽獎</span>`, `<span class="role-pill rp-holder">歸屬${escHtml(memberName(t.holder))}</span>`]
+              : [`<span class="role-pill rp-payer">${escHtml(memberName(t.payer))}付費</span>`];
+            if (!isGift && t.holder !== t.payer) {
               pills.push(`<span class="role-pill rp-holder">掛帳${escHtml(memberName(t.holder))}</span>`);
             }
             const hiddenTag = (t.hiddenFromOthers === true && myProfile?.isAdmin)
@@ -3063,7 +3396,7 @@
               : '';
             const itemRows = (t.items || []).map(it => {
               const upTxt = it.unitPrice === 0
-                ? '贈品 $0'
+                ? (isGift ? '贈品/抽獎 $0' : '贈品 $0')
                 : `${fmtMoney(it.unitPrice)}/堂${it.listPrice ? ` <span class="hist-disc">(${fmtDisc(it.unitPrice, it.listPrice)})</span>` : ''}`;
               return `
                 <div class="hist-item-row">
@@ -3081,10 +3414,10 @@
                 <div class="role-pills">${pills.join('')}</div>
                 <div class="hist-items">${itemRows}</div>
                 <div class="hist-footer">
-                  <div class="history-note" style="flex:1; min-width:0;">${t.note ? escHtml(t.note) : '實付總計'}</div>
+                  <div class="history-note" style="flex:1; min-width:0;">${t.note ? escHtml(t.note) : (isGift ? '免費入庫（不計比價）' : '實付總計')}</div>
                   <div style="white-space:nowrap;">
-                    ${t.discount > 0 ? `<span class="hist-total-sub">折 ${fmtMoney(t.discount)}</span>` : ''}
-                    <span class="hist-total">${fmtMoney(t.price)}</span>
+                    ${(!isGift && t.discount > 0) ? `<span class="hist-total-sub">折 ${fmtMoney(t.discount)}</span>` : ''}
+                    <span class="hist-total">${isGift ? '贈品 $0' : fmtMoney(t.price)}</span>
                   </div>
                 </div>
               </div>
