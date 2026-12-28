@@ -395,21 +395,25 @@
       color: var(--primary-text);
       letter-spacing: 0.3px;
     }
-    .header-back-btn {
-      display: none;
+    .price-back-row {
+      margin: 2px 0 10px;
+    }
+    .price-back-btn {
+      display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: transparent;
-      border: none;
-      padding: 6px 10px 6px 2px;
-      font-size: 15px;
-      font-weight: 600;
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
       color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px 6px 9px;
+      border-radius: 999px;
       cursor: pointer;
+      box-shadow: 0 1px 4px rgba(45, 38, 30, 0.05);
       -webkit-tap-highlight-color: transparent;
     }
-    .header-back-btn:active { opacity: 0.65; }
-    .header-back-btn .ico { width: 19px; height: 19px; }
+    .price-back-btn:active { background: var(--bg-color); }
 
     /* Item Pill Selector on Price Tab */
     .item-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
@@ -813,10 +817,6 @@
 
   <div class="mobile-shell">
     <header class="app-header">
-      <button type="button" class="header-back-btn" id="btn-header-back" onclick="backToStockFromPrice()" aria-label="返回庫存">
-        <svg class="ico"><use href="#ico-arrow-left"/></svg>
-        <span>庫存</span>
-      </button>
       <img class="header-logo" id="header-logo" src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
       <div class="header-right">
         <button type="button" class="view-as-btn" id="btn-view-as" style="display:none;" onclick="toggleViewAsMenu(event)" aria-label="切換身份視角">
@@ -885,6 +885,12 @@
 
           <!-- 分頁 2: 查價與歷史折線圖 (Price - 全體共享匿名單價!) -->
           <div id="price-tab" class="tab-content">
+            <div id="price-back-row" class="price-back-row" style="display:none;">
+              <button type="button" class="price-back-btn" onclick="backToStockFromPrice()">
+                <svg class="ico ico-sm"><use href="#ico-arrow-left"/></svg>
+                <span>返回庫存</span>
+              </button>
+            </div>
             <div class="section-label">
               <span>全體共享歷史單價（點任一療程隨時比價）</span>
             </div>
@@ -1476,10 +1482,8 @@
 
     function syncHeaderBackButton(tabName) {
       const showBack = (tabName === 'price' && priceOpenedFromStock);
-      const backBtn = document.getElementById('btn-header-back');
-      const logoEl = document.getElementById('header-logo');
-      if (backBtn) backBtn.style.display = showBack ? 'inline-flex' : 'none';
-      if (logoEl) logoEl.style.display = showBack ? 'none' : 'block';
+      const row = document.getElementById('price-back-row');
+      if (row) row.style.display = showBack ? 'block' : 'none';
     }
 
     window.backToStockFromPrice = function() {
