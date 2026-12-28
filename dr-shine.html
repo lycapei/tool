@@ -2050,12 +2050,16 @@
 
     const STOCK_CATEGORY_ORDER = ['美療', '雷射', '微整', '電音波', '育髮', '體雕', '其他'];
 
+    function normalizeCategory(raw) {
+      const c = String(raw || '').trim();
+      if (c === '其它') return '其他';
+      return STOCK_CATEGORY_ORDER.includes(c) ? c : '';
+    }
+
     function getItemCategory(itemName) {
-      const rawCat = (catalogMap[itemName]?.category || '').trim();
-      const prefix = String(itemName || '').includes(' - ') ? String(itemName).split(' - ')[0].trim() : '';
-      const cat = rawCat || prefix || '其他';
-      if (cat === '其它') return '其他';
-      return STOCK_CATEGORY_ORDER.includes(cat) ? cat : '其他';
+      const s = String(itemName || '');
+      const prefix = s.includes(' - ') ? s.split(' - ')[0].trim() : '';
+      return normalizeCategory(prefix) || normalizeCategory(catalogMap[itemName]?.category) || '其他';
     }
 
     function getCategoryRank(itemName) {
@@ -2063,12 +2067,18 @@
       return idx === -1 ? STOCK_CATEGORY_ORDER.length : idx;
     }
 
+    function getItemBaseName(itemName) {
+      const s = String(itemName || '');
+      return s.includes(' - ') ? s.split(' - ').slice(1).join(' - ').trim() : s.trim();
+    }
+
+    function compareItemNames(aName, bName) {
+      return getCategoryRank(aName) - getCategoryRank(bName)
+        || getItemBaseName(aName).localeCompare(getItemBaseName(bName), 'zh-Hant', { numeric: true });
+    }
+
     function sortHoldings(arr) {
-      return arr.sort((a, b) =>
-        getCategoryRank(a.itemName) - getCategoryRank(b.itemName)
-        || (catalogMap[a.itemName]?.sortOrder ?? 999) - (catalogMap[b.itemName]?.sortOrder ?? 999)
-        || a.itemName.localeCompare(b.itemName, 'zh-Hant')
-      );
+      return arr.sort((a, b) => compareItemNames(a.itemName, b.itemName));
     }
 
     function renderInventory() {
@@ -2542,7 +2552,7 @@
     function renderBuyItemSelect() {
       const sel = document.getElementById('buy-item');
       const cur = sel.value;
-      const sorted = Object.values(catalogMap).sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.itemName.localeCompare(b.itemName));
+      const sorted = Object.values(catalogMap).sort((a, b) => compareItemNames(a.itemName, b.itemName));
       sel.innerHTML = '<option value="" disabled selected>選擇療程項目</option>' +
         sorted.map(c => `<option value="${escHtml(c.itemName)}">${escHtml(c.itemName)} (定價 ${fmtMoney(c.listPrice)})</option>`).join('') +
         '<option value="__CUSTOM__">＋ 自行輸入新課程...</option>';
