@@ -843,187 +843,29 @@
       margin-right: 6px;
     }
 
-    /* Spend Summary Card on History Tab */
-    .spend-card {
-      background: #FFFFFF;
-      border: 1px solid rgba(235, 231, 225, 0.85);
-      border-radius: var(--border-radius);
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 12px rgba(45, 40, 34, 0.04);
-    }
-    .spend-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .spend-head-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-    .spend-title {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--primary-text);
-    }
-    .spend-scope-pill {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--secondary-text);
-      background: #F3EFE9;
-      padding: 2px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .spend-head-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .spend-icon-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--bg-color);
-      border: 1px solid var(--border-color);
-      color: var(--secondary-text);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .spend-icon-btn:active { background: #EAE4DB; }
-    .spend-kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-    .spend-kpi {
-      border-radius: 12px;
-      padding: 10px 12px;
-      min-width: 0;
-    }
-    .spend-kpi.total {
+    /* Minimal Total Spend Hero Card on History Tab */
+    .spend-hero {
       background: #FEFAE0;
       border: 1px solid #E9E2C2;
+      border-radius: var(--border-radius);
+      padding: 18px 16px 15px;
+      margin-bottom: 12px;
+      text-align: center;
     }
-    .spend-kpi.year {
-      background: #FAEDCD;
-      border: 1px solid #D4A373;
-    }
-    .spend-kpi-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: #7C7360;
-      margin-bottom: 3px;
-    }
-    .spend-kpi.year .spend-kpi-label { color: #83582E; }
-    .spend-kpi-val {
-      font-size: 19px;
+    .spend-hero-val {
+      font-size: 30px;
       font-weight: 800;
       color: #3A342B;
+      letter-spacing: -0.3px;
       font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.15;
     }
-    .spend-kpi.year .spend-kpi-val { color: #8C5522; }
-    .spend-kpi-sub {
-      font-size: 11px;
-      color: #867C68;
-      margin-top: 3px;
-    }
-    .spend-kpi.year .spend-kpi-sub { color: #96683C; }
-
-    .spend-bars {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border-color);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .spend-bar-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 5px 7px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: background 0.14s ease;
-    }
-    .spend-bar-row:hover, .spend-bar-row:active { background: #F7F4EF; }
-    .spend-bar-row.active {
-      background: #E9EDC9;
-      box-shadow: inset 0 0 0 1px #CCD5AE;
-    }
-    .spend-bar-yr {
-      width: 40px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--primary-text);
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-    .spend-bar-track {
-      flex: 1;
-      height: 8px;
-      background: #EFECE6;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .spend-bar-fill {
-      height: 100%;
-      background: #CCD5AE;
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-    .spend-bar-row.active .spend-bar-fill { background: #586E3E; }
-    .spend-bar-row.latest-yr .spend-bar-fill { background: #D4A373; }
-    .spend-bar-row.active.latest-yr .spend-bar-fill { background: #586E3E; }
-    .spend-bar-amt {
-      width: 78px;
-      text-align: right;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--primary-text);
-      font-variant-numeric: tabular-nums;
-      flex-shrink: 0;
-    }
-    .spend-bar-row.active .spend-bar-amt { color: #384B25; }
-    .spend-year-filter-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      background: #E9EDC9;
-      border: 1px solid #CCD5AE;
-      color: #384B25;
-      border-radius: 10px;
-      padding: 7px 12px;
-      margin-bottom: 10px;
-      font-size: 12.5px;
+    .spend-hero-label {
+      font-size: 12px;
       font-weight: 600;
-    }
-    .spend-year-filter-bar.visible { display: flex; }
-    .spend-year-clear-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      border: none;
-      background: #FFFFFF;
-      color: #384B25;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      cursor: pointer;
+      color: #7C7360;
+      margin-top: 5px;
+      letter-spacing: 0.4px;
     }
 
     .empty-state { text-align: center; color: var(--secondary-text); padding: 22px 12px; font-size: 13.5px; }
@@ -1395,13 +1237,9 @@
             </div>
           </div>
 
-          <!-- 分頁 5: 歷史紀錄 (History - 消費總覽 + 年份分組 + 三角色膠囊) -->
+          <!-- 分頁 5: 歷史紀錄 (History - 累計消費總額 + 年份小計) -->
           <div id="history-tab" class="tab-content">
-            <div id="spend-summary-card" class="spend-card"></div>
-            <div id="history-year-banner" class="spend-year-filter-bar">
-              <span id="history-year-banner-text"></span>
-              <button type="button" class="spend-year-clear-btn" onclick="selectHistoryYear('all')"><svg class="ico ico-sm"><use href="#ico-x"/></svg><span>顯示全部年份</span></button>
-            </div>
+            <div id="spend-summary-card" class="spend-hero"></div>
             <div class="chip-group" style="margin-bottom:12px;">
               <div class="chip active" onclick="setHistoryFilter(this,'all')">全部</div>
               <div class="chip" onclick="setHistoryFilter(this,'buy')">買進</div>
@@ -1824,7 +1662,6 @@
 
     window.setViewAs = function(target) {
       viewAs = target;
-      historyYearFilter = 'all';
       closeViewAsMenu();
       renderAdminBar();
       renderMemberSelectors();
@@ -2762,122 +2599,34 @@
       }
     };
 
-    let historyYearFilter = 'all';
-    let spendMasked = (function() { try { return localStorage.getItem('drshine_mask_spend') === '1'; } catch (_) { return false; } })();
-    let spendBarsExpanded = true;
-
-    window.toggleSpendMask = function() {
-      spendMasked = !spendMasked;
-      try { localStorage.setItem('drshine_mask_spend', spendMasked ? '1' : '0'); } catch (_) {}
-      renderHistory();
-    };
-    window.toggleSpendBars = function() {
-      spendBarsExpanded = !spendBarsExpanded;
-      renderHistory();
-    };
-    window.selectHistoryYear = function(yr) {
-      historyYearFilter = (historyYearFilter === yr) ? 'all' : yr;
-      renderHistory();
-    };
-
-    function fmtSpend(n) {
-      return spendMasked ? '••••••' : fmtMoney(n);
-    }
-
     function renderSpendSummary(yearSpendMap) {
       const card = document.getElementById('spend-summary-card');
       if (!card) return;
       const isAll = Boolean(myProfile?.isAdmin && viewAs === 'ALL');
       const me = activePersonaId();
 
-      const buyTxs = transactionsList.filter(t => {
-        if (t.type !== 'buy') return false;
-        if (isAll) return true;
-        return t.payer === me;
-      });
-
+      const buyTxs = transactionsList.filter(t => t.type === 'buy' && (isAll || t.payer === me));
       let totalSpend = 0;
-      const byYear = {};
       buyTxs.forEach(t => {
         const amt = Math.max(0, Number(t.price) || 0);
         const yr = (t.date || '').slice(0, 4) || '其他';
         totalSpend += amt;
-        if (!byYear[yr]) byYear[yr] = { year: yr, total: 0, count: 0 };
-        byYear[yr].total += amt;
-        byYear[yr].count += 1;
+        yearSpendMap[yr] = (yearSpendMap[yr] || 0) + amt;
       });
 
-      // Share computed year spend map with year headers below
-      Object.keys(byYear).forEach(y => { yearSpendMap[y] = byYear[y].total; });
-
-      const years = Object.values(byYear).sort((a, b) => b.year.localeCompare(a.year));
-      const thisYearStr = String(new Date().getFullYear());
-      const focusYear = (historyYearFilter !== 'all')
-        ? historyYearFilter
-        : (byYear[thisYearStr] ? thisYearStr : (years[0]?.year || thisYearStr));
-      const focusInfo = byYear[focusYear] || { year: focusYear, total: 0, count: 0 };
-      const pct = totalSpend > 0 ? Math.round((focusInfo.total / totalSpend) * 100) : 0;
-      const maxYearAmt = years.length ? Math.max(...years.map(y => y.total), 1) : 1;
-
-      const scopeLabel = isAll ? `全體 ${sortedMembers().length} 人` : `${memberName(me)} 付費`;
-
-      const barsHtml = (spendBarsExpanded && years.length > 0)
-        ? `<div class="spend-bars">${years.map((y, idx) => {
-            const w = Math.max(6, Math.round((y.total / maxYearAmt) * 100));
-            const isActive = historyYearFilter === y.year;
-            const isLatest = idx === 0;
-            return `
-              <div class="spend-bar-row ${isActive ? 'active' : ''} ${isLatest ? 'latest-yr' : ''}" onclick="selectHistoryYear('${escHtml(y.year)}')">
-                <span class="spend-bar-yr">${escHtml(y.year)}</span>
-                <div class="spend-bar-track"><div class="spend-bar-fill" style="width:${w}%"></div></div>
-                <span class="spend-bar-amt">${fmtSpend(y.total)}</span>
-              </div>
-            `;
-          }).join('')}</div>`
-        : '';
+      let label = '累計消費總額';
+      if (isAll) label = '全體累計消費總額';
+      else if (myProfile?.isAdmin && viewAs !== myProfile.memberId) label = `${memberName(me)} 累計消費總額`;
 
       card.innerHTML = `
-        <div class="spend-head">
-          <div class="spend-head-left">
-            <span class="spend-title">消費總覽</span>
-            <span class="spend-scope-pill">${escHtml(scopeLabel)}</span>
-          </div>
-          <div class="spend-head-actions">
-            <button type="button" class="spend-icon-btn" onclick="toggleSpendMask()" aria-label="${spendMasked ? '顯示金額' : '遮蔽金額'}">
-              <svg class="ico ico-sm"><use href="#${spendMasked ? 'ico-eye' : 'ico-eye-off'}"/></svg>
-              <span>${spendMasked ? '顯示' : '遮蔽'}</span>
-            </button>
-            ${years.length > 0 ? `<button type="button" class="spend-icon-btn" onclick="toggleSpendBars()">${spendBarsExpanded ? '收合各年' : '展開各年'}</button>` : ''}
-          </div>
-        </div>
-        <div class="spend-kpi-grid">
-          <div class="spend-kpi total">
-            <div class="spend-kpi-label">歷年累積總消費</div>
-            <div class="spend-kpi-val">${fmtSpend(totalSpend)}</div>
-            <div class="spend-kpi-sub">共 ${buyTxs.length} 筆買進</div>
-          </div>
-          <div class="spend-kpi year">
-            <div class="spend-kpi-label">${escHtml(focusYear)} 年累積消費</div>
-            <div class="spend-kpi-val">${fmtSpend(focusInfo.total)}</div>
-            <div class="spend-kpi-sub">${focusInfo.count} 筆 · 佔總消費 ${pct}%</div>
-          </div>
-        </div>
-        ${barsHtml}
+        <div class="spend-hero-val">${fmtMoney(totalSpend)}</div>
+        <div class="spend-hero-label">${escHtml(label)}</div>
       `;
     }
 
     function renderHistory() {
       const yearSpendMap = {};
       renderSpendSummary(yearSpendMap);
-
-      const banner = document.getElementById('history-year-banner');
-      if (banner) {
-        const showBanner = historyYearFilter !== 'all';
-        banner.classList.toggle('visible', showBanner);
-        if (showBanner) {
-          document.getElementById('history-year-banner-text').textContent = `目前僅顯示 ${historyYearFilter} 年紀錄`;
-        }
-      }
 
       const container = document.getElementById('history-list-container');
       const me = activePersonaId();
@@ -2886,7 +2635,6 @@
           if (myProfile?.isAdmin && viewAs !== 'ALL') {
             if (!(t.involvedMembers || []).includes(me)) return false;
           }
-          if (historyYearFilter !== 'all' && (t.date || '').slice(0, 4) !== historyYearFilter) return false;
           if (historyFilter === 'buy') return t.type === 'buy';
           if (historyFilter === 'use') return t.type === 'use';
           if (historyFilter === 'cross') return (t.involvedMembers || []).length > 1;
@@ -2932,7 +2680,7 @@
       container.innerHTML = yearGroups.map(g => {
         const yrSpend = yearSpendMap[g.year] || 0;
         const yrMeta = yrSpend > 0
-          ? `消費 ${fmtSpend(yrSpend)} · ${g.entries.length} 筆`
+          ? `消費 ${fmtMoney(yrSpend)} · ${g.entries.length} 筆`
           : `共 ${g.entries.length} 筆`;
 
         const cards = g.entries.map(entry => {
@@ -3017,7 +2765,7 @@
                   <div class="history-note" style="flex:1; min-width:0;">${t.note ? escHtml(t.note) : '實付總計'}</div>
                   <div style="white-space:nowrap;">
                     ${t.discount > 0 ? `<span class="hist-total-sub">折 ${fmtMoney(t.discount)}</span>` : ''}
-                    <span class="hist-total">${fmtSpend(t.price)}</span>
+                    <span class="hist-total">${fmtMoney(t.price)}</span>
                   </div>
                 </div>
               </div>
