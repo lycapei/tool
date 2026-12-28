@@ -2067,11 +2067,26 @@
       renderPriceTab(true);
     };
     window.selectPriceItem = function(name) { selectedPriceItem = name; selectedPointIdx = null; renderPriceTab(true); };
-    window.focusPoint = function(idx, scrollToRow = false) {
-      selectedPointIdx = idx;
+    function buildChartPoints(recs) {
+      const map = new Map();
+      recs.forEach((r, recIdx) => {
+        const key = `${r.date}__${r.unitPrice}`;
+        if (!map.has(key)) {
+          map.set(key, { key, date: r.date, unitPrice: r.unitPrice, count: 1, recIndices: [recIdx] });
+        } else {
+          const g = map.get(key);
+          g.count += 1;
+          g.recIndices.push(recIdx);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    window.focusPoint = function(ptIdx, scrollToRow = false) {
+      selectedPointIdx = ptIdx;
       renderPriceTab(false);
       if (scrollToRow) {
-        const rowEl = document.getElementById(`price-row-${idx}`);
+        const rowEl = document.querySelector(`#price-history-rows .price-row[data-pt-idx="${ptIdx}"]`);
         if (rowEl) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     };
@@ -2131,34 +2146,37 @@
         return;
       }
 
-      if (selectedPointIdx === null || selectedPointIdx >= recs.length) selectedPointIdx = recs.length - 1;
+      const chartPoints = buildChartPoints(recs);
+      const keyToPtIdx = new Map(chartPoints.map((pt, idx) => [pt.key, idx]));
 
-      const prices = recs.map(r => r.unitPrice);
+      if (selectedPointIdx === null || selectedPointIdx >= chartPoints.length) selectedPointIdx = chartPoints.length - 1;
+
+      const prices = chartPoints.map(pt => pt.unitPrice);
       const minPrice = Math.min(...prices);
       const minIdx = prices.indexOf(minPrice);
-      const latest = recs[recs.length - 1];
+      const latest = chartPoints[chartPoints.length - 1];
       const fullYm = (dt) => dt.slice(0, 7).replace('-', '/');
 
       document.getElementById('kpi-min').textContent = fmtMoney(minPrice);
-      document.getElementById('kpi-min-sub').textContent = (meta.listPrice ? fmtDisc(minPrice, meta.listPrice) + ' · ' : '') + fullYm(recs[minIdx].date);
+      document.getElementById('kpi-min-sub').textContent = (meta.listPrice ? fmtDisc(minPrice, meta.listPrice) + ' · ' : '') + fullYm(chartPoints[minIdx].date);
       document.getElementById('kpi-latest').textContent = fmtMoney(latest.unitPrice);
       document.getElementById('kpi-latest-sub').textContent = (meta.listPrice ? fmtDisc(latest.unitPrice, meta.listPrice) + ' · ' : '') + fullYm(latest.date);
 
-      renderScrollableSVGChart(recs, meta, minIdx, autoScrollRight);
-      renderPriceRows(recs, meta, minPrice);
+      renderScrollableSVGChart(chartPoints, meta, minIdx, autoScrollRight);
+      renderPriceRows(recs, meta, minPrice, keyToPtIdx);
     }
 
-    function renderScrollableSVGChart(recs, meta, minIdx, autoScrollRight) {
+    function renderScrollableSVGChart(points, meta, minIdx, autoScrollRight) {
       const H = 220, padT = 24, padB = 30, plotH = H - padT - padB, yAxisW = 52;
       const padL = 28, padR = 32;
       const wrapEl = document.getElementById('price-chart-wrap');
       const availW = Math.max(240, (wrapEl?.clientWidth || 300) - yAxisW);
-      const neededW = padL + padR + Math.max(1, recs.length - 1) * 68;
+      const neededW = padL + padR + Math.max(1, points.length - 1) * 68;
       const svgW = Math.max(availW, neededW);
       const plotW = svgW - padL - padR;
       const isScrollable = svgW > availW + 4;
 
-      const allVals = recs.map(r => r.unitPrice);
+      const allVals = points.map(r => r.unitPrice);
       if (meta.listPrice) allVals.push(meta.listPrice);
 
       const rawMax = Math.max(...allVals), rawMin = Math.min(...allVals);
@@ -2166,7 +2184,7 @@
       const minY = Math.max(0, Math.floor((rawMin * 0.65) / 100) * 100);
       const spanY = Math.max(100, maxY - minY);
 
-      const xFor = (i) => recs.length === 1 ? padL + plotW / 2 : padL + (i / (recs.length - 1)) * plotW;
+      const xFor = (i) => points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
       const yFor = (v) => padT + plotH - ((v - minY) / spanY) * plotH;
 
       let yAxisSvg = '', gridSvg = '';
@@ -2187,12 +2205,12 @@
         refSvg += `<text x="${badgeX + badgeW / 2}" y="${ly - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#C96A67">常態 ${fmtMoney(meta.listPrice)}</text>`;
       }
 
-      const pts = recs.map((r, i) => [xFor(i), yFor(r.unitPrice)]);
+      const pts = points.map((r, i) => [xFor(i), yFor(r.unitPrice)]);
       const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
       const areaPath = `${linePath} L ${pts[pts.length-1][0].toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0][0].toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
 
       let xLabels = '', dotsSvg = '';
-      recs.forEach((r, i) => {
+      points.forEach((r, i) => {
         const [x, y] = pts[i];
         const isSel = i === selectedPointIdx, isMin = i === minIdx;
         xLabels += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="${isSel ? '#2D2A27' : '#9A938A'}" font-weight="${isSel ? '700' : '400'}">${r.date.slice(0,7).replace('-','/')}</text>`;
@@ -2206,8 +2224,8 @@
         dotsSvg += `<circle cx="${x}" cy="${y}" r="${isSel ? 6.5 : 4.8}" fill="${fill}" stroke="${stroke}" stroke-width="2.4" style="cursor:pointer;" onclick="focusPoint(${i}, true)"/>`;
         if (isSel || isMin) {
           const labelY = isMin && y < padT + plotH - 26 ? y + 19 : y - 13;
-          const anchor = (i === recs.length - 1) ? 'end' : (i === 0 ? 'start' : 'middle');
-          const labelX = (i === recs.length - 1) ? x + 4 : (i === 0 ? x - 4 : x);
+          const anchor = (i === points.length - 1) ? 'end' : (i === 0 ? 'start' : 'middle');
+          const labelX = (i === points.length - 1) ? x + 4 : (i === 0 ? x - 4 : x);
           dotsSvg += `<text x="${labelX}" y="${labelY}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="${isMin ? '#384B25' : '#8C5522'}">${fmtMoney(r.unitPrice)}</text>`;
         }
       });
@@ -2219,8 +2237,8 @@
             <svg class="chart-svg" width="${svgW}" height="${H}" viewBox="0 0 ${svgW} ${H}">
               <defs><linearGradient id="priceAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4A373" stop-opacity="0.22"/><stop offset="100%" stop-color="#D4A373" stop-opacity="0.01"/></linearGradient></defs>
               ${gridSvg}${refSvg}
-              ${recs.length > 1 ? `<path d="${areaPath}" fill="url(#priceAreaGrad)"/>` : ''}
-              ${recs.length > 1 ? `<path d="${linePath}" fill="none" stroke="#8C7A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+              ${points.length > 1 ? `<path d="${areaPath}" fill="url(#priceAreaGrad)"/>` : ''}
+              ${points.length > 1 ? `<path d="${linePath}" fill="none" stroke="#8C7A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
               ${xLabels}${dotsSvg}
             </svg>
           </div>
@@ -2231,18 +2249,19 @@
       if (scroller && autoScrollRight) scroller.scrollLeft = scroller.scrollWidth;
     }
 
-    function renderPriceRows(recs, meta, minPrice) {
+    function renderPriceRows(recs, meta, minPrice, keyToPtIdx) {
       document.getElementById('price-record-count').textContent = `共 ${recs.length} 次`;
       const showAdminHideBtn = Boolean(myProfile?.isAdmin && !isViewingAsOtherMember());
 
       document.getElementById('price-history-rows').innerHTML = recs.map((r, i) => ({ r, i })).reverse().map(({ r, i }) => {
-        const isMin = r.unitPrice === minPrice, isSel = i === selectedPointIdx;
+        const ptIdx = keyToPtIdx.get(`${r.date}__${r.unitPrice}`) ?? 0;
+        const isMin = r.unitPrice === minPrice, isSel = ptIdx === selectedPointIdx;
         const isHidden = r.hiddenFromOthers === true;
         const visBtn = showAdminHideBtn
           ? `<button type="button" class="vis-toggle-btn ${isHidden ? 'hidden-on' : ''}" onclick="togglePriceLogHidden(event, '${escHtml(r.id)}')" title="${isHidden ? '目前僅管理員可見，點此公開' : '點此隱藏不讓其他人看到'}"><svg class="ico ico-sm"><use href="#${isHidden ? 'ico-eye-off' : 'ico-eye'}"/></svg><span>${isHidden ? '已隱藏' : '公開'}</span></button>`
           : '';
         return `
-          <div id="price-row-${i}" class="price-row ${isSel ? 'selected-row' : ''} ${isHidden ? 'is-hidden-row' : ''}" onclick="focusPoint(${i}, false)">
+          <div id="price-row-${i}" data-pt-idx="${ptIdx}" class="price-row ${isSel ? 'selected-row' : ''} ${isHidden ? 'is-hidden-row' : ''}" onclick="focusPoint(${ptIdx}, false)">
             <div class="price-row-left">
               <div class="price-row-date">
                 <span>${escHtml(r.date)} ｜ ${escHtml(r.payerLabel)} ｜ ${r.qty} 堂</span>
