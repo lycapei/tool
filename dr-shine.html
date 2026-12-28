@@ -669,14 +669,55 @@
     }
     .price-back-btn:active { background: var(--bg-color); }
 
-    /* Item Pill Selector on Price Tab */
-    .item-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+    /* Category + Item Pill Selector on Price Tab */
+    .price-selector-box {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 12px 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(45, 38, 30, 0.03);
+    }
+    .price-cat-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .price-cat-tabs::-webkit-scrollbar { display: none; }
+    .price-cat-tab {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--bg-color);
+      color: var(--secondary-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .price-cat-tab .cat-cnt { font-size: 11px; opacity: 0.72; font-weight: 500; }
+    .price-cat-tab.active {
+      background: var(--gold-soft);
+      border-color: #E2CBB0;
+      color: var(--gold-color);
+    }
+    .price-cat-tab.active .cat-cnt { opacity: 0.9; }
+    .item-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 0; }
     .item-pill {
-      padding: 7px 13px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 500;
-      background: var(--surface-color);
+      background: var(--bg-color);
       border: 1px solid var(--border-color);
       color: var(--secondary-text);
       cursor: pointer;
@@ -1331,7 +1372,10 @@
                 <span>返回庫存</span>
               </button>
             </div>
-            <div class="item-pills" id="price-item-pills"></div>
+            <div class="price-selector-box" id="price-selector-box">
+              <div class="price-cat-tabs" id="price-cat-tabs"></div>
+              <div class="item-pills" id="price-item-pills"></div>
+            </div>
 
             <div class="card">
               <div class="chart-header">
@@ -2257,6 +2301,15 @@
       renderPriceTab(true);
     };
     window.selectPriceItem = function(name) { selectedPriceItem = name; selectedPointIdx = null; renderPriceTab(true); };
+    window.selectPriceCategory = function(cat) {
+      const priceMap = buildPriceMap();
+      const catItems = Object.keys(priceMap).filter(n => getItemCategory(n) === cat).sort(compareItemNames);
+      if (catItems.length > 0) {
+        selectedPriceItem = catItems[0];
+        selectedPointIdx = null;
+        renderPriceTab(true);
+      }
+    };
     function buildChartPoints(recs) {
       const map = new Map();
       recs.forEach((r, recIdx) => {
@@ -2298,17 +2351,35 @@
 
     function renderPriceTab(autoScrollRight = true) {
       const priceMap = buildPriceMap();
-      const allItems = Object.keys(priceMap).sort((a, b) =>
-        (catalogMap[a]?.sortOrder ?? 999) - (catalogMap[b]?.sortOrder ?? 999) || a.localeCompare(b)
-      );
+      const allItems = Object.keys(priceMap).sort(compareItemNames);
+      const catsEl = document.getElementById('price-cat-tabs');
       const pillsEl = document.getElementById('price-item-pills');
       if (allItems.length === 0) {
+        if (catsEl) catsEl.innerHTML = '';
         pillsEl.innerHTML = '<div class="empty-state" style="width:100%;">尚無單價歷史紀錄</div>';
         return;
       }
       if (!priceMap[selectedPriceItem]) selectedPriceItem = allItems[0];
 
-      pillsEl.innerHTML = allItems.map(name => {
+      // Group items by category in STOCK_CATEGORY_ORDER
+      const byCat = {};
+      allItems.forEach(name => {
+        const c = getItemCategory(name);
+        if (!byCat[c]) byCat[c] = [];
+        byCat[c].push(name);
+      });
+      const activeCats = STOCK_CATEGORY_ORDER.filter(c => byCat[c]?.length);
+      const curCat = getItemCategory(selectedPriceItem);
+
+      if (catsEl) {
+        catsEl.innerHTML = activeCats.map(c => {
+          const isAct = c === curCat;
+          return `<button type="button" class="price-cat-tab ${isAct ? 'active' : ''}" onclick="selectPriceCategory('${escHtml(c)}')"><span>${escHtml(c)}</span><span class="cat-cnt">${byCat[c].length}</span></button>`;
+        }).join('');
+      }
+
+      const visibleItems = byCat[curCat] || allItems;
+      pillsEl.innerHTML = visibleItems.map(name => {
         const short = name.replace(/^.+? - /, '');
         return `<div class="item-pill ${name === selectedPriceItem ? 'active' : ''}" onclick="selectPriceItem('${name.replace(/'/g,"\\'")}')">${escHtml(short)}</div>`;
       }).join('');
