@@ -2070,7 +2070,11 @@
     }
 
     function getItemUnit(itemName) {
-      return getItemCategory(itemName) === '電音波' ? '條' : '堂';
+      const s = String(itemName || '');
+      if (getItemCategory(s) === '電音波') {
+        return (s.includes('電波') || s.includes('鳳凰')) ? '發' : '條';
+      }
+      return '堂';
     }
 
     function getItemBaseName(itemName) {
@@ -2594,9 +2598,9 @@
       const total = sets * perSet;
       const badge = document.getElementById(isCustom ? 'buy-custom-total-badge' : 'buy-total-badge');
       const curItemName = isCustom
-        ? (document.getElementById('buy-custom-cat')?.value || '')
+        ? `${document.getElementById('buy-custom-cat')?.value || ''} - ${document.getElementById('buy-custom-name')?.value || ''}`
         : (document.getElementById('buy-item')?.value || '');
-      const u = curItemName === '電音波' ? '條' : getItemUnit(curItemName);
+      const u = getItemUnit(curItemName);
       if (badge) {
         badge.textContent = `共 ${total} ${u}`;
         badge.classList.toggle('highlight', perSet > 1 && total > 0);
@@ -2605,12 +2609,13 @@
 
     window.autoDetectCustomPerSet = function(val) {
       const perEl = document.getElementById('buy-custom-per-set');
-      if (!perEl) return;
-      const detected = detectDefaultPerSet(val);
-      if (detected > 1 && (parseInt(perEl.value) || 1) === 1) {
-        perEl.value = String(detected);
-        window.updateBuyQtyBadge('custom');
+      if (perEl) {
+        const detected = detectDefaultPerSet(val);
+        if (detected > 1 && (parseInt(perEl.value) || 1) === 1) {
+          perEl.value = String(detected);
+        }
       }
+      window.updateBuyQtyBadge('custom');
     };
 
     window.handleBuyItemSelectChange = function(sel) {
