@@ -311,6 +311,21 @@
       color: var(--primary-text);
       letter-spacing: 0.3px;
     }
+    .header-back-btn {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      padding: 6px 10px 6px 2px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .header-back-btn:active { opacity: 0.65; }
+    .header-back-btn .ico { width: 19px; height: 19px; }
 
     /* Item Pill Selector on Price Tab */
     .item-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
@@ -708,12 +723,17 @@
     <symbol id="ico-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
     <symbol id="ico-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
     <symbol id="ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="ico-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
   </svg>
   <div id="toast">訊息通知</div>
 
   <div class="mobile-shell">
     <header class="app-header">
-      <img class="header-logo" src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
+      <button type="button" class="header-back-btn" id="btn-header-back" onclick="backToStockFromPrice()" aria-label="返回庫存">
+        <svg class="ico"><use href="#ico-arrow-left"/></svg>
+        <span>庫存</span>
+      </button>
+      <img class="header-logo" id="header-logo" src="https://www.dr-shine.com.tw/assets/logo-7ddbe3d836045b0ad6cd10e2df4f021e99cfe3a6c2f16c6e52881c0140cd8c48.svg" alt="Dr. Shine">
       <div class="header-right">
         <button type="button" class="user-chip-btn" id="btn-user-account" style="display:none;" onclick="handleAccountClick()">
           <span class="user-avatar" id="user-avatar">P</span>
@@ -917,7 +937,7 @@
 
               <div style="margin-bottom:14px; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--error-color);">
                 <input type="checkbox" id="use-allow-others" onchange="renderUseHoldingOptions()" style="width:16px; height:16px; accent-color:var(--error-color);">
-                <label for="use-allow-others" style="margin:0; cursor:pointer;">解鎖顯示「掛在我名下、但由別人付費」的課程（避免誤用預設隱藏）</label>
+                <label for="use-allow-others" style="margin:0; cursor:pointer;">解鎖顯示「他人課程掛在自己名下」的項目（避免誤用預設隱藏）</label>
               </div>
 
               <div id="use-notice" class="info-callout gold" style="display:none;"></div>
@@ -958,7 +978,7 @@
         <div class="nav-icon">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
         </div>
-        <span>剩餘</span>
+        <span>庫存</span>
       </div>
       <div class="nav-item" data-tab="price" onclick="switchTab('price', this)">
         <div class="nav-icon">
@@ -1327,7 +1347,30 @@
     };
 
     // ========= Tabs =========
-    window.switchTab = function(tabName, navEl) {
+    let priceOpenedFromStock = false;
+    let savedStockScrollTop = 0;
+
+    function syncHeaderBackButton(tabName) {
+      const showBack = (tabName === 'price' && priceOpenedFromStock);
+      const backBtn = document.getElementById('btn-header-back');
+      const logoEl = document.getElementById('header-logo');
+      if (backBtn) backBtn.style.display = showBack ? 'inline-flex' : 'none';
+      if (logoEl) logoEl.style.display = showBack ? 'none' : 'block';
+    }
+
+    window.backToStockFromPrice = function() {
+      priceOpenedFromStock = false;
+      window.switchTab('stock');
+      requestAnimationFrame(() => {
+        const sc = document.getElementById('main-scroll');
+        if (sc) sc.scrollTop = savedStockScrollTop;
+      });
+    };
+
+    window.switchTab = function(tabName, navEl, keepBackFlag = false) {
+      if (!keepBackFlag) priceOpenedFromStock = false;
+      syncHeaderBackButton(tabName);
+
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById(`${tabName}-tab`).classList.add('active');
@@ -1352,9 +1395,11 @@
 
     window.jumpToPrice = function(name) {
       if (priceLogsList.some(p => p.item === name)) {
+        savedStockScrollTop = document.getElementById('main-scroll')?.scrollTop || 0;
         selectedPriceItem = name;
         selectedPointIdx = null;
-        window.switchTab('price');
+        priceOpenedFromStock = true;
+        window.switchTab('price', null, true);
       } else {
         window.showMessage(`「${name}」目前尚無單價歷史紀錄`);
       }
@@ -1458,12 +1503,12 @@
         `;
       }
 
-      // Section 3: 掛在我名下，但是別人付費（不可誤用！）
+      // Section 3: 他人課程掛在自己名下（不可誤用！）
       if (heldForOthers.length > 0) {
         html += `
           <div class="card card-warn">
             <div class="stock-group-title" style="color:var(--error-color); border-bottom-color:#EBCACA;">
-              <span class="inline-ico"><svg class="ico"><use href="#ico-lock"/></svg><span>掛在我名下・別人買的（請勿誤用）</span></span>
+              <span class="inline-ico"><svg class="ico"><use href="#ico-lock"/></svg><span>他人課程掛在自己名下 (請勿誤用)</span></span>
               <span style="font-size:12px; font-weight:600;">${heldForOthers.length} 項</span>
             </div>
             ${heldForOthers.map(h => `
@@ -1963,7 +2008,7 @@
         ).join('') + `</optgroup>`;
       }
       if (allowOthers && heldOthers.length > 0) {
-        html += `<optgroup label="[掛在我名下・別人付費，請確認再扣]">` + heldOthers.map(h =>
+        html += `<optgroup label="[他人課程掛在自己名下，請確認再扣]">` + heldOthers.map(h =>
           `<option value="${escHtml(h.id)}">[他人付費] ${escHtml(h.itemName)}（${escHtml(memberName(h.payer))} 付費｜剩 ${h.remaining} 堂）</option>`
         ).join('') + `</optgroup>`;
       }
