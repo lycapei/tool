@@ -408,6 +408,56 @@
       color: var(--primary-text);
       letter-spacing: 0.3px;
     }
+    .item-picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .item-picker-head label {
+      font-size: 12px;
+      color: var(--secondary-text);
+      font-weight: 600;
+      margin: 0;
+    }
+    .input-mode-tabs {
+      display: inline-flex;
+      background: #F1ECE3;
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .input-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--secondary-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .input-mode-btn.active {
+      background: #FFFFFF;
+      color: var(--accent-dark);
+      box-shadow: 0 1px 3px rgba(45, 40, 34, 0.10);
+    }
+    .custom-item-box {
+      background: #FAF7F0;
+      border: 1px solid #E8DFCE;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .custom-item-row {
+      display: flex;
+      gap: 8px;
+    }
     .price-back-row {
       margin: 2px 0 10px;
     }
@@ -1168,12 +1218,47 @@
                 <input type="text" id="buy-note" class="form-control" placeholder="例：[2027母親節] 粉刺套組 / 滿萬券折$1,000">
               </div>
 
-              <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <div class="item-picker-head">
+                <label>療程項目與堂數</label>
+                <div class="input-mode-tabs" role="tablist" aria-label="輸入方式">
+                  <button type="button" id="buy-mode-select" class="input-mode-btn active" onclick="setBuyInputMode('select')">選擇既有</button>
+                  <button type="button" id="buy-mode-custom" class="input-mode-btn" onclick="setBuyInputMode('custom')">自行輸入</button>
+                </div>
+              </div>
+
+              <div id="buy-select-wrap" style="display:flex; gap:8px; margin-bottom:10px;">
                 <div style="flex:2.2;">
-                  <select id="buy-item" class="form-control"></select>
+                  <select id="buy-item" class="form-control" onchange="handleBuyItemSelectChange(this)"></select>
                 </div>
                 <div style="flex:0.85;">
                   <input type="number" id="buy-qty" class="form-control" value="1" min="1" placeholder="堂數">
+                </div>
+              </div>
+
+              <div id="buy-custom-wrap" class="custom-item-box" style="display:none;">
+                <div class="custom-item-row">
+                  <div style="flex:0.95;">
+                    <select id="buy-custom-cat" class="form-control" style="font-size:13.5px;">
+                      <option value="美療">美療</option>
+                      <option value="雷射">雷射</option>
+                      <option value="微整">微整</option>
+                      <option value="電音波">電音波</option>
+                      <option value="育髮">育髮</option>
+                      <option value="體雕">體雕</option>
+                      <option value="">不加分類</option>
+                    </select>
+                  </div>
+                  <div style="flex:2;">
+                    <input type="text" id="buy-custom-name" class="form-control" placeholder="輸入療程名稱（例：保濕點滴）" maxlength="60">
+                  </div>
+                </div>
+                <div class="custom-item-row">
+                  <div style="flex:1.6;">
+                    <input type="number" id="buy-custom-list" class="form-control" min="0" placeholder="單堂原價（選填，供比例攤提）">
+                  </div>
+                  <div style="flex:0.85;">
+                    <input type="number" id="buy-custom-qty" class="form-control" value="1" min="1" placeholder="堂數">
+                  </div>
                 </div>
               </div>
               <button type="button" class="btn-secondary" onclick="addBuyItem()">+ 加入套組明細</button>
@@ -1391,12 +1476,13 @@
     let priceLogsList = [];   // [{ id, txId, date, item, unitPrice, listPrice, qty, source, timestamp }]
 
     let buyCart = [];
+    let buyInputMode = "select"; // 'select' | 'custom'
     let selectedPriceItem = "美療 - AB酸";
     let priceRange = "all";
     let selectedPointIdx = null;
     let historyFilter = "all";
 
-    const safeId = (s) => String(s || '').trim().replace(/\//g, '-').replace(/\s+/g, '');
+    const safeId = (s) => String(s || '').trim().replace(/\//g, '-').replace(/\s+/g, '').replace(/__+/g, '_');
     const makeHoldingId = (holder, payer, item) => `${safeId(holder)}__${safeId(payer)}__${safeId(item)}`;
 
     function getLocalToday() {
@@ -2153,29 +2239,94 @@
       const cur = sel.value;
       const sorted = Object.values(catalogMap).sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || a.itemName.localeCompare(b.itemName));
       sel.innerHTML = '<option value="" disabled selected>選擇療程項目</option>' +
-        sorted.map(c => `<option value="${escHtml(c.itemName)}">${escHtml(c.itemName)} (定價 ${fmtMoney(c.listPrice)})</option>`).join('');
-      if (cur) sel.value = cur;
+        sorted.map(c => `<option value="${escHtml(c.itemName)}">${escHtml(c.itemName)} (定價 ${fmtMoney(c.listPrice)})</option>`).join('') +
+        '<option value="__CUSTOM__">＋ 自行輸入新課程...</option>';
+      if (cur && cur !== '__CUSTOM__') sel.value = cur;
     }
 
+    window.setBuyInputMode = function(mode) {
+      buyInputMode = mode === 'custom' ? 'custom' : 'select';
+      document.getElementById('buy-mode-select')?.classList.toggle('active', buyInputMode === 'select');
+      document.getElementById('buy-mode-custom')?.classList.toggle('active', buyInputMode === 'custom');
+      const selWrap = document.getElementById('buy-select-wrap');
+      const cusWrap = document.getElementById('buy-custom-wrap');
+      if (selWrap) selWrap.style.display = buyInputMode === 'select' ? 'flex' : 'none';
+      if (cusWrap) cusWrap.style.display = buyInputMode === 'custom' ? 'flex' : 'none';
+      if (buyInputMode === 'custom') {
+        const sel = document.getElementById('buy-item');
+        if (sel && sel.value === '__CUSTOM__') sel.value = '';
+        setTimeout(() => document.getElementById('buy-custom-name')?.focus(), 40);
+      }
+    };
+
+    window.handleBuyItemSelectChange = function(sel) {
+      if (sel.value === '__CUSTOM__') {
+        window.setBuyInputMode('custom');
+      }
+    };
+
     window.addBuyItem = function() {
-      const sel = document.getElementById('buy-item');
-      const item = sel.value;
-      const qty = parseInt(document.getElementById('buy-qty').value);
-      if (!item) return window.showMessage("請先選擇療程項目", true);
-      if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
+      let item = '';
+      let qty = 0;
+      let customListPrice = null;
+      let customCategory = '';
+
+      if (buyInputMode === 'custom') {
+        const rawName = (document.getElementById('buy-custom-name')?.value || '').trim();
+        const cat = (document.getElementById('buy-custom-cat')?.value || '').trim();
+        const rawList = document.getElementById('buy-custom-list')?.value;
+        qty = parseInt(document.getElementById('buy-custom-qty')?.value);
+        if (!rawName) return window.showMessage("請輸入療程名稱", true);
+        if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
+
+        const hasPrefix = rawName.includes(' - ') || rawName.includes('－') || (rawName.includes('-') && !rawName.startsWith('-'));
+        item = (cat && !hasPrefix) ? `${cat} - ${rawName}` : rawName;
+        if (item.length > 80) return window.showMessage("療程名稱請控制在 80 字以內", true);
+        customListPrice = (rawList !== '' && rawList !== null && rawList !== undefined)
+          ? Math.max(0, Math.min(10000000, parseInt(rawList) || 0))
+          : (catalogMap[item]?.listPrice ?? 0);
+        customCategory = cat || (item.includes(' - ') ? item.split(' - ')[0].trim() : '其他');
+      } else {
+        const sel = document.getElementById('buy-item');
+        item = sel.value;
+        qty = parseInt(document.getElementById('buy-qty').value);
+        if (!item || item === '__CUSTOM__') return window.showMessage("請先選擇療程項目", true);
+        if (!qty || qty <= 0) return window.showMessage("請輸入正確堂數", true);
+      }
+
       if (buyCart.length >= 12) return window.showMessage("單筆最多加入 12 項療程", true);
 
+      const effectiveList = customListPrice !== null ? customListPrice : (catalogMap[item]?.listPrice || 0);
       const ex = buyCart.find(c => c.item === item);
-      if (ex) ex.qty += qty;
-      else buyCart.push({ item, qty, mode: 'ratio', fixedPrice: catalogMap[item]?.listPrice || 1000 });
-      sel.value = '';
-      document.getElementById('buy-qty').value = '1';
+      if (ex) {
+        ex.qty += qty;
+        if (customListPrice !== null) ex.customListPrice = customListPrice;
+      } else {
+        buyCart.push({
+          item,
+          qty,
+          mode: 'ratio',
+          fixedPrice: effectiveList || 1000,
+          customListPrice,
+          customCategory
+        });
+      }
+
+      if (buyInputMode === 'custom') {
+        document.getElementById('buy-custom-name').value = '';
+        document.getElementById('buy-custom-list').value = '';
+        document.getElementById('buy-custom-qty').value = '1';
+      } else {
+        document.getElementById('buy-item').value = '';
+        document.getElementById('buy-qty').value = '1';
+      }
       renderBuyCart();
       window.renderBuyPreview();
     };
     window.setCartMode = function(idx, mode) {
       buyCart[idx].mode = mode;
-      if (mode === 'fixed' && !buyCart[idx].fixedPrice) buyCart[idx].fixedPrice = Math.min(2000, catalogMap[buyCart[idx].item]?.listPrice || 1000);
+      const lp = buyCart[idx].customListPrice ?? catalogMap[buyCart[idx].item]?.listPrice ?? 0;
+      if (mode === 'fixed' && !buyCart[idx].fixedPrice) buyCart[idx].fixedPrice = Math.min(2000, lp || 1000);
       renderBuyCart();
       window.renderBuyPreview();
     };
@@ -2211,12 +2362,13 @@
       const net = Math.max(0, gross - discount);
       let fixedSum = 0, ratioWeightSum = 0;
       buyCart.forEach(c => {
+        const lp = c.customListPrice ?? catalogMap[c.item]?.listPrice ?? 0;
         if (c.mode === 'fixed') fixedSum += c.fixedPrice * c.qty;
-        if (c.mode === 'ratio') ratioWeightSum += (catalogMap[c.item]?.listPrice || 1000) * c.qty;
+        if (c.mode === 'ratio') ratioWeightSum += (lp || 1000) * c.qty;
       });
       const rem = Math.max(0, net - fixedSum);
       const results = buyCart.map(c => {
-        const listPrice = catalogMap[c.item]?.listPrice || 0;
+        const listPrice = c.customListPrice ?? catalogMap[c.item]?.listPrice ?? 0;
         let unit = 0;
         if (c.mode === 'free') unit = 0;
         else if (c.mode === 'fixed') unit = c.fixedPrice;
@@ -2310,6 +2462,7 @@
 
         for (let idx = 0; idx < cleanItems.length; idx++) {
           const it = cleanItems[idx];
+          const srcRow = results[idx];
           // Shared priceLog (strictly matched against tx.items[idx] in rules!)
           if (it.unitPrice > 0) {
             const plRef = doc(db, 'priceLogs', `${txId}_${idx}`);
@@ -2318,6 +2471,18 @@
               unitPrice: it.unitPrice, listPrice: it.listPrice, qty: it.qty,
               payer, hiddenFromOthers,
               source: 'app', timestamp: nowIso, createdByUid: currentUser.uid
+            });
+          }
+
+          // Admin auto-saves brand-new custom courses to catalog so they appear in future dropdowns
+          if (myProfile.isAdmin && !catalogMap[it.item]) {
+            const catLabel = (srcRow.customCategory || (it.item.includes(' - ') ? it.item.split(' - ')[0].trim() : '其他')).slice(0, 30) || '其他';
+            batch.set(doc(db, 'catalog', safeId(it.item)), {
+              itemName: it.item,
+              category: catLabel,
+              listPrice: it.listPrice || 0,
+              halfRef: null,
+              sortOrder: 100
             });
           }
 
