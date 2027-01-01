@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-title" content="帽T熊目錄">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=1">
+  <link rel="icon" type="image/png" href="icon.png?v=1">
+  <title>帽T熊 365 故事機目錄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-soft: #F2EFE8;
+      --text: #272522;
+      --text-sub: #746E66;
+      --text-muted: #A19A90;
+      --border: #E8E3DA;
+      --sage: #4B8B63;
+      --sage-dark: #386C4B;
+      --sage-soft: #EAF4EE;
+      --coral: #E06D53;
+      --coral-soft: #FDF0EC;
+      --gold: #D4932A;
+      --gold-soft: #FDF5E6;
+      --shadow-sm: 0 2px 8px rgba(39, 37, 34, 0.045);
+      --shadow-md: 0 8px 24px rgba(39, 37, 34, 0.10);
+      --radius: 16px;
+      --header-h: 56px;
+      --tabbar-h: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* iOS 26/27 Home Screen PWA solid status bar cap (clickable, NO pointer-events: none) */
+    .status-bar-cap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: env(safe-area-inset-top, 0px);
+      background-color: #FFFFFF;
+      z-index: 35;
+      font-size: 1px;
+      line-height: 1px;
+      color: transparent;
+      user-select: none;
+    }
+
+    .mobile-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+    }
+
+    .app-header {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: var(--header-h);
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #FFFBF4;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+      border: 1px solid rgba(75, 139, 99, 0.22);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .header-pill:active {
+      transform: scale(0.96);
+    }
+
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 12px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-h) + 20px);
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Search box */
+    .search-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: var(--bg);
+      padding-bottom: 10px;
+      margin: -2px -14px 4px -14px;
+      padding-left: 14px;
+      padding-right: 14px;
+      padding-top: 2px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 0 12px;
+      height: 46px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-wrap:focus-within {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(75, 139, 99, 0.12);
+    }
+
+    .search-ico {
+      font-size: 16px;
+      margin-right: 8px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 15.5px;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .clear-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .clear-btn.show {
+      display: inline-flex;
+    }
+
+    /* Quick chips & Folder filter rail */
+    .chip-rail {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 8px 0 2px 0;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .chip-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+
+    .cat-chip.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(75, 139, 99, 0.28);
+    }
+
+    .sub-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sub-chip.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #FFFFFF;
+    }
+
+    .quick-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0 2px 0;
+      scrollbar-width: none;
+    }
+
+    .quick-tags::-webkit-scrollbar { display: none; }
+
+    .qtag-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .qtag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sage-dark);
+      background: var(--sage-soft);
+      border: none;
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .qtag-clear {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 8px 2px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .filter-toggle.active {
+      background: var(--coral-soft);
+      border-color: rgba(224, 109, 83, 0.35);
+      color: var(--coral);
+    }
+
+    /* Track Card */
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .track-card {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 11px 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .track-card:active {
+      transform: scale(0.985);
+    }
+
+    .track-no-box {
+      min-width: 54px;
+      padding: 7px 6px;
+      border-radius: 11px;
+      text-align: center;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .track-no-num {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .track-no-num.range {
+      font-size: 11.5px;
+      letter-spacing: -0.03em;
+    }
+
+    .track-no-folder {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 2px;
+      line-height: 1;
+    }
+
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .track-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.32;
+      word-break: break-word;
+    }
+
+    .badge-new {
+      display: inline-block;
+      background: #E8565C;
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      line-height: 1.3;
+      vertical-align: middle;
+    }
+
+    .track-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .meta-folder-pill {
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .meta-lp {
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .track-lists-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .in-list-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: #9A6414;
+    }
+
+    .fav-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+
+    .fav-btn.saved {
+      background: var(--coral-soft);
+      border-color: rgba(224, 109, 83, 0.35);
+      color: var(--coral);
+    }
+
+    .fav-btn:active {
+      transform: scale(0.9);
+    }
+
+    mark {
+      background: #FDE99C;
+      color: var(--text);
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .load-more-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--sage-dark);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Custom Playlists View */
+    .pl-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .btn-primary-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--sage);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pl-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 12px 0;
+      scrollbar-width: none;
+    }
+
+    .pl-tabs::-webkit-scrollbar { display: none; }
+
+    .pl-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pl-tab.active {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+    }
+
+    .pl-tab-count {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.06);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .pl-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pl-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pl-emoji-big {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--sage-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .pl-banner-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .pl-banner-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .pl-banner-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn.danger {
+      color: #C94D4D;
+      background: #FDF1F1;
+      border-color: #F3D5D5;
+    }
+
+    .empty-card {
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: 18px;
+      padding: 30px 18px;
+      text-align: center;
+      color: var(--text-sub);
+    }
+
+    .empty-emoji {
+      font-size: 34px;
+      margin-bottom: 8px;
+    }
+
+    .empty-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    /* Folders Directory Grid */
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .folder-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 12px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .folder-card:active {
+      transform: scale(0.98);
+    }
+
+    .folder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .folder-icon-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .folder-num-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .folder-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .folder-meta {
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .utility-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .utility-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin: 0 0 6px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .utility-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin: 0 0 11px 0;
+    }
+
+    .utility-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      z-index: 30;
+    }
+
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      height: var(--tabbar-h);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-btn .nav-ico {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--sage-dark);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 7px;
+      right: calc(50% - 22px);
+      min-width: 17px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--coral);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-badge.show {
+      display: inline-flex;
+    }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 26, 23, 0.44);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 12px 18px calc(env(safe-area-inset-bottom, 0px) + 20px) 18px;
+      max-height: 86vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: #DDD7CE;
+      border-radius: 999px;
+      margin: 0 auto 14px auto;
+    }
+
+    .spotlight-box {
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .spotlight-folder {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .spotlight-no {
+      font-size: 42px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .spotlight-no.range {
+      font-size: 30px;
+    }
+
+    .spotlight-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    .spotlight-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 6px;
+    }
+
+    .sheet-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin: 10px 0 8px 0;
+    }
+
+    .pl-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .pl-check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .pl-check-row.checked {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .pl-check-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .pl-check-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid #C8C1B6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #FFFFFF;
+    }
+
+    .pl-check-row.checked .pl-check-box {
+      border-color: var(--sage);
+      background: var(--sage);
+    }
+
+    .quick-create-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .text-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 14.5px;
+      color: var(--text);
+      outline: none;
+      background: var(--surface);
+    }
+
+    .text-input:focus {
+      border-color: var(--sage);
+    }
+
+    .emoji-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0 14px 0;
+    }
+
+    .emoji-opt {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-size: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .emoji-opt.active {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .btn-block {
+      width: 100%;
+      height: 44px;
+      border-radius: 13px;
+      border: none;
+      background: var(--sage);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .btn-cancel {
+      width: 100%;
+      height: 42px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tabbar-h) + 16px);
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(39, 37, 34, 0.92);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
+
+    /* Required iOS standalone viewport fix */
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html, body, .mobile-shell {
+        height: 100vh;
+      }
+      .status-bar-cap {
+        min-height: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="status-bar-cap" aria-hidden="true">&nbsp;</div>
+
+  <div class="mobile-shell">
+    <header class="app-header">
+      <div class="header-brand">
+        <img class="brand-icon" src="icon.png?v=1" alt="帽T熊">
+        <div class="brand-text">
+          <div class="brand-title">帽T熊 365 故事機目錄</div>
+          <div class="brand-sub" id="headerCount">全 12 大資料夾 · 共 3,390 筆曲目</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="header-pill" href="catalog.pdf" target="_blank" rel="noopener">📄 PDF</a>
+      </div>
+    </header>
+
+    <main class="scroll-area" id="scrollArea">
+      <div class="container">
+        <!-- TAB 1: SEARCH & BROWSE -->
+        <section class="view-pane active" id="pane-search">
+          <div class="search-sticky">
+            <div class="search-wrap">
+              <span class="search-ico">🔍</span>
+              <input id="searchInput" class="search-input" type="search" inputmode="search"
+                     placeholder="搜尋曲名、編號、資料夾（如：刷牙、YOYO、台語 蘋果）" autocomplete="off">
+              <button id="clearSearchBtn" class="clear-btn" aria-label="清除搜尋">×</button>
+            </div>
+            <div class="quick-tags" id="quickTags"></div>
+            <div class="chip-rail" id="catChips"></div>
+            <div class="chip-rail" id="subChips" style="display:none; padding-top:4px;"></div>
+          </div>
+
+          <div class="result-bar">
+            <span id="resultStats">顯示中...</span>
+            <button id="newOnlyBtn" class="filter-toggle">✨ 只看 NEW</button>
+          </div>
+
+          <div class="track-list" id="trackList"></div>
+          <button id="loadMoreBtn" class="load-more-btn" style="display:none;">載入更多曲目</button>
+        </section>
+
+        <!-- TAB 2: CUSTOM PLAYLISTS -->
+        <section class="view-pane" id="pane-playlists">
+          <div class="pl-header-row">
+            <h2 class="section-title">❤️ 自訂點播清單</h2>
+            <button class="btn-primary-sm" id="openNewPlBtn">＋ 新增清單</button>
+          </div>
+          <div class="pl-tabs" id="plTabs"></div>
+          <div id="plContent"></div>
+        </section>
+
+        <!-- TAB 3: FOLDERS OVERVIEW & TOOLS -->
+        <section class="view-pane" id="pane-folders">
+          <div class="pl-header-row">
+            <h2 class="section-title">📂 全 12 大資料夾總覽</h2>
+            <span style="font-size:12px; color:var(--text-sub);">原冊 P.8–48</span>
+          </div>
+          <div class="folder-grid" id="folderGrid"></div>
+
+          <div class="utility-card">
+            <h3 class="utility-title">📄 完整可搜尋 PDF 電子目錄</h3>
+            <p class="utility-desc">已將第 8～48 頁全部曲目重新排版成清晰可搜尋文字的 A4 PDF，可隨時下載留存或列印。</p>
+            <div class="utility-btns">
+              <a class="btn-outline" href="catalog.pdf" target="_blank" rel="noopener">開啟 / 下載 PDF 目錄</a>
+            </div>
+          </div>
+
+          <div class="utility-card">
+            <h3 class="utility-title">🔄 同步或備份自訂清單</h3>
+            <p class="utility-desc">清單自動儲存在這支手機裡。如果想把「軒仔最愛」「睡前音樂」傳到爸爸或媽媽的另一支手機，點「複製清單碼」傳到 LINE 再貼上匯入即可！</p>
+            <div class="utility-btns">
+              <button class="btn-outline" id="exportPlBtn">📋 複製清單同步碼</button>
+              <button class="btn-outline" id="importPlBtn">📥 貼上匯入清單碼</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-btn active" data-tab="search">
+          <span class="nav-ico">🔍</span>
+          <span>找曲目</span>
+        </button>
+        <button class="nav-btn" data-tab="playlists">
+          <span class="nav-ico">❤️</span>
+          <span>自訂清單</span>
+          <span class="nav-badge" id="plNavBadge">0</span>
+        </button>
+        <button class="nav-btn" data-tab="folders">
+          <span class="nav-ico">📂</span>
+          <span>資料夾</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Track Detail & Add-to-Playlist Sheet -->
+  <div class="sheet-backdrop" id="trackSheet">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="spotlight-box" id="spotlightBox"></div>
+      <div class="sheet-label">加入自訂點播清單</div>
+      <div class="pl-check-list" id="sheetPlChecks"></div>
+      <div class="quick-create-row">
+        <input id="quickPlInput" class="text-input" type="text" placeholder="或直接建立新清單（如：洗澡必聽）" maxlength="18">
+        <button id="quickPlAddBtn" class="btn-primary-sm" style="border-radius:12px; padding:0 14px;">建立並加入</button>
+      </div>
+      <button class="btn-cancel" id="closeTrackSheetBtn">完成</button>
+    </div>
+  </div>
+
+  <!-- Create / Edit Playlist Modal -->
+  <div class="sheet-backdrop" id="plModal">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h3 style="margin:0 0 12px 0; font-size:16.5px; font-weight:800;" id="plModalTitle">新增自訂清單</h3>
+      <input id="plNameInput" class="text-input" style="width:100%;" type="text" placeholder="清單名稱（例如：軒仔最愛、車上故事）" maxlength="20">
+      <div class="sheet-label">選擇圖示</div>
+      <div class="emoji-picker" id="emojiPicker"></div>
+      <button class="btn-block" id="savePlModalBtn">儲存清單</button>
+      <button class="btn-cancel" id="closePlModalBtn">取消</button>
+    </div>
+  </div>
+
+  <!-- Import Playlist Modal -->
+  <div class="sheet-backdrop" id="importModal">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h3 style="margin:0 0 8px 0; font-size:16.5px; font-weight:800;">📥 匯入自訂清單碼</h3>
+      <p style="font-size:12.5px; color:var(--text-sub); margin:0 0 10px 0;">把從另一支手機複製的清單同步碼貼在下方，會與現有清單合併（同名清單自動合併曲目）。</p>
+      <textarea id="importCodeInput" class="text-input" style="width:100%; height:96px; padding:10px; resize:none;" placeholder="貼上清單同步碼..."></textarea>
+      <button class="btn-block" id="confirmImportBtn">開始匯入</button>
+      <button class="btn-cancel" id="closeImportModalBtn">取消</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CATS = [{"id":1,"name":"授權品牌兒歌","short":"YOYO 兒歌","icon":"🎵","color":"#D9667B","soft":"#FDF0F3","pages":"P.8–9"},{"id":2,"name":"小牛津經典兒歌","short":"經典兒歌","icon":"🎶","color":"#2E8B8A","soft":"#EDF7F7","pages":"P.10–14"},{"id":3,"name":"365 則故事及名曲","short":"365 故事名曲","icon":"📖","color":"#4A7FB5","soft":"#EFF5FB","pages":"P.15–19"},{"id":4,"name":"名家創作繪本","short":"創作繪本","icon":"🎨","color":"#5C9A52","soft":"#F0F8EE","pages":"P.20"},{"id":5,"name":"快樂小學堂","short":"快樂小學堂","icon":"🏫","color":"#D97E38","soft":"#FDF4EB","pages":"P.21–26"},{"id":6,"name":"英語樂園","short":"英語樂園","icon":"🔤","color":"#7E5FA6","soft":"#F5F0FA","pages":"P.26–29"},{"id":7,"name":"十萬個為什麼","short":"十萬個為什麼","icon":"💡","color":"#3A94C5","soft":"#EDF6FB","pages":"P.29–30"},{"id":8,"name":"小牛津基礎百科","short":"基礎百科","icon":"🌍","color":"#C49123","soft":"#FDF8EA","pages":"P.30–39"},{"id":9,"name":"成功名人故事","short":"名人故事","icon":"🏆","color":"#3C6E9F","soft":"#EEF3F9","pages":"P.39"},{"id":10,"name":"舒眠哼唱音樂","short":"舒眠音樂","icon":"🌙","color":"#C2616A","soft":"#FBF0F1","pages":"P.40–41"},{"id":11,"name":"卡拉 OK 歡唱童謠","short":"卡拉 OK","icon":"🎤","color":"#589151","soft":"#F0F7EF","pages":"P.41–45"},{"id":12,"name":"台灣好好玩","short":"台灣好好玩","icon":"🚂","color":"#6D5AA1","soft":"#F3F0FA","pages":"P.46–48"}];
+    const SUBS = ["YOYO 親子台律動童謠","中文兒歌","節慶故事童謠","生活小品德故事童謠","英文兒歌","台語兒歌","客語兒歌","日語兒歌","YOYO 童話故事","節慶童話故事","名家創作繪本","小牛津經典故事","成語故事","寓言故事","生活小品德","智慧小故事","動物童話","交響樂、弦樂世界名曲（胎教睡眠音樂）","鋼琴名曲","兒童交響樂（胎教睡眠音樂）","文創保健繪本系列","EQ 啟發繪本","動物尾巴布書系列","小故事大啟發","小湯姆與尤利先生","風境農場","世界經典童話（紅）＆世紀童話精選（藍）","三字經 幼兒版 (P.112-114)","三字經 注釋版","弟子規 RAP 版 (P.115-116)","弟子規 注釋版","注音學習ㄅㄆㄇ","唐詩 幼兒版 (P.117-121)","唐詩 注釋版","大家學成語","順口溜 (P.122-124)","繞口令 (P.125-127)","問候語","九九乘法","品德教育音樂繪本","5Q 七巧故事屋","短篇世界經典童話","ABC 基礎學習","英文單字學習","十萬個為什麼","安全認知小錦囊","安全認知小錦囊・一、人身安全","安全認知小錦囊・二、外出安全","安全認知小錦囊・三、居家安全","基礎百科","基礎百科問與答","基礎百科小知識","生活台語","生活客語","世界成功偉人傳記","世界成功偉人傳記 問與答","心靈情境音樂","古典胎教音樂","心靈音樂","電音舞曲","卡拉OK—中文兒歌","卡拉OK—英文兒歌","卡拉OK—台語兒歌","卡拉OK—客語兒歌","卡拉OK—日文兒歌","台北市","基隆市","新北市","桃園市","新竹縣市","苗栗縣","台中市","彰化縣","雲林縣","南投縣","嘉義縣市","台南市","高雄市","屏東縣","宜蘭縣","花蓮縣","台東縣","離島","原住民"];
+    // Compact row: [catIdx(1..12), subIdx, no, title, lp, bp, isNew(0|1)]
+    const RAW_TRACKS = [[1,0,"001","YOYO 樂園","02",8,0],[1,0,"002","彩虹的約定","02",8,0],[1,0,"003","星星的心","02",8,0],[1,0,"004","卡加布列島","03",8,0],[1,0,"005","阿媽買魚","03",8,0],[1,0,"006","洗澡呱呱呱","03",8,0],[1,0,"007","YOYO 百分百","04",8,0],[1,0,"008","拍拍拍","05",8,0],[1,0,"009","蒲公英","05",8,0],[1,0,"010","Dan Dan Dan Dan","06",8,0],[1,0,"011","微笑包裹","06",8,0],[1,0,"012","LOVE","07",8,0],[1,0,"013","YOYO 新世界","07",8,0],[1,0,"014","Bri Ba Vu","08",8,0],[1,0,"015","生日快快樂","08",8,0],[1,0,"016","彩色棉花糖","09",8,0],[1,0,"017","巧克力盒子","10",8,0],[1,0,"018","今天要玩什麼","10",8,0],[1,0,"019","形狀變變變","11",8,0],[1,0,"020","體操 123","11",8,0],[1,0,"021","幸福電波","12",8,0],[1,0,"022","Gimme Five","12",8,0],[1,0,"023","鳥鳥功夫","13",8,0],[1,0,"024","怪獸 Elei Elei","13",8,0],[1,0,"025","畫畫魔法","14",8,0],[1,0,"026","YOYO Party","14",8,0],[1,0,"027","叭噗冰淇淋","15",8,0],[1,0,"028","跳舞天堂","15",8,0],[1,0,"029","打起精神來","16",8,0],[1,0,"030","甜心世界","16",8,0],[1,0,"031","YOYO 嘿嗨哈","16",8,0],[1,0,"032","地球寶貝","17",8,0],[1,0,"033","爺爺的大果園","17",8,0],[1,0,"034","螢火蟲","17",8,0],[1,0,"035","天空遊樂場","18",8,0],[1,0,"036","願望屋","18",8,0],[1,0,"037","YOYO Love You","19",8,0],[1,0,"038","我要去海邊","19",8,0],[1,0,"039","釣魚記","19",8,0],[1,0,"040","我們是麻吉","20",8,0],[1,0,"041","快樂背包客","20",8,0],[1,0,"042","勾勾手指頭","21",8,0],[1,0,"043","聲音接力賽","21",8,0],[1,0,"044","阿嗚 Happy 來玩耍","22",8,0],[1,0,"045","哈啦嘎啦蹦","22",8,0],[1,0,"046","YOYO 嘉年華","23",8,0],[1,0,"047","動物音樂課","23",8,0],[1,0,"048","叫叫叫","24",8,0],[1,0,"049","捏泥巴","24",8,0],[1,0,"050","小秘密","25",8,0],[1,0,"051","YOYO V.V.I.P","26",8,0],[1,0,"052","勇敢小超人","26",8,0],[1,0,"053","快樂木屐鞋","27",8,0],[1,0,"054","功夫小子","27",8,0],[1,0,"055","打掃扭扭舞","28",8,0],[1,0,"056","鴨子恰恰恰","29",8,0],[1,0,"057","球球不見了","29",8,0],[1,0,"058","長高精靈","30",8,0],[1,0,"059","甜蜜童話屋","30",8,0],[1,0,"060","彩色雨傘花","30",8,0],[1,0,"061","爸爸媽媽咪呀","31",8,0],[1,0,"062","水果拼盤","31",8,0],[1,0,"063","糖果俱樂部","32",8,0],[1,0,"064","YOYO 愛世界","32",8,0],[1,0,"065","身體躲貓貓","33",9,0],[1,0,"066","風兒吹向哪邊","33",9,0],[1,0,"067","螞蟻狂想曲","34",9,0],[1,0,"068","泡泡愛唱歌","35",9,0],[1,0,"069","蟲蟲派對","35",9,0],[1,0,"070","微笑嘟嚕嚕","35",9,0],[1,0,"071","音樂塗鴉","36",9,0],[1,0,"072","愛是大明星","36",9,0],[1,0,"073","Go!Go! 加油","37",9,0],[1,0,"074","YOYO Colorful","37",9,0],[1,0,"075","和動物做朋友","38",9,0],[1,0,"076","一起去爬山","39",9,0],[1,0,"077","體操變奏曲","39",9,0],[1,0,"078","大鬍子","39",9,0],[1,0,"079","小丑先生哇哈哈","40",9,0],[1,0,"080","See You Next Time","40",9,0],[1,0,"081","玩具的願望","41",9,0],[1,0,"082","時鐘在走路","41",9,0],[1,0,"083","小木馬","42",9,0],[1,0,"084","光陰之舞","42",9,0],[1,0,"085","森林 Party","43",9,0],[1,0,"086","仙子的故鄉","43",9,0],[1,0,"087","小公主的星願","43",9,0],[1,0,"088","蔬菜水果圓舞曲","44",9,0],[1,0,"089","樂活特慢車","44",9,0],[1,0,"090","棒棒棒","45",9,0],[1,0,"091","跳舞機器人","45",9,0],[1,0,"092","笑一個","46",9,0],[1,0,"093","喵喵喵","46",9,0],[1,0,"094","火車嘟嘟嘟","47",9,0],[1,0,"095","嘟咪熱帶魚","47",9,0],[1,0,"096","Happy Jump","48",9,0],[1,0,"097","OK！Alright","48",9,0],[1,0,"098","我是小黑","48",9,0],[1,0,"099","Buddy Buddy","49",9,0],[1,0,"100","小船長大冒險","49",9,0],[1,0,"101","暖和和的太陽","49",9,0],[1,0,"102","兔子跳跳跳","50",9,0],[1,0,"103","刷牙冠軍","50",9,0],[1,0,"104","Baby & Daddy","51",9,0],[1,0,"105","花時間","51",9,0],[1,0,"106","寶貝迷路了","51",9,0],[1,0,"107","恐龍巴士","52",9,0],[1,0,"108","飛","52",9,0],[1,0,"109","深秋的天使","53",9,0],[1,0,"110","瓦卡沙大酋長","53",9,0],[1,0,"111","點十成金","54",9,0],[1,0,"112","胖胖村傳奇","54",9,0],[1,0,"113","羞羞臉","55",9,0],[1,0,"114","寶寶晚安","55",9,0],[1,0,"115","愛就是我的家","56",9,0],[1,0,"116","寶貝四季謠","56",9,0],[1,0,"117","小小洋娃娃","57",9,0],[1,0,"118","夢想專賣店","57",9,0],[1,0,"119","YOYO 魔法咒","58",9,0],[1,0,"120","好朋友","59",9,0],[2,1,"001","說哈囉","60",10,0],[2,1,"002","郊遊","60",10,0],[2,1,"003","潑水歌","60",10,0],[2,1,"004","大象","60",10,0],[2,1,"005","蝴蝶","60",10,0],[2,1,"006","醜小鴨","60",10,0],[2,1,"007","小小姑娘","60",10,0],[2,1,"008","小花貓","61",10,0],[2,1,"009","哈巴狗","61",10,0],[2,1,"010","跳舞歌","61",10,0],[2,1,"011","春神來了","61",10,0],[2,1,"012","生日快樂","61",10,0],[2,1,"013","不怕大野狼","61",10,0],[2,1,"014","我來唱一首歌","61",10,0],[2,1,"015","Goodbye 記得我","61",10,0],[2,1,"016","拇指歌","61",10,0],[2,1,"017","倫敦鐵橋","62",10,0],[2,1,"018","拔蘿蔔","62",10,0],[2,1,"019","小老鼠上燈台","62",10,0],[2,1,"020","下雨不愁","62",10,0],[2,1,"021","頭兒肩膀膝腳趾","62",10,0],[2,1,"022","大野狼","62",10,0],[2,1,"023","世界真是小小小","62",10,0],[2,1,"024","猜拳歌","62",10,0],[2,1,"025","找朋友","62",10,0],[2,1,"026","小牛津九九乘法律動歌","63",10,0],[2,1,"027","哞哞家族主題曲","63",10,0],[2,1,"028","一起玩好好玩","63",10,0],[2,1,"029","登登！變身！","64",10,0],[2,1,"030","對不起","64",10,0],[2,1,"031","謝謝你","65",10,0],[2,1,"032","你好","65",10,0],[2,1,"033","動一動","65",10,0],[2,1,"034","嗯嗯","65",10,0],[2,1,"035","我愛吃飯","66",10,0],[2,1,"036","我好厲害","66",10,0],[2,1,"037","我會收東西","66",10,0],[2,1,"038","洗澎澎","66",10,0],[2,1,"039","快樂人生","67",10,0],[2,1,"040","我願做個好小孩","67",10,0],[2,1,"041","太陽出來了","67",10,0],[2,1,"042","歡樂歌","67",10,0],[2,1,"043","我的朋友在哪裡","67",10,0],[2,1,"044","舉你的右手擺一擺","67",10,0],[2,1,"045","握緊拳頭","68",10,0],[2,1,"046","放風箏","68",10,0],[2,1,"047","數蛤蟆","68",10,0],[2,1,"048","鴿子","68",10,0],[2,1,"049","馬","68",10,0],[2,1,"050","我是隻小小鳥","68",10,0],[2,1,"051","牽牛花","68",10,0],[2,1,"052","魚兒魚兒水中游","69",10,0],[2,1,"053","布穀","69",10,0],[2,1,"054","虹彩妹妹","69",10,0],[2,1,"055","農家好","69",10,0],[2,1,"056","螞蟻搬豆","69",10,0],[2,1,"057","沙里洪巴","69",10,0],[2,1,"058","伊比ㄚㄚ","69",10,0],[2,1,"059","手腳愛乾淨","70",10,0],[2,1,"060","123 拔蘿蔔","70",10,0],[2,1,"061","起床號","70",10,0],[2,1,"062","河馬大嘴巴","70",10,0],[2,1,"063","蚱蜢教跳高","70",10,0],[2,1,"064","母親節","71",10,0],[2,1,"065","端午節","71",10,0],[2,1,"066","中秋節","71",10,0],[2,1,"067","平安夜","71",11,0],[2,1,"068","聖誕老公公","71",11,0],[2,1,"069","聖誕樹","71",11,0],[2,1,"070","新年到","72",11,0],[2,1,"071","過新年","72",11,0],[2,1,"072","過年","72",11,0],[2,1,"073","元宵節","72",11,0],[2,1,"074","蘋果","72",11,0],[2,1,"075","鴨子妞妞","72",11,0],[2,1,"076","愛跳舞的毛毛蟲","72",11,0],[2,1,"077","小樹蛙","73",11,0],[2,1,"078","胖小豬","73",11,0],[2,1,"079","多汁的西瓜","73",11,0],[2,1,"080","可愛的松鼠","73",11,0],[2,1,"081","大老鷹","73",11,0],[2,1,"082","蟋蟀愛唱歌","73",11,0],[2,1,"083","小狗追尾巴","73",11,0],[2,1,"084","愛心鯨魚","73",11,0],[2,1,"085","貓熊玩呼拉圈","74",11,0],[2,1,"086","遇見貓頭鷹博士","74",11,0],[2,1,"087","長頸鹿數星星","74",11,0],[2,1,"088","斑馬音樂會","74",11,0],[2,1,"089","瓢蟲模特兒","74",11,0],[2,1,"090","努力的烏龜","74",11,0],[2,1,"091","國王企鵝愛玩耍","74",11,0],[2,1,"092","愛睡覺的無尾熊","74",11,0],[2,1,"093","愛吃的山羊","74",11,0],[2,1,"094","牛牛愛跳舞","75",11,0],[2,1,"095","老虎棒棒愛跳高","75",11,0],[2,1,"096","不迷路的鴿子","75",11,0],[2,1,"097","袋鼠拳擊手","75",11,0],[2,1,"098","像寶石的葡萄","75",11,0],[2,1,"099","金剛鸚鵡","75",11,0],[2,1,"100","跳舞的螢火蟲","75",11,0],[2,1,"101","帥氣的雄獅","75",11,0],[2,1,"102","美味的香蕉","75",11,0],[2,1,"103","滿天的海鷗","76",11,0],[2,1,"104","一隻大野狼","76",11,0],[2,1,"105","兩把斧頭","76",11,0],[2,1,"106","三隻小豬","76",11,0],[2,1,"107","四個好朋友","76",11,0],[2,1,"108","五顆魔豆","76",11,0],[2,1,"109","國王的六件新衣","76",11,0],[2,1,"110","七個小矮人","77",11,0],[2,1,"111","八隻小老鼠","77",11,0],[2,1,"112","九隻螞蟻忙做工","77",11,0],[2,1,"113","十個小錫兵","77",11,0],[2,1,"114","十一位仙女","77",11,0],[2,1,"115","十二生肖的由來","77",11,0],[2,2,"116","新年的怪獸","78",11,1],[2,2,"117","元宵提燈籠","78",11,1],[2,2,"118","快樂兒童節","78",11,1],[2,2,"119","清明節飲水思源","78",11,1],[2,2,"120","媽媽我愛您","78",11,1],[2,2,"121","端午吃粽子","79",11,1],[2,2,"122","中元普渡節","79",11,1],[2,2,"123","八八爸爸節","79",11,1],[2,2,"124","七夕情人節","79",11,1],[2,2,"125","嫦娥奔月","79",11,1],[2,2,"126","教師節的由來","79",11,1],[2,2,"127","9月9重陽節","80",11,1],[2,2,"128","冬至吃湯圓","80",12,1],[2,2,"129","二月十四情人節","80",12,1],[2,2,"130","溫馨的聖誕節","80",12,1],[2,2,"131","最早的聖誕老公公","80",12,1],[2,2,"132","豐收感恩節","80",12,1],[2,2,"133","幸運萬聖派對","81",12,1],[2,2,"134","傑克南瓜燈","81",12,1],[2,2,"135","復活彩蛋節","81",12,1],[2,3,"136","吃多少，拿多少","81",12,1],[2,3,"137","吃飽了，收拾好","81",12,1],[2,3,"138","病菌，掰掰","82",12,1],[2,3,"139","我是禮貌小天使","82",12,1],[2,3,"140","我會說對不起","82",12,1],[2,3,"141","我會控制音量","82",12,1],[2,3,"142","我會自己上廁所","82",12,1],[2,3,"143","我會保護自己","82",12,1],[2,3,"144","我不亂丟垃圾","83",12,1],[2,3,"145","我會遵守約定","83",12,1],[2,3,"146","我會吹吹再吃","83",12,1],[2,3,"147","我會吃魚","83",12,1],[2,3,"148","我喜歡喝水","83",12,1],[2,3,"149","我愛刷牙","83",12,1],[2,3,"150","我會擦鼻涕","84",12,1],[2,3,"151","坐好了，再出發","84",12,1],[2,3,"152","搭手扶梯要小心","84",12,1],[2,3,"153","搭電梯的安全","84",12,1],[2,3,"154","我會小心車子","84",12,1],[2,3,"155","在浴室要小心","84",12,1],[2,4,"156","ABC's Song","85",12,0],[2,4,"157","Twinkle, Twinkle, Little Star","85",12,0],[2,4,"158","Do Re Mi","85",12,0],[2,4,"159","Bingo","86",12,0],[2,4,"160","Head, Shoulders, Knees and Toes","86",12,0],[2,4,"161","Where Is Thumbkin","86",12,0],[2,4,"162","Rain, Rain, Go Away","87",12,0],[2,4,"163","Are You Sleeping","87",12,0],[2,4,"164","Happy Birythday","87",12,0],[2,4,"165","One, Two, Three, Four, Five","87",12,0],[2,4,"166","The Wheels on the Bus","88",12,0],[2,4,"167","Buckle My Shoe","88",12,0],[2,4,"168","Hickory, Dickory, Dock","88",12,0],[2,4,"169","Five Little Speckled Frogs","89",12,0],[2,4,"170","Itsy Bitsy Spider","90",12,0],[2,4,"171","Mary Had a Little Lamb","90",12,0],[2,4,"172","London Bridge","90",13,0],[2,4,"173","If You're Happy","90",13,0],[2,4,"174","Baa Baa Black Sheep","91",13,0],[2,4,"175","Goodbye to You","92",13,0],[2,4,"176","The Animals Went in Two by Two","92",13,0],[2,4,"177","Down by the Bay","92",13,0],[2,4,"178","Little Cat","93",13,0],[2,4,"179","I Have a Little Nut Tree","93",13,0],[2,4,"180","Little Bunny Foo Foo","93",13,0],[2,4,"181","Go In and Out the Window","94",13,0],[2,4,"182","The Farmer in the Dell","94",13,0],[2,4,"183","I Saw Three Ships","94",13,0],[2,4,"184","Sing Together","94",13,0],[2,4,"185","The Train Is A-Coming","94",13,0],[2,4,"186","Farm Song","95",13,0],[2,4,"187","Michael, Row Your Boat","95",13,0],[2,4,"188","Two Little Eyes","95",13,0],[2,4,"189","The Muffin Man","95",13,0],[2,4,"190","Pop Gose the Weasel","96",13,0],[2,4,"191","Jingle Bells","96",13,0],[2,4,"192","Hot Cross Buns","96",13,0],[2,4,"193","Johnny Works with One Hammer","97",13,0],[2,4,"194","Blue Bird","97",13,0],[2,4,"195","Bee","97",13,0],[2,4,"196","Monkey","97",13,0],[2,4,"197","Cat","98",13,0],[2,4,"198","Sheep","98",13,0],[2,4,"199","Wolf","98",13,0],[2,4,"200","Rabbit","98",13,0],[2,4,"201","Hippo","99",13,0],[2,4,"202","Elephant","99",13,0],[2,4,"203","Ant","99",13,0],[2,4,"204","Fish","100",13,0],[2,4,"205","MOMO Dreamland","100",13,0],[2,5,"206","丟丟銅","101",14,0],[2,5,"207","火金姑","101",14,0],[2,5,"208","西北雨","101",14,0],[2,5,"209","點仔膠","101",14,0],[2,5,"210","天烏烏","101",14,0],[2,5,"211","羞羞羞","101",14,0],[2,5,"212","暗公獅","102",14,0],[2,5,"213","數字歌","102",14,0],[2,5,"214","排骨仔隊","102",14,0],[2,5,"215","水咚咚","102",14,0],[2,5,"216","秀才騎馬","102",14,0],[2,5,"217","一的炒米香","102",14,0],[2,5,"218","一隻狗一隻猴","103",14,0],[2,5,"219","十二生肖歌","103",14,0],[2,5,"220","無代誌","103",14,0],[2,5,"221","笨惰仙","103",14,0],[2,5,"222","草螟仔弄雞公","103",14,0],[2,5,"223","六月茉莉","103",14,0],[2,5,"224","大頭旺仔一粒珠","103",14,0],[2,5,"225","白鴒鷥","104",14,0],[2,5,"226","新娘","104",14,0],[2,5,"227","ABC 狗咬豬","104",14,0],[2,5,"228","人插花伊插草","104",14,0],[2,5,"229","台灣出甜粿","104",14,0],[2,5,"230","月娘月光光","104",14,0],[2,5,"231","阿才阿才","104",14,0],[2,5,"232","點仔點叮噹","105",14,0],[2,5,"233","一年仔倥倥","105",14,0],[2,5,"234","蝴蝶","105",14,0],[2,5,"235","海豚","105",14,0],[2,5,"236","冬瓜","105",14,0],[2,5,"237","金龜","105",14,0],[2,5,"238","中秋暝","105",14,0],[2,5,"239","五月節","106",14,0],[2,5,"240","火車過山洞","106",14,0],[2,5,"241","春天慈母心","106",14,0],[2,5,"242","數字歌","106",14,0],[2,5,"243","火車","106",14,0],[2,5,"244","龍眼乾","106",14,0],[2,5,"245","搖金仔","106",14,0],[2,5,"246","搖籃曲","106",14,0],[2,5,"247","風緊來","106",14,0],[2,5,"248","大摳呆","106",14,0],[2,5,"249","正月正","107",14,0],[2,5,"250","天公伯仔","107",14,0],[2,5,"251","水蛙仔子","107",14,0],[2,5,"252","油炸粿","107",14,0],[2,5,"253","愛哭神","107",14,0],[2,5,"254","初一早","107",14,0],[2,5,"255","風若滔","107",14,0],[2,5,"256","搖啊搖","107",14,0],[2,6,"257","月光光","108",14,0],[2,6,"258","嘴嘟嘟","108",14,0],[2,6,"259","阿平鼻","108",14,0],[2,6,"260","扇仔撥啊撥","108",14,0],[2,6,"261","落雨毛","108",14,0],[2,6,"262","婦人家","108",14,0],[2,6,"263","釘仔釘鉤","108",14,0],[2,6,"264","阿鵲仔","108",14,0],[2,6,"265","揚蝶仔","108",14,0],[2,6,"266","頭放雞","108",14,0],[2,7,"267","五十音","109",14,0],[2,7,"268","桃太郎","109",14,0],[2,7,"269","春天來了","109",14,0],[2,7,"270","蝸牛","109",14,0],[2,7,"271","蟲鳴","110",14,0],[2,7,"272","橡果滾阿滾","110",14,0],[2,7,"273","花開了花開了","110",14,0],[2,7,"274","兔子兔子","111",14,0],[2,7,"275","下雨歌","111",14,0],[2,7,"276","鴿子","111",14,0],[3,8,"001","拇指姑娘",null,15,0],[3,8,"002","國王的新衣",null,15,0],[3,8,"003","小紅帽",null,15,0],[3,8,"004","糖果屋",null,15,0],[3,8,"005","餃子元寶",null,15,0],[3,8,"006","臭臭谷的紅玫瑰",null,15,0],[3,8,"007","小狐狸大威風",null,15,0],[3,8,"008","兔子公主",null,15,0],[3,8,"009","桃子大餐",null,15,0],[3,8,"010","松鼠奶奶的蛋糕店",null,15,0],[3,8,"011","小強的聖誕願望",null,15,0],[3,8,"012","黑羊與白羊",null,15,0],[3,8,"013","如果妹妹不見了",null,15,0],[3,8,"014","蛋糕國",null,15,0],[3,8,"015","賴床大王阿米",null,15,0],[3,8,"016","一百兩黃金",null,15,0],[3,8,"017","老鼠兄弟",null,15,0],[3,8,"018","自以為是的小波",null,15,0],[3,8,"019","一起去旅行",null,15,0],[3,8,"020","愛搗蛋的豆豆",null,15,0],[3,8,"021","機伶的小麥",null,15,0],[3,8,"022","農場裡的驢子",null,15,0],[3,8,"023","紅小鳥的魔豆",null,15,0],[3,8,"024","聰明的狐狸",null,15,0],[3,8,"025","金銀斧頭",null,15,0],[3,8,"026","丸子三兄弟",null,15,0],[3,8,"027","神奇綠寶石",null,15,0],[3,8,"028","愛生氣的刺蝟",null,15,0],[3,8,"029","媽媽的好味道",null,15,0],[3,8,"030","傑克愛畫畫",null,15,0],[3,8,"031","螢光森林",null,15,0],[3,8,"032","鴨媽媽的寶貝蛋",null,15,0],[3,8,"033","小小姑娘",null,15,0],[3,8,"034","小豬天使",null,15,0],[3,8,"035","時間變快了",null,15,0],[3,8,"036","大寶與二寶",null,15,0],[3,8,"037","救命棒棒糖",null,15,0],[3,8,"038","三隻麻雀",null,15,0],[3,8,"039","森林馬拉松",null,15,0],[3,8,"040","不一樣的禮物",null,15,0],[3,8,"041","超好吃披薩",null,15,0],[3,8,"042","大肚蛙呱呱",null,15,0],[3,8,"043","宅男阿偉",null,15,0],[3,8,"044","我是小超人",null,15,0],[3,8,"045","紅紅與大黃蜂",null,15,0],[3,8,"046","馬克與狐狸",null,15,0],[3,8,"047","愛作夢的嘟嘟",null,15,0],[3,8,"048","一顆豆子",null,15,0],[3,8,"049","小比幫幫忙",null,15,0],[3,8,"050","阿吉的誠實農場",null,15,0],[3,8,"051","花花找朋友",null,15,0],[3,8,"052","土撥鼠阿土",null,15,0],[3,8,"053","野雁報恩",null,15,0],[3,8,"054","小西迷路了",null,15,0],[3,8,"055","外婆的雙手",null,15,0],[3,8,"056","老鼠報恩",null,15,0],[3,8,"057","金盞花",null,15,0],[3,8,"058","是誰吃了臘腸",null,15,0],[3,8,"059","玩具山",null,15,0],[3,8,"060","烏鴉的本事",null,15,0],[3,8,"061","雷力的球鞋",null,15,0],[3,8,"062","蜜蜂與玫瑰",null,15,0],[3,8,"063","希望的種子",null,15,0],[3,9,"064","春節：害怕火光的年獸",null,15,1],[3,9,"065","元宵節：想念家人的元宵姑娘",null,15,1],[3,9,"066","兒童節：不一樣的兒童節",null,15,1],[3,9,"067","清明節",null,15,1],[3,9,"068","母親節",null,15,1],[3,9,"069","端午節：粽子的由來",null,15,1],[3,9,"070","中元節：目蓮救母",null,15,1],[3,9,"071","父親節",null,15,1],[3,9,"072","七夕：牛郎織女的故事",null,15,1],[3,9,"073","中秋節：嫦娥奔月",null,15,1],[3,9,"074","教師節：祭孔的習俗",null,15,1],[3,9,"075","重陽節：登高的習俗",null,15,1],[3,9,"076","冬至：湯圓的由來",null,15,1],[3,9,"077","西洋情人節的由來",null,15,1],[3,9,"078","聖誕節的由來及習俗",null,15,1],[3,9,"079","最早的聖誕老公公",null,15,1],[3,9,"080","感恩節為什麼吃火雞？",null,15,1],[3,9,"081","萬聖節：為什麼「不給糖，就搗蛋」？",null,15,1],[3,9,"082","萬聖節：南瓜燈的由來",null,15,1],[3,9,"083","復活節：彩蛋的習俗",null,15,1],[3,10,"084","防疫小尖兵",null,15,0],[3,10,"085","哞哞不怕看醫生",null,15,0],[3,10,"086","哞哞要去動物園",null,15,0],[3,10,"087","哞哞開心上學去",null,15,0],[3,10,"088","哞希妹妹長大了",null,15,0],[3,10,"089","生日快樂",null,15,0],[3,10,"090","我的新朋友",null,15,0],[3,10,"091","動物叢林",null,15,0],[3,10,"092","動物探險",null,15,0],[3,10,"093","動物農場",null,16,0],[3,10,"094","愚笨的山羊",null,16,0],[3,10,"095","拿破崙的機智",null,16,0],[3,10,"096","急中生智的小羊",null,16,0],[3,10,"097","貪心的商人",null,16,0],[3,10,"098","聰明的小松鼠",null,16,0],[3,10,"099","貪心的下場",null,16,0],[3,10,"100","怎樣發財",null,16,0],[3,10,"101","國王的蘋果樹",null,16,0],[3,10,"102","小羊過橋",null,16,0],[3,10,"103","孔融讓梨",null,16,0],[3,10,"104","誠實可以治國",null,16,0],[3,10,"105","天堂與地獄",null,16,0],[3,10,"106","救命的銀幣",null,16,0],[3,10,"107","假扮乞丐的國王",null,16,0],[3,10,"108","愛心樹",null,16,0],[3,10,"109","聖潔王子",null,16,0],[3,10,"110","打破水缸的司馬光",null,16,0],[3,10,"111","求學如織布",null,16,0],[3,10,"112","國王與蜘蛛",null,16,0],[3,10,"113","曾子殺豬",null,16,0],[3,10,"114","晏子的車伕",null,16,0],[3,10,"115","鑿壁借光",null,16,0],[3,10,"116","老鼠娶新娘",null,16,0],[3,10,"117","沙子與石頭",null,16,0],[3,10,"118","好吃又好玩的夜市",null,16,0],[3,10,"119","小湯姆海邊遊",null,16,0],[3,10,"120","小蝸牛要回家",null,16,0],[3,10,"121","小湯姆想要變鱷魚",null,16,0],[3,10,"122","海瑟與克拉佛的逃亡",null,16,0],[3,10,"123","茉莉的晚餐",null,16,0],[3,10,"124","布麗姬的秘密",null,16,0],[3,10,"125","小豬玩捉迷藏",null,16,0],[3,10,"126","赫絲芭的羊毛衣",null,16,0],[3,10,"127","韋伯斯特歷險記",null,16,0],[3,10,"128","三隻小豬",null,16,0],[3,10,"129","大野狼與七隻小山羊",null,16,0],[3,10,"130","小木偶奇遇記",null,16,0],[3,10,"131","白雪公主",null,16,0],[3,10,"132","灰姑娘",null,16,0],[3,10,"133","阿拉丁神燈",null,16,0],[3,10,"134","孫悟空",null,16,0],[3,10,"135","傑克與魔豆",null,16,0],[3,10,"136","寓言故事",null,16,0],[3,10,"137","醜小鴨",null,16,0],[3,11,"138","聰明的裁縫師",null,16,0],[3,11,"139","十二個王子",null,16,0],[3,11,"140","彩虹湖",null,16,0],[3,11,"141","穿靴子的貓",null,16,0],[3,11,"142","傑克與魔豆",null,16,0],[3,11,"143","神奇的金鵝",null,16,0],[3,11,"144","醜小鴨",null,16,0],[3,11,"145","小木偶奇遇記",null,16,0],[3,11,"146","桂花姑娘",null,16,0],[3,11,"147","白雪公主",null,16,0],[3,11,"148","小紅帽",null,16,0],[3,11,"149","青蛙王子",null,16,0],[3,11,"150","漁夫的三個願望",null,16,0],[3,11,"151","布萊梅的動物音樂家",null,16,0],[3,11,"152","返老孩童的傳說",null,16,0],[3,11,"153","十二個獵人",null,16,0],[3,11,"154","馬蹄上的釘子",null,16,0],[3,11,"155","聰明的牧童",null,16,0],[3,11,"156","農夫與魔鬼的約定",null,16,0],[3,11,"157","國王的新衣",null,16,0],[3,11,"158","賣火柴的女孩",null,16,0],[3,11,"159","拇指姑娘",null,16,0],[3,11,"160","豌豆公主",null,16,0],[3,11,"161","小錫兵",null,16,0],[3,11,"162","冰雪女王",null,16,0],[3,11,"163","夜鶯",null,16,0],[3,11,"164","野天鵝",null,16,0],[3,11,"165","傻瓜漢斯",null,16,0],[3,11,"166","立場堅定就不怕抨擊",null,16,0],[3,11,"167","好學的國父",null,16,0],[3,11,"168","謙虛的貝羅尼",null,16,0],[3,11,"169","小白貓的舞會",null,16,0],[3,11,"170","湯米的運動鞋",null,16,0],[3,11,"171","小黑貓與大黃狗",null,16,0],[3,11,"172","一無所有的小松鼠",null,16,0],[3,11,"173","三隻老鼠偷油喝",null,16,0],[3,11,"174","小刺蝟的蘋果樹",null,16,0],[3,11,"175","小馬過河",null,16,0],[3,11,"176","小黑鳥治病",null,16,0],[3,11,"177","小猴子吃月亮",null,16,0],[3,11,"178","小蝌蚪找媽媽",null,16,0],[3,11,"179","聰明的烏龜",null,16,0],[3,11,"180","猴子的屁股為什麼是紅的",null,16,0],[3,11,"181","柳樹和棗樹",null,16,0],[3,11,"182","麥穗的故事",null,16,0],[3,11,"183","刺蝟和長頸鹿",null,16,0],[3,11,"184","三劍客",null,16,0],[3,11,"185","孫悟空",null,16,0],[3,11,"186","小公子",null,16,0],[3,11,"187","小蜜蜂",null,16,0],[3,11,"188","小飛俠",null,16,0],[3,11,"189","小黑三寶",null,16,0],[3,11,"190","忠狗殉主記",null,16,0],[3,11,"191","愛麗絲夢遊仙境",null,16,0],[3,11,"192","機智的一休",null,16,0],[3,11,"193","美人魚公主",null,16,0],[3,11,"194","海倫凱勒",null,16,0],[3,11,"195","猴子與螃蟹",null,16,0],[3,11,"196","竹林公主",null,16,0],[3,11,"197","綠野仙蹤",null,16,0],[3,11,"198","歐茲瑪公主",null,16,0],[3,11,"199","桃樂絲歷險記",null,16,0],[3,11,"200","胡桃鉗娃娃",null,16,0],[3,11,"201","阿爾卑斯山少女",null,16,0],[3,11,"202","靈犬萊西",null,16,0],[3,11,"203","青鳥",null,16,0],[3,11,"204","懶惰的小花豹",null,16,0],[3,11,"205","機警的姊弟",null,16,0],[3,11,"206","調皮的奇奇",null,16,0],[3,11,"207","薯條三兄弟",null,16,0],[3,11,"208","麵包王子",null,16,0],[3,11,"209","好吃的蘋果醬",null,16,0],[3,11,"210","想換工作的驢子",null,16,0],[3,11,"211","貪心的小狐狸",null,16,0],[3,11,"212","聰明的母雞",null,16,0],[3,11,"213","土撥鼠和小袋鼠",null,16,0],[3,11,"214","燕子與麻雀",null,16,0],[3,11,"215","妮妮的耶誕禮物",null,16,0],[3,11,"216","老母鴨的小寶寶",null,17,0],[3,11,"217","國王的寶庫",null,17,0],[3,11,"218","鍋爐王子",null,17,0],[3,11,"219","狐狸獅子與馬",null,17,0],[3,11,"220","白鴿王子",null,17,0],[3,11,"221","稻草富翁",null,17,0],[3,11,"222","樵夫的三個願望",null,17,0],[3,11,"223","老鼠與飯糰",null,17,0],[3,11,"224","後悔的黑羊",null,17,0],[3,11,"225","姊姊樹",null,17,0],[3,11,"226","小鳥要搬家",null,17,0],[3,11,"227","愛畫畫的布朗",null,17,0],[3,12,"228","井底之蛙",null,17,0],[3,12,"229","守株待兔",null,17,0],[3,12,"230","老馬識途",null,17,0],[3,12,"231","杞人憂天",null,17,0],[3,12,"232","囫圇吞棗",null,17,0],[3,12,"233","刻舟求劍",null,17,0],[3,12,"234","狐假虎威",null,17,0],[3,12,"235","東施效顰",null,17,0],[3,12,"236","起死回生",null,17,0],[3,12,"237","狼狽為奸",null,17,0],[3,12,"238","雪中送炭",null,17,0],[3,12,"239","望梅止渴",null,17,0],[3,12,"240","畫蛇添足",null,17,0],[3,12,"241","畫餅充飢",null,17,0],[3,12,"242","畫龍點睛",null,17,0],[3,12,"243","聞雞起舞",null,17,0],[3,12,"244","對牛彈琴",null,17,0],[3,12,"245","對症下藥",null,17,0],[3,12,"246","嘔心瀝血",null,17,0],[3,12,"247","熟能生巧",null,17,0],[3,12,"248","黔驢技窮",null,17,0],[3,12,"249","濫竽充數",null,17,0],[3,12,"250","螳螂捕蟬",null,17,0],[3,12,"251","鐵杵成針",null,17,0],[3,12,"252","一飯千金",null,17,0],[3,12,"253","一箭雙鵰",null,17,0],[3,12,"254","人面桃花",null,17,0],[3,12,"255","自相矛盾",null,17,0],[3,12,"256","盲人瞎馬",null,17,0],[3,12,"257","杯弓蛇影",null,17,0],[3,12,"258","魚目混珠",null,17,0],[3,12,"259","掩耳盜鈴",null,17,0],[3,12,"260","揠苗助長",null,17,0],[3,12,"261","朝三暮四",null,17,0],[3,13,"262","鷸蚌相爭",null,17,0],[3,13,"263","螞蟻與蚱蜢",null,17,0],[3,13,"264","說謊的烏鴉",null,17,0],[3,13,"265","鄉下老鼠和城市老鼠",null,17,0],[3,13,"266","想學飛的烏龜",null,17,0],[3,13,"267","聰明的驢子",null,17,0],[3,13,"268","狐狸與鶴的晚餐約會",null,17,0],[3,13,"269","獅子與老鼠",null,17,0],[3,13,"270","公鹿的角與腿",null,17,0],[3,13,"271","鴨子和天鵝的宿命",null,17,0],[3,13,"272","投機取巧的驢",null,17,0],[3,13,"273","放羊的牧童",null,17,0],[3,13,"274","懶惰的農夫",null,17,0],[3,13,"275","賣牛奶的女孩",null,17,0],[3,13,"276","生金蛋的母雞",null,17,0],[3,13,"277","老實樵夫的斧頭",null,17,0],[3,13,"278","北風與太陽",null,17,0],[3,13,"279","父親與兩個女兒",null,17,0],[3,13,"280","被驅逐的蝙蝠",null,17,0],[3,13,"281","熊和兩位旅人",null,17,0],[3,13,"282","青蛙的請求",null,17,0],[3,13,"283","龜兔賽跑",null,17,0],[3,13,"284","狗兒水中的影子",null,17,0],[3,13,"285","中計的烏鴉",null,17,0],[3,13,"286","獅子的尖牙與利爪",null,17,0],[3,14,"287","吃多少，拿多少",null,17,1],[3,14,"288","吃飽了，收拾好",null,17,1],[3,14,"289","病菌，掰掰",null,17,1],[3,14,"290","我是禮貌小天使",null,17,1],[3,14,"291","我會說對不起",null,17,1],[3,14,"292","我會控制音量",null,17,1],[3,14,"293","我會自己上廁所",null,17,1],[3,14,"294","我會保護自己",null,17,1],[3,14,"295","我不亂丟垃圾",null,17,1],[3,14,"296","我會遵守約定",null,17,1],[3,14,"297","我會吹一吹再吃",null,17,1],[3,14,"298","我會吃魚",null,17,1],[3,14,"299","我喜歡喝水",null,17,1],[3,14,"300","我愛刷牙",null,17,1],[3,14,"301","我會擦鼻涕",null,17,1],[3,14,"302","坐好了，再出發",null,17,1],[3,14,"303","搭手扶梯要小心",null,17,1],[3,14,"304","搭電梯的安全",null,17,1],[3,14,"305","我會小心車子",null,17,1],[3,14,"306","在浴室要小心",null,17,1],[3,14,"307","我會排隊輪流玩",null,17,0],[3,14,"308","分享小汽車",null,17,0],[3,14,"309","被吃掉的草莓蛋糕",null,17,0],[3,14,"310","我會自己吃飯",null,17,0],[3,14,"311","多吃蔬菜才健康",null,17,0],[3,14,"312","愛吃巧克力的小傑",null,17,0],[3,14,"313","近視眼的翔翔",null,17,0],[3,14,"314","媽媽的抱抱",null,17,0],[3,14,"315","我會收拾玩具",null,17,0],[3,14,"316","和長輩說話真好玩",null,17,0],[3,14,"317","我不愛哭",null,17,0],[3,14,"318","我不強迫別人",null,17,0],[3,14,"319","我會自己穿外套",null,17,0],[3,14,"320","我不獨自亂跑",null,17,0],[3,14,"321","我不爬高高",null,17,0],[3,14,"322","孝順的小熊",null,17,0],[3,14,"323","我不取笑別人",null,17,0],[3,14,"324","我不亂生氣",null,17,0],[3,14,"325","我會事先準備",null,17,0],[3,14,"326","我會傾聽別人說話",null,17,0],[3,14,"327","吃飯時不亂跑",null,17,0],[3,14,"328","我會照顧妹妹",null,17,0],[3,14,"329","媽媽出門我不哭",null,17,0],[3,14,"330","我不拿剪刀",null,17,0],[3,15,"331","小田鼠種玉米",null,18,0],[3,15,"332","忘了吃飯的牛頓",null,18,0],[3,15,"333","貪心的獵人",null,18,0],[3,15,"334","聰明的小豬",null,18,0],[3,15,"335","騎驢子",null,18,0],[3,15,"336","拔劍的時候",null,18,0],[3,15,"337","捉老虎",null,18,0],[3,15,"338","神仙草",null,18,0],[3,15,"339","神奇的炒豆子",null,18,0],[3,15,"340","幸福的耶誕禮物",null,18,0],[3,15,"341","馬鈴薯的價值",null,18,0],[3,16,"342","貪吃的粉紅豬",null,18,0],[3,16,"343","溫暖的家",null,18,0],[3,16,"344","堅果大戰",null,18,0],[3,16,"345","帽子大賽",null,18,0],[3,16,"346","誰是小偷",null,18,0],[3,16,"347","愚笨的鹿",null,18,0],[3,16,"348","好朋友的風箏",null,18,0],[3,16,"349","機智的公雞",null,18,0],[3,16,"350","挑食的小猴子",null,18,0],[3,16,"351","這是我的",null,18,0],[3,16,"352","愛撒嬌的小黑貓",null,18,0],[3,16,"353","勇敢的小烏龜",null,18,0],[3,16,"354","小海豹流浪記",null,18,0],[3,16,"355","狐狸與獅子",null,18,0],[3,16,"356","老婆婆與小黑狗",null,18,0],[3,16,"357","舒服的洗澡水",null,18,0],[3,16,"358","三隻小豬",null,18,0],[3,16,"359","善良的小臭鼬",null,18,0],[3,16,"360","小狗奇奇吃魚",null,18,0],[3,16,"361","大野狼與七隻小羊",null,18,0],[3,16,"362","誰是森林之王",null,18,0],[3,16,"363","一顆蘋果",null,18,0],[3,16,"364","鳳凰與公雞",null,18,0],[3,16,"365","狐狸與熊",null,18,0],[3,17,"366","巴哈 - 布蘭登堡協奏曲第五號第三樂章",null,18,1],[3,17,"367","巴哈 - G 弦上之歌",null,18,1],[3,17,"368","韋瓦第（四季）- 春天 第一樂章",null,18,1],[3,17,"369","韋瓦第（四季）- 春天 第二樂章",null,18,1],[3,17,"370","韋瓦第（四季）- 春天 第三樂章",null,18,1],[3,17,"371","韋瓦第（四季）- 夏天 第一樂章",null,18,1],[3,17,"372","韋瓦第（四季）- 夏天 第二樂章",null,18,1],[3,17,"373","韋瓦第（四季）- 夏天 第三樂章",null,18,1],[3,17,"374","韋瓦第（四季）- 秋天 第一樂章",null,18,1],[3,17,"375","韋瓦第（四季）- 秋天 第二樂章",null,18,1],[3,17,"376","韋瓦第（四季）- 秋天 第三樂章",null,18,1],[3,17,"377","韋瓦第（四季）- 冬天 第一樂章",null,18,1],[3,17,"378","韋瓦第（四季）- 冬天 第二樂章",null,18,1],[3,17,"379","韋瓦第（四季）- 冬天 第三樂章",null,18,1],[3,17,"380","海頓 - 時鐘交響曲第二樂章",null,18,1],[3,17,"381","海頓 - 驚愕交響曲",null,18,1],[3,17,"382","莫札特 - 費加洛婚禮",null,18,1],[3,17,"383","莫札特 - G 大調小夜曲第一樂章",null,18,1],[3,17,"384","莫札特 - G 大調小夜曲第二樂章",null,18,1],[3,17,"385","莫札特 - 魔笛序曲",null,18,1],[3,17,"386","貝多芬 - 田園交響曲第一樂章",null,18,1],[3,17,"387","貝多芬 - 田園交響曲第二樂章",null,18,1],[3,17,"388","貝多芬 - 田園交響曲第三、四樂章",null,18,1],[3,17,"389","貝多芬 - 命運交響曲",null,18,1],[3,17,"390","貝多芬 - F 大調浪漫曲",null,18,1],[3,17,"391","馬斯奈 - 泰伊思冥想曲",null,18,1],[3,17,"392","比才 - 阿萊城姑娘",null,18,1],[3,17,"393","比才 - 鬥牛進行曲",null,18,1],[3,17,"394","比才 - 卡門",null,18,1],[3,17,"395","德弗札克 - 幽默曲",null,18,1],[3,17,"396","柴可夫斯基 - 胡桃鉗進行曲",null,18,1],[3,17,"397","柴可夫斯基 - 俄羅斯舞曲",null,18,1],[3,17,"398","柴可夫斯基 - 花之舞圓舞曲",null,18,1],[3,17,"399","小約翰史特勞斯 - 藍色多瑙河",null,18,1],[3,17,"400","林姆斯基 - 少年王子與公主",null,18,1],[3,17,"401","穆索斯基 - 展覽會之畫",null,18,1],[3,18,"402","貝多芬 - 給愛麗絲",null,18,1],[3,18,"403","舒曼 - 快樂的農夫",null,18,1],[3,18,"404","葛利格 - 嘉禾舞曲",null,18,1],[3,18,"405","奧斯汀 - 阿爾卑斯的黃昏",null,18,1],[3,18,"406","貝多芬 - 鋼琴小曲",null,18,1],[3,18,"407","費利 - 塔朗泰拉舞曲",null,18,1],[3,18,"408","阿連貝爾克 - 森林水草",null,18,1],[3,18,"409","愛爾蘭民謠",null,18,1],[3,18,"410","蘭格 - 野玫瑰",null,18,1],[3,18,"411","李查德 - 無盡期的黃昏",null,18,1],[3,18,"412","德弗札克 - 幽默曲",null,18,1],[3,18,"413","蘭格 - 花之歌",null,18,1],[3,18,"414","李查徑 - 多瑙河之漣漪",null,18,1],[3,18,"415","夜曲",null,18,1],[3,18,"416","拉摩 - 大鍵琴組曲",null,18,1],[3,18,"417","葛利格 - 蝴蝶",null,18,1],[3,18,"418","比才 - 阿萊城姑娘",null,18,1],[3,18,"419","貝多芬 - 埃科賽斯舞曲",null,18,1],[3,18,"420","莫札特 - 土耳其進行曲",null,18,1],[3,18,"421","孟德爾頌 - 威尼斯船歌",null,18,1],[3,18,"422","流蘭 - 圓舞曲",null,19,1],[3,18,"423","史查斯東尼 - 五月的太陽",null,19,1],[3,18,"424","密赫那里斯 - 森林的鐵匠",null,19,1],[3,18,"425","貝多芬 - G 調小步舞曲",null,19,1],[3,18,"426","葛利格 - 春到了",null,19,1],[3,18,"427","魏曼 - 銀波",null,19,1],[3,18,"428","舒伯特 - 即興曲",null,19,1],[3,18,"429","蕭邦 - 圓舞曲",null,19,1],[3,18,"430","舒曼 - 夢幻曲",null,19,1],[3,18,"431","約翰史特勞斯 - 拉德基進行曲",null,19,1],[3,18,"432","舒伯特 - 樂興之時",null,19,1],[3,18,"433","蕭邦 - 第十五號前奏曲 雨滴",null,19,1],[3,18,"434","德布西 - 月光",null,19,1],[3,18,"435","布拉姆斯 - 匈牙利舞曲",null,19,1],[3,18,"436","貝多芬 - 月光 第一樂章",null,19,1],[3,18,"437","巴哈 - 夜曲",null,19,1],[3,18,"438","莫札特 - 小步舞曲",null,19,1],[3,18,"439","貝多芬 - 土耳其進行曲",null,19,1],[3,18,"440","孟德爾頌 - 春之歌",null,19,1],[3,18,"441","史卡拉第 - 奏鳴曲",null,19,1],[3,18,"442","孟德爾頌 - 結婚進行曲",null,19,1],[3,18,"443","巴哈 - 平均律第一卷第一號前奏曲",null,19,1],[3,18,"444","徹爾尼 - 維也納進行曲",null,19,1],[3,18,"445","巴哈 - 夜曲",null,19,1],[3,18,"446","舒伯特 - 即興曲",null,19,1],[3,18,"447","孟德爾頌 - 狩獵歌",null,19,1],[3,18,"448","拉威爾 - 古代風格之小步舞曲",null,19,1],[3,18,"449","蕭邦 - 小狗圓舞曲",null,19,1],[3,18,"450","德布西 - 棕髮女郎",null,19,1],[3,18,"451","舒曼 - 飛翔",null,19,1],[3,18,"452","李斯特 - 愛之夢第三號",null,19,1],[3,18,"453","莫札特 - 小星星變奏曲",null,19,1],[3,18,"454","孟德爾頌 - 二重唱",null,19,1],[3,18,"455","蕭邦 - 黑鍵",null,19,1],[3,18,"456","布拉姆斯 - 圓舞曲",null,19,1],[3,18,"457","史特勞斯 - 藍色多瑙河",null,19,1],[3,18,"458","舒曼 - 夢想",null,19,1],[3,18,"459","拉赫曼尼諾夫 - 前奏曲",null,19,1],[3,18,"460","蕭邦 - 幻想即興曲",null,19,1],[3,18,"461","蕭邦 - 波蘭舞曲軍隊",null,19,1],[3,18,"462","蕭邦 - 革命練習曲",null,19,1],[3,18,"463","史卡拉第 - 田園曲",null,19,1],[3,18,"464","普羅高菲夫 - 即興曲",null,19,1],[3,18,"465","舒曼 - 預言鳥",null,19,1],[3,18,"466","李斯特 - 嘆息",null,19,1],[3,18,"467","史卡拉第 - 奏鳴曲",null,19,1],[3,18,"468","布拉姆斯 - 匈牙利舞曲第六號",null,19,1],[3,18,"469","蕭邦 - 離別曲",null,19,1],[3,18,"470","貝多芬 - 悲愴奏鳴曲 第一樂章",null,19,1],[3,18,"471","貝多芬 - 悲愴奏鳴曲 第二樂章",null,19,1],[3,18,"472","貝多芬 - 悲愴奏鳴曲 第三樂章",null,19,1],[3,19,"473","野玫瑰",null,19,1],[3,19,"474","嘆息小夜曲",null,19,1],[3,19,"475","舒伯特搖籃曲",null,19,1],[3,19,"476","布拉姆斯搖籃曲",null,19,1],[3,19,"477","七步舞",null,19,1],[3,19,"478","安靜曲",null,19,1],[3,19,"479","河流",null,19,1],[3,19,"480","晚鐘",null,19,1],[3,19,"481","小花貓",null,19,1],[3,19,"482","懶惰貓",null,19,1],[3,19,"483","泥娃娃",null,19,1],[3,19,"484","多娜多娜",null,19,1],[3,19,"485","小小兵",null,19,1],[3,19,"486","郊遊",null,19,1],[3,19,"487","祝生日快樂",null,19,1],[3,19,"488","母親你真偉大",null,19,1],[3,19,"489","大公雞",null,19,1],[3,19,"490","可愛的黃昏",null,19,1],[3,19,"491","快樂回中隊",null,19,1],[3,19,"492","好習慣",null,19,1],[3,19,"493","遊子吟",null,19,1],[3,19,"494","搖嬰之歌",null,19,1],[3,19,"495","卡門",null,19,1],[3,19,"496","來畫畫",null,19,1],[3,19,"497","菩提樹",null,19,1],[3,19,"498","彩虹妹妹",null,19,1],[3,19,"499","清溪水慢慢流",null,19,1],[3,19,"500","夏夜鄉居",null,19,1],[3,19,"501","到處騰歡笑",null,19,1],[3,19,"502","春之歌",null,19,1],[3,19,"503","杯底不可飼金魚",null,19,1],[3,19,"504","憶兒時",null,19,1],[3,19,"505","不知了",null,19,1],[3,19,"506","世界運動會",null,19,1],[3,19,"507","西風的話",null,19,1],[3,19,"508","歸來吧",null,19,1],[3,19,"509","散塔露淇亞",null,19,1],[3,19,"510","魚兒水中流",null,19,1],[3,19,"511","幼稚園進行曲",null,19,1],[3,19,"512","畢業歌",null,19,1],[3,19,"513","小木馬",null,19,1],[3,19,"514","Do Re Mi 之歌",null,19,1],[3,19,"515","郵遞馬車",null,19,1],[3,19,"516","月亮",null,19,1],[3,19,"517","小水牛",null,19,1],[3,19,"518","小小眼睛",null,19,1],[3,19,"519","太空人",null,19,1],[3,19,"520","玩具交響曲",null,19,1],[3,19,"521","我們都是好兄弟",null,19,1],[3,19,"522","機器人",null,19,1],[3,19,"523","茉莉花",null,19,1],[3,19,"524","說哈囉",null,19,1],[4,20,"001","防疫小尖兵",null,20,0],[4,21,"002","哞哞不怕看醫生",null,20,0],[4,21,"003","哞哞不怕看醫生 - 我會唸單字",null,20,0],[4,21,"004","哞哞要去動物園",null,20,0],[4,21,"005","哞哞要去動物園 - 我會唸單字",null,20,0],[4,21,"006","哞哞開心上學去",null,20,0],[4,21,"007","哞哞開心上學去 - 我會唸單字",null,20,0],[4,21,"008","哞希妹妹長大了",null,20,0],[4,21,"009","哞希妹妹長大了 - 我會唸單字",null,20,0],[4,22,"010","動物叢林",null,20,0],[4,22,"011","動物探險",null,20,0],[4,22,"012","動物農場",null,20,0],[4,23,"013","愚笨的山羊",null,20,0],[4,23,"014","拿破崙的機智",null,20,0],[4,23,"015","急中生智的小羊",null,20,0],[4,23,"016","貪心的商人",null,20,0],[4,23,"017","聰明的小松鼠",null,20,0],[4,23,"018","貪心的下場",null,20,0],[4,23,"019","怎樣發財",null,20,0],[4,23,"020","國王的蘋果樹",null,20,0],[4,23,"021","小羊過橋",null,20,0],[4,23,"022","孔融讓梨",null,20,0],[4,23,"023","誠實可以治國",null,20,0],[4,23,"024","天堂與地獄",null,20,0],[4,23,"025","救命的銀幣",null,20,0],[4,23,"026","假扮乞丐的國王",null,20,0],[4,23,"027","愛心樹",null,20,0],[4,23,"028","聖潔王子",null,20,0],[4,23,"029","打破水缸的司馬光",null,20,0],[4,23,"030","求學如織布",null,20,0],[4,23,"031","國王與蜘蛛",null,20,0],[4,23,"032","曾子殺豬",null,20,0],[4,23,"033","晏子的車伕",null,20,0],[4,23,"034","鑿壁借光",null,20,0],[4,23,"035","老鼠娶新娘",null,20,0],[4,23,"036","沙子與石頭",null,20,0],[4,24,"037","好吃又好玩的夜市",null,20,0],[4,24,"038","好吃又好玩的夜市 - 台語版",null,20,1],[4,24,"039","小湯姆海邊遊",null,20,0],[4,24,"040","小湯姆海邊遊 - 台語版",null,20,1],[4,24,"041","小蝸牛要回家",null,20,0],[4,24,"042","小蝸牛要回家 - 台語版",null,20,1],[4,24,"043","小湯姆想要變鱷魚",null,20,0],[4,24,"044","小湯姆想要變鱷魚 - 台語版",null,20,1],[4,25,"045","海瑟與克拉佛的逃亡",null,20,0],[4,25,"046","茉莉的晚餐",null,20,0],[4,25,"047","布麗姬的秘密",null,20,0],[4,25,"048","小豬玩捉迷藏",null,20,0],[4,25,"049","赫絲芭的羊毛衣",null,20,0],[4,25,"050","韋伯斯特歷險記",null,20,0],[4,26,"051","三隻小豬",null,20,0],[4,26,"052","大野狼與七隻小山羊",null,20,0],[4,26,"053","小木偶奇遇記",null,20,0],[4,26,"054","白雪公主",null,20,0],[4,26,"055","灰姑娘",null,20,0],[4,26,"056","阿拉丁神燈",null,20,0],[4,26,"057","孫悟空",null,20,0],[4,26,"058","傑克與魔豆",null,20,0],[4,26,"059","寓言故事",null,20,0],[4,26,"060","醜小鴨",null,20,0],[5,27,"001","人之初～貴以專",null,21,0],[5,27,"002","昔孟母～名俱揚",null,21,0],[5,27,"003","養不教～老何為",null,21,0],[5,27,"004","玉不琢～習禮儀",null,21,0],[5,27,"005","香九齡～宜先知",null,21,0],[5,27,"006","首孝弟～千而萬",null,21,0],[5,27,"007","三才者～夫婦順",null,21,0],[5,27,"008","曰春夏～應乎中",null,21,0],[5,27,"009","曰水火～子至亥",null,21,0],[5,27,"010","曰黃道～在東北",null,21,0],[5,27,"011","曰江河～山之名",null,21,0],[5,27,"012","曰士農～不容紊",null,21,0],[5,27,"013","地所生～能飛走",null,21,0],[5,27,"014","稻梁菽～人所飼",null,21,0],[5,27,"015","曰喜怒～目所識",null,21,0],[5,27,"016","酸苦甘～鼻所嗅",null,21,0],[5,27,"017","匏土革～宜調諧",null,21,0],[5,27,"018","高曾祖～弟則恭",null,21,0],[5,27,"019","長幼序～五服終",null,21,0],[5,27,"020","禮樂射～不可亂",null,21,0],[5,27,"021","若廣學～至四書",null,21,0],[5,27,"022","論語者～庸不易",null,21,0],[5,27,"023","作大學～當講求",null,21,0],[5,27,"024","有連山～存治體",null,21,0],[5,27,"025","大小戴～別善惡",null,21,0],[5,27,"026","三傳者～及老莊",null,21,0],[5,27,"027","經子通～通盛世",null,21,0],[5,27,"028","夏有禹～至紂亡",null,21,0],[5,27,"029","周武王～七雄出",null,21,0],[5,27,"030","嬴秦氏～終於獻",null,21,0],[5,27,"031","魏蜀吳～與高齊",null,21,0],[5,27,"032","迨至隋～國乃改",null,21,0],[5,27,"033","梁唐晉～絕宋世",null,21,0],[5,27,"034","輿圖廣～至崇禎",null,21,0],[5,27,"035","權閹肆～治績誇",null,21,0],[5,27,"036","道咸間～建民國",null,21,0],[5,27,"037","古今史～參通鑑",null,21,0],[5,27,"038","讀史者～尚勤學",null,21,0],[5,27,"039","趙中令～自勤苦",null,21,0],[5,27,"040","如囊螢～讀書籍",null,21,0],[5,27,"041","彼既老～宜立志",null,21,0],[5,27,"042","瑩八歲～能詠吟",null,21,0],[5,27,"043","彼女子～亦若是",null,21,0],[5,27,"044","犬守夜～下澤民",null,21,0],[5,27,"045","揚名聲～宜勉力",null,21,0],[5,28,"046","全文",null,21,0],[5,28,"047","人之初～老何為",null,21,0],[5,28,"048","玉不琢～千而萬",null,21,0],[5,28,"049","三才者～子至亥",null,21,0],[5,28,"050","曰黃道～不容紊",null,21,0],[5,28,"051","地所生～目所識",null,21,0],[5,28,"052","酸苦甘～弟則恭",null,21,0],[5,28,"053","長幼序～至四書",null,21,0],[5,28,"054","論語者～存治體",null,21,0],[5,28,"055","大小戴～稱盛世",null,21,0],[5,28,"056","夏有禹～終於獻",null,21,0],[5,28,"057","魏蜀吳～絕宋世",null,21,0],[5,28,"058","輿圖廣～建民國",null,21,0],[5,28,"059","古今史～自勤苦",null,21,0],[5,28,"060","如囊螢～能詠吟",null,21,0],[5,28,"061","彼女子～宜勉力",null,21,0],[5,29,"062","弟子規～則學文",null,21,0],[5,29,"063","父母呼～須順承",null,21,0],[5,29,"064","冬則溫～業無變",null,21,0],[5,29,"065","事雖小～親心傷",null,21,0],[5,29,"066","親所好～貽親羞",null,21,0],[5,29,"067","親愛我～柔吾聲",null,21,0],[5,29,"068","諫不入～不離床",null,21,0],[5,29,"069","喪三年～如事生",null,21,0],[5,29,"070","兄道友～忿自泯",null,21,0],[5,29,"071","或飲食～己即到",null,21,0],[5,29,"072","稱尊長～退恭立",null,21,0],[5,29,"073","騎下馬～命乃坐",null,21,0],[5,29,"074","尊長前～視勿移",null,21,0],[5,29,"075","事諸父～惜此時",null,21,0],[5,29,"076","晨必盥～俱緊切",null,21,0],[5,29,"077","置冠服～下稱家",null,21,0],[5,29,"078","對飲食～最為醜",null,21,0],[5,29,"079","步從容～勿搖髀",null,21,0],[5,29,"080","緩揭簾～如有人",null,21,0],[5,29,"081","事勿忙～絕勿問",null,21,0],[5,29,"082","將入門～不分明",null,21,0],[5,29,"083","用人物～借不難",null,21,0],[5,29,"084","凡出言～勿佞巧",null,21,0],[5,29,"085","奸巧語～勿輕傳",null,21,0],[5,29,"086","事非宜～勿模糊",null,21,0],[5,29,"087","彼說長～以漸躋",null,21,0],[5,29,"088","見人惡～當自礪",null,21,0],[5,29,"089","若衣服～益友卻",null,21,0],[5,29,"090","聞譽恐～名為惡",null,21,0],[5,29,"091","過能改～地同載",null,21,0],[5,29,"092","行高者～非言大",null,21,0],[5,29,"093","己有能～勿喜新",null,21,0],[5,29,"094","人不閒～切莫說",null,21,0],[5,29,"095","道人善～禍且作",null,21,0],[5,29,"096","善相勸～取宜少",null,21,0],[5,29,"097","將加人～報恩長",null,21,0],[5,29,"098","待婢僕～方無言",null,22,0],[5,29,"099","同是人～色不媚",null,22,0],[5,29,"100","能親仁～百事壞",null,22,0],[5,29,"101","不力行～昧理真",null,22,0],[5,29,"102","讀書法～彼勿起",null,22,0],[5,29,"103","寬為限～求確義",null,22,0],[5,29,"104","房室清～心先病",null,22,0],[5,29,"105","列典籍～就補之",null,22,0],[5,29,"106","非聖書～可馴致",null,22,0],[5,30,"107","全文",null,22,0],[5,30,"108","弟子規～業無變",null,22,0],[5,30,"109","事雖小～柔吾聲",null,22,0],[5,30,"110","諫不入～忿自泯",null,22,0],[5,30,"111","或飲食～命乃坐",null,22,0],[5,30,"112","尊長前～俱緊切",null,22,0],[5,30,"113","置冠服～勿搖髀",null,22,0],[5,30,"114","緩揭簾～不分明",null,22,0],[5,30,"115","用人物～勿輕傳",null,22,0],[5,30,"116","事非宜～當自礪",null,22,0],[5,30,"117","若衣服～地同載",null,22,0],[5,30,"118","行高者～切莫說",null,22,0],[5,30,"119","道人善～報恩長",null,22,0],[5,30,"120","待婢僕～百事壞",null,22,0],[5,30,"121","不力行～求確義",null,22,0],[5,30,"122","房室清～可馴致",null,22,0],[5,31,"123","注音符號ㄅㄆㄇ",null,22,0],[5,31,"124","ㄅㄆㄇ符號表",null,22,0],[5,31,"125","ㄅ - ㄙ",null,22,0],[5,31,"126","ㄧ - ㄦ",null,22,0],[5,32,"127","楓橋夜泊",null,22,0],[5,32,"128","題都城南莊",null,22,0],[5,32,"129","烏衣巷",null,22,0],[5,32,"130","浪淘沙",null,22,0],[5,32,"131","觀游魚",null,22,0],[5,32,"132","離思",null,22,0],[5,32,"133","採蓮詞",null,22,0],[5,32,"134","回鄉偶書",null,22,0],[5,32,"135","涼州詞",null,22,0],[5,32,"136","九月九日憶山東兄弟",null,22,0],[5,32,"137","送元二使安西",null,22,0],[5,32,"138","早發白帝城",null,22,0],[5,32,"139","送孟浩然之廣陵",null,22,0],[5,32,"140","涼州曲",null,22,0],[5,32,"141","桃花溪",null,22,0],[5,32,"142","早梅",null,22,0],[5,32,"143","泊秦淮",null,22,0],[5,32,"144","望洞庭",null,22,0],[5,32,"145","白雲泉",null,22,0],[5,32,"146","鳥",null,22,0],[5,32,"147","田園樂",null,22,0],[5,32,"148","過華清宮",null,22,0],[5,32,"149","清明",null,22,0],[5,32,"150","夜雨寄北",null,22,0],[5,32,"151","嫦娥",null,22,0],[5,32,"152","月夜",null,22,0],[5,32,"153","菊花",null,22,0],[5,32,"154","丹陽送韋參軍",null,22,0],[5,32,"155","寒食",null,22,0],[5,32,"156","雨晴",null,22,0],[5,32,"157","登鸛雀樓",null,22,0],[5,32,"158","靜夜思",null,22,0],[5,32,"159","春曉",null,22,0],[5,32,"160","憫農（二）",null,22,0],[5,32,"161","尋隱者不遇",null,22,0],[5,32,"162","鳥鳴澗",null,22,0],[5,32,"163","雜詩",null,22,0],[5,32,"164","相思",null,22,0],[5,32,"165","登樂遊原",null,22,0],[5,32,"166","登幽州臺歌",null,22,0],[5,32,"167","塞下曲六首（三）",null,22,0],[5,32,"168","詠鵝",null,22,0],[5,32,"169","鹿柴",null,22,0],[5,32,"170","長干曲（二）",null,22,0],[5,32,"171","憫農（一）",null,22,0],[5,32,"172","長干曲（一）",null,22,0],[5,32,"173","江雪",null,22,0],[5,32,"174","秋夜寄邱二十二員外",null,22,0],[5,32,"175","遺愛寺",null,22,0],[5,32,"176","遊子吟",null,22,0],[5,33,"177","楓橋夜泊",null,23,0],[5,33,"178","題都城南莊",null,23,0],[5,33,"179","烏衣巷",null,23,0],[5,33,"180","浪淘沙",null,23,0],[5,33,"181","觀游魚",null,23,0],[5,33,"182","離思",null,23,0],[5,33,"183","採蓮詞",null,23,0],[5,33,"184","回鄉偶書",null,23,0],[5,33,"185","涼州詞",null,23,0],[5,33,"186","九月九日憶山東兄弟",null,23,0],[5,33,"187","送元二使安西",null,23,0],[5,33,"188","早發白帝城",null,23,0],[5,33,"189","送孟浩然之廣陵",null,23,0],[5,33,"190","涼州曲",null,23,0],[5,33,"191","桃花溪",null,23,0],[5,33,"192","早梅",null,23,0],[5,33,"193","泊秦淮",null,23,0],[5,33,"194","望洞庭",null,23,0],[5,33,"195","白雲泉",null,23,0],[5,33,"196","鳥",null,23,0],[5,33,"197","田園樂",null,23,0],[5,33,"198","過華清宮",null,23,0],[5,33,"199","清明",null,23,0],[5,33,"200","夜雨寄北",null,23,0],[5,33,"201","嫦娥",null,23,0],[5,33,"202","月夜",null,23,0],[5,33,"203","菊花",null,23,0],[5,33,"204","丹陽送韋參軍",null,23,0],[5,33,"205","寒食",null,23,0],[5,33,"206","雨晴",null,23,0],[5,33,"207","登鸛雀樓",null,23,0],[5,33,"208","靜夜思",null,23,0],[5,33,"209","春曉",null,23,0],[5,33,"210","憫農（二）",null,23,0],[5,33,"211","尋隱者不遇",null,23,0],[5,33,"212","鳥鳴澗",null,23,0],[5,33,"213","雜詩",null,23,0],[5,33,"214","相思",null,23,0],[5,33,"215","登樂遊原",null,23,0],[5,33,"216","登幽州臺歌",null,23,0],[5,33,"217","塞下曲六首（三）",null,23,0],[5,33,"218","詠鵝",null,23,0],[5,33,"219","鹿柴",null,23,0],[5,33,"220","長干曲（二）",null,23,0],[5,33,"221","憫農（一）",null,23,0],[5,33,"222","長干曲（一）",null,23,0],[5,33,"223","江雪",null,23,0],[5,33,"224","秋夜寄邱二十二員外",null,23,0],[5,33,"225","遺愛寺",null,23,0],[5,33,"226","遊子吟",null,23,0],[5,34,"227","不翼而飛",null,23,0],[5,34,"228","百發百中",null,23,0],[5,34,"229","安步當車",null,23,0],[5,34,"230","匹夫之勇",null,23,0],[5,34,"231","平步青雲",null,23,0],[5,34,"232","門可羅雀",null,23,0],[5,34,"233","不恥下問",null,23,0],[5,34,"234","當頭棒喝",null,23,0],[5,34,"235","東窗事發",null,23,0],[5,34,"236","亡羊補牢",null,23,0],[5,34,"237","對牛彈琴",null,23,0],[5,34,"238","打草驚蛇",null,23,0],[5,34,"239","大公無私",null,23,0],[5,34,"240","東山再起",null,23,0],[5,34,"241","刮目相看",null,23,0],[5,34,"242","老馬識途",null,23,0],[5,34,"243","甘拜下風",null,23,0],[5,34,"244","九牛一毛",null,23,0],[5,34,"245","後來居上",null,23,0],[5,34,"246","後起之秀",null,23,0],[5,34,"247","井底之蛙",null,23,0],[5,34,"248","千鈞一髮",null,23,0],[5,34,"249","先發制人",null,23,0],[5,34,"250","水落石出",null,23,0],[5,34,"251","入木三分",null,23,0],[5,34,"252","自相矛盾",null,23,0],[5,34,"253","三生有幸",null,23,0],[5,34,"254","四面楚歌",null,23,0],[5,34,"255","一鼓作氣",null,23,0],[5,34,"256","走馬看花",null,23,0],[5,34,"257","一事無成",null,23,0],[5,34,"258","一鳴驚人",null,23,0],[5,34,"259","一網打盡",null,23,0],[5,34,"260","因小失大",null,23,0],[5,34,"261","班門弄斧",null,23,0],[5,34,"262","杯水車薪",null,23,0],[5,34,"263","杯弓蛇影",null,23,0],[5,34,"264","名落孫山",null,23,0],[5,34,"265","點石成金",null,23,0],[5,34,"266","弄巧成拙",null,23,0],[5,34,"267","拋磚引玉",null,23,0],[5,34,"268","樂極生悲",null,23,0],[5,34,"269","老當益壯",null,23,0],[5,34,"270","兩袖清風",null,23,0],[5,34,"271","高朋滿座",null,23,0],[5,34,"272","高枕無憂",null,23,0],[5,34,"273","狼狽為奸",null,23,0],[5,34,"274","孤注一擲",null,23,0],[5,34,"275","畫餅充飢",null,23,0],[5,34,"276","狐假虎威",null,23,0],[5,34,"277","畫龍點睛",null,23,0],[5,34,"278","前車之鑒",null,23,0],[5,34,"279","近水樓臺",null,23,0],[5,34,"280","巧取豪奪",null,23,0],[5,34,"281","青出於藍",null,23,0],[5,34,"282","胸有成竹",null,23,0],[5,34,"283","朝三暮四",null,23,0],[5,34,"284","指鹿為馬",null,23,0],[5,34,"285","紙上談兵",null,23,0],[5,34,"286","守株待兔",null,23,0],[5,34,"287","殺雞取卵",null,23,0],[5,34,"288","熟能生巧",null,23,0],[5,34,"289","雙管齊下",null,23,0],[5,34,"290","滄海桑田",null,23,0],[5,34,"291","勢如破竹",null,23,0],[5,34,"292","緣木求魚",null,23,0],[5,34,"293","一竅不通",null,23,0],[5,34,"294","三顧茅廬",null,23,0],[5,34,"295","掩耳盜鈴",null,23,0],[5,34,"296","道聽塗說",null,23,0],[5,34,"297","抱薪救火",null,23,0],[5,34,"298","破釜沉舟",null,23,0],[5,34,"299","毛遂自薦",null,23,0],[5,34,"300","負荊請罪",null,23,0],[5,34,"301","按圖索驥",null,23,0],[5,34,"302","墨守成規",null,23,0],[5,34,"303","推心置腹",null,24,0],[5,34,"304","探囊取物",null,24,0],[5,34,"305","南轅北轍",null,24,0],[5,34,"306","濫竽充數",null,24,0],[5,34,"307","退避三舍",null,24,0],[5,34,"308","鐵杵成針",null,24,0],[5,34,"309","囫圇吞棗",null,24,0],[5,34,"310","樂不思蜀",null,24,0],[5,34,"311","畫蛇添足",null,24,0],[5,34,"312","黔驢技窮",null,24,0],[5,34,"313","居安思危",null,24,0],[5,34,"314","捷足先登",null,24,0],[5,34,"315","鳩佔鵲巢",null,24,0],[5,34,"316","強弩之末",null,24,0],[5,34,"317","懸樑刺股",null,24,0],[5,34,"318","唇亡齒寒",null,24,0],[5,34,"319","乘風破浪",null,24,0],[5,34,"320","從善如流",null,24,0],[5,34,"321","塞翁失馬",null,24,0],[5,34,"322","聞雞起舞",null,24,0],[5,34,"323","望塵莫及",null,24,0],[5,34,"324","完璧歸趙",null,24,0],[5,34,"325","揠苗助長",null,24,0],[5,34,"326","未雨綢繆",null,24,0],[5,34,"327","愚公移山",null,24,0],[5,34,"328","臥薪嘗膽",null,24,0],[5,34,"329","越俎代庖",null,24,0],[5,35,"330","排排坐",null,24,0],[5,35,"331","牛來了",null,24,0],[5,35,"332","城門城門幾丈高",null,24,0],[5,35,"333","釘子釘鉤",null,24,0],[5,35,"334","小姐小姐別生氣",null,24,0],[5,35,"335","數字歌",null,24,0],[5,35,"336","打電話",null,24,0],[5,35,"337","猴子的一星期",null,24,0],[5,35,"338","荷花荷花幾月開",null,24,0],[5,35,"339","炒蘿蔔",null,24,0],[5,35,"340","螃蟹歌",null,24,0],[5,35,"341","公雞拳",null,24,0],[5,35,"342","三輪車",null,24,0],[5,35,"343","跳繩歌",null,24,0],[5,35,"344","一隻蛤蟆一張嘴",null,24,0],[5,35,"345","什麼尖尖尖上天",null,24,0],[5,36,"346","灰雞上飛機",null,24,0],[5,36,"347","吃葡萄",null,24,0],[5,36,"348","隔窗撕紙",null,24,0],[5,36,"349","獅子",null,24,0],[5,36,"350","燒薰山香",null,24,0],[5,36,"351","高高山上一條藤",null,24,0],[5,36,"352","洪家馮家",null,24,0],[5,36,"353","金瓜瓜和銀瓜瓜",null,24,0],[5,36,"354","白石塔",null,24,0],[5,36,"355","畫鳳凰",null,24,0],[5,36,"356","扁擔長板凳寬",null,24,0],[5,36,"357","和尚端湯",null,24,0],[5,36,"358","牛郎劉娘",null,24,0],[5,36,"359","化肥會揮發",null,24,0],[5,36,"360","燉凍豆腐",null,24,0],[5,36,"361","漆匠錫匠",null,24,0],[5,36,"362","壁上掛面鼓",null,24,0],[5,36,"363","蔣家羊與楊家牆",null,24,0],[5,36,"364","寫福字",null,24,0],[5,36,"365","陸家莊陸老頭",null,24,0],[5,36,"366","劉家莊上九十九棟樓",null,24,0],[5,36,"367","大婆子和小婆子",null,24,0],[5,36,"368","崔粗腿與崔腿粗",null,24,0],[5,36,"369","潘判官與管判官",null,24,0],[5,36,"370","蘇鬍子與胡鬍子",null,24,0],[5,36,"371","駝子與婆子",null,24,0],[5,37,"372","哈囉，你好嗎？",null,24,0],[5,37,"373","謝謝你。",null,24,0],[5,37,"374","不好意思，可以幫幫我嗎？",null,24,0],[5,37,"375","對不起，我不是故意的。",null,24,0],[5,37,"376","Bye bye，下次再見囉！",null,24,0],[5,37,"377","準備好了，我可以出門了！",null,24,0],[5,37,"378","爸爸媽媽，我回來了。",null,24,0],[5,37,"379","爸爸，我好想你！",null,24,0],[5,37,"380","媽媽，我好愛你！",null,24,0],[5,37,"381","爸爸，加油加油加油！",null,24,0],[5,37,"382","媽媽，您辛苦了！",null,24,0],[5,37,"383","生日快樂！",null,25,0],[5,37,"384","新年快樂，恭禧發財。",null,25,0],[5,37,"385","你好，早安。",null,25,0],[5,37,"386","午安，中午休息時間到了。",null,25,0],[5,37,"387","晚安，該上床睡覺囉。",null,25,0],[5,37,"388","肚子好餓哦！",null,25,0],[5,37,"389","爸爸，我口渴了。",null,25,0],[5,37,"390","媽媽，我想上廁所。",null,25,0],[5,37,"391","你吃飽了嗎？",null,25,0],[5,37,"392","我吃飽了，謝謝你。",null,25,0],[5,37,"393","不客氣。",null,25,0],[5,37,"394","可以等等我嗎？",null,25,0],[5,37,"395","大家一起來玩吧！",null,25,0],[5,37,"396","真是太棒了！",null,25,0],[5,37,"397","請問現在幾點了？",null,25,0],[5,37,"398","你好，我們可以一起玩嗎？",null,25,0],[5,37,"399","我好高興哦！",null,25,0],[5,37,"400","請問，這個玩具可以借我玩嗎？",null,25,0],[5,37,"401","請問，今天天氣好嗎？",null,25,0],[5,37,"402","請問，有人找我嗎？",null,25,0],[5,37,"403","吃飯前記得洗手哦！",null,25,0],[5,37,"404","吃飯後記得漱漱口哦！",null,25,0],[5,37,"405","睡覺前記得刷牙哦！",null,25,0],[5,37,"406","過馬路要注意四周哦！",null,25,0],[5,37,"407","不要隨便和陌生人講話。",null,25,0],[5,37,"408","不可以吃陌生人給你的糖果哦！",null,25,0],[5,37,"409","不可以說謊哦。",null,25,0],[5,37,"410","吃飯時要專心，不可以挑食哦。",null,25,0],[5,37,"411","睡覺時不可以踢被子哦。",null,25,0],[5,37,"412","在公共場所說話時，要輕聲細語哦。",null,25,0],[5,37,"413","上下公車時要排隊，不可以插隊哦。",null,25,0],[5,37,"414","看電視要保持適當的距離。",null,25,0],[5,37,"415","不可以玩打火機。",null,25,0],[5,37,"416","上課時不要講話，想發言要舉手哦。",null,25,0],[5,37,"417","玩具不玩了，要記得收好哦。",null,25,0],[5,37,"418","不要隨便發脾氣！",null,25,0],[5,37,"419","和家人外出時，不可以獨自亂跑哦。",null,25,0],[5,37,"420","上下樓梯時手要扶好，不要東張西望。",null,25,0],[5,37,"421","不可以玩插頭和插座哦。",null,25,0],[5,37,"422","如果不小心迷路了，要在原地等哦。",null,26,0],[5,37,"423","不可以隨意玩電器用品。",null,26,0],[5,37,"424","下雨時記得要穿雨衣和雨鞋哦。",null,26,0],[5,38,"425","數字 1 - 100",null,26,0],[5,38,"426","九九乘法 - 1",null,26,0],[5,38,"427","九九乘法 - 2",null,26,0],[5,38,"428","九九乘法 - 3",null,26,0],[5,38,"429","九九乘法 - 4",null,26,0],[5,38,"430","九九乘法 - 5",null,26,0],[5,38,"431","九九乘法 - 6",null,26,0],[5,38,"432","九九乘法 - 7",null,26,0],[5,38,"433","九九乘法 - 8",null,26,0],[5,38,"434","九九乘法 - 9",null,26,0],[6,21,"001","哞哞不怕看醫生 - 英文",null,26,0],[6,21,"002","哞哞不怕看醫生 - 單字",null,26,0],[6,21,"003","哞哞要去動物園 - 英文",null,26,0],[6,21,"004","哞哞要去動物園 - 單字",null,26,0],[6,21,"005","哞哞開心上學去 - 英文",null,26,0],[6,21,"006","哞哞開心上學去 - 單字",null,26,0],[6,21,"007","哞希妹妹長大了 - 英文",null,26,0],[6,21,"008","哞希妹妹長大了 - 單字",null,26,0],[6,39,"009","品德教育音樂繪本 前言",null,26,0],[6,39,"010-013","肚子好餓哦",null,26,0],[6,39,"014-017","模仿動物趣",null,26,0],[6,39,"018-021","我該怎麼辦",null,26,0],[6,39,"022-025","出發了",null,26,0],[6,39,"026-029","請好好愛護我",null,26,0],[6,39,"030-033","大家一起來",null,26,0],[6,39,"034-037","歡迎參加動物狂歡派對",null,26,0],[6,39,"038-041","跟我玩好嗎",null,26,0],[6,40,"042","The Magical Tour Around the World 世界奇幻之旅",null,26,0],[6,40,"043","A Trip to the Arctic Wonderland 北極樂園",null,26,0],[6,40,"044","The Fascinating Zoo 動物園",null,26,0],[6,40,"045","A Birthday Party on the Farm 農場生日派對",null,26,0],[6,26,"046","Snow-White 白雪公主",null,26,0],[6,26,"047","Fables 寓言故事",null,26,0],[6,26,"048","Aladdin and Wonderful Lamp 阿拉丁與神燈",null,26,0],[6,26,"049","The Ugly Duckling 醜小鴨",null,27,0],[6,26,"050","Cinderella 灰姑娘",null,27,0],[6,26,"051","Three Little Pigs 三隻小豬",null,27,0],[6,26,"052","Jack and the Magic Beans 傑克與魔豆",null,27,0],[6,26,"053","The Wolf and Seven Baby Goats 狼與七隻小山羊",null,27,0],[6,26,"054","Monkey King-Sun Wu Kong 孫悟空",null,27,0],[6,26,"055","Pinocchio 皮諾丘",null,27,0],[6,41,"056","The Smart Tailor 聰明的裁縫師",null,27,0],[6,41,"057","The Twelve Princes 十二個王子",null,27,0],[6,41,"058","The Rainbow Lake 彩虹湖",null,27,0],[6,41,"059","The Allegiant Clever Kitten 穿靴子的貓",null,27,0],[6,41,"060","Jack and the Beanstalk 傑克與魔豆",null,27,0],[6,41,"061","Magic Golden Goose 神奇的金鵝",null,27,0],[6,41,"062","The Ugly Duckling 醜小鴨",null,27,0],[6,41,"063","Pinocchio 小木偶奇遇記",null,27,0],[6,41,"064","Rapunzel 桂花姑娘",null,27,0],[6,24,"065","Yummy Food and Fun Games in the Night Market. 好吃又好玩的夜市",null,27,0],[6,24,"066","Little Tom Go to Sea. 小湯姆海邊遊",null,27,0],[6,24,"067","Little Snail Going Home. 小蝸牛要回家",null,27,0],[6,24,"068","Little Tom Want to Be a Crocodile. 小湯姆想要變鱷魚",null,27,0],[6,42,"069","英文 ABC",null,27,0],[6,42,"070","字母表",null,27,0],[6,42,"071","A-M",null,27,0],[6,42,"072","N-Z",null,27,0],[6,43,"073","My English Words-Zoo 動物園",null,27,0],[6,43,"074","Birds and Animals 鳥類 & 動物",null,27,0],[6,43,"075","Aquatic Organisms 水中生物",null,27,0],[6,43,"076","Transports 交通工具",null,27,0],[6,43,"077","Fruits 營養水果",null,27,0],[6,43,"078","Vegetables 健康蔬菜",null,28,0],[6,43,"079","Vitality Breakfast 活力早餐",null,28,0],[6,43,"080","Desserts and Drinks 餐點飲料",null,28,0],[6,43,"081","Insect and Others 昆蟲與其它",null,28,0],[6,43,"082","Plants 植物世界",null,28,0],[6,43,"083","Clothes 服裝配件",null,28,0],[6,43,"084","Daily Goods 日常用品",null,28,0],[6,43,"085","Students' Supplies 學生用品",null,28,0],[6,43,"086","Actions 動作學習",null,28,0],[6,43,"087","My Body 我的身體",null,28,0],[6,43,"088","Greetings 問候話語",null,28,0],[6,43,"089","Opposites 相反詞彙",null,28,0],[6,43,"090","Shapes 各種形狀",null,28,0],[6,43,"091","Colors 繽紛色彩",null,28,0],[6,43,"092","Numbers 認識數字",null,28,0],[6,43,"093","Nature 認識自然",null,28,0],[6,43,"094","My Family 我的家人",null,28,0],[6,43,"095","Additional Words 補充詞彙",null,28,0],[6,43,"096","交通工具博覽會 Transport Museum",null,28,0],[6,43,"097","交通工具展示廳 Transport Exhibition",null,28,0],[6,43,"098","忙碌的漁港 Busy Fishing Harbor",null,28,0],[6,43,"099","商業大樓 Commercial Building",null,28,0],[6,43,"100","城市街景 City Streets",null,28,0],[6,43,"101","我的客廳 My Living Room",null,28,0],[6,43,"102","我的房間 My Room",null,28,0],[6,43,"103","媽媽的廚房 Mother's Kitchen",null,28,0],[6,43,"104","洗澡趣 I Love Taking a Bath",null,28,0],[6,43,"105","聖誕晚餐 Christmas Dinner",null,28,0],[6,43,"106","上學去 Go to School",null,28,0],[6,43,"107","例句總複習",null,28,0],[6,43,"108","我的午餐呢？ Where Is My Lunch?",null,28,0],[6,43,"109","世界動物村 World Animal Village",null,28,0],[6,43,"110","叢林動物世界 Jungle Animals",null,28,0],[6,43,"111","快樂鳥公園 Happy Bird Park",null,28,0],[6,43,"112","動物園 Zoo",null,28,0],[6,43,"113","開心農場 Happy Farm",null,28,0],[6,43,"114","海底世界 The Underwater World",null,28,0],[6,43,"115","蟲蟲大集合 Bugs Paradise",null,28,0],[6,43,"116","昆蟲世界 Insect World",null,28,0],[6,43,"117","購物趣 Go Shopping",null,29,0],[6,43,"118","水果店 Fruit Shop",null,29,0],[6,43,"119","蔬食區 Buy Vegetables",null,29,0],[6,43,"120","例句總複習",null,29,0],[6,43,"121","蝴蝶的翅膀好漂亮 Butterfly's Wings Is Pretty.",null,29,0],[7,44,"001-052","陸地動物",null,29,0],[7,44,"053-104","水中生物與鳥類",null,29,0],[7,44,"105-156","昆蟲和植物",null,29,0],[7,44,"157-208","我們的地球",null,29,0],[7,44,"209-260","現代生活與環境保育",null,29,0],[7,44,"261-312","奇妙的人體",null,29,0],[7,44,"313-364","我們的生活",null,29,0],[7,44,"365-416","生活應用科學",null,29,0],[7,45,"417","前言",null,29,0],[7,46,"418","（一）外出走失時怎麼辦？",null,29,0],[7,46,"419","（二）背熟重要的家人資料",null,29,0],[7,46,"420","（三）隨身準備零錢",null,29,0],[7,46,"421","（四）「陌生人」是什麼？",null,29,0],[7,46,"422","（五）不認識的人，到學校接你，怎麼辦？",null,29,0],[7,46,"423","（六）見過但不熟悉的人，到學校接你，怎麼辦？",null,29,0],[7,46,"424","（七）來過家裡的人，就是值得相信的人嗎？",null,29,0],[7,46,"425","（八）陌生人出現在家門口，怎麼辦？",null,29,0],[7,46,"426","（九）外出時，不和陌生人說話",null,29,0],[7,47,"427","（一）和爸爸媽媽出門時，要跟好",null,29,0],[7,47,"428","（二）盡量走在人行道上",null,29,0],[7,47,"429","（三）沒有人行道時，靠邊走",null,29,0],[7,47,"430","（四）路邊行走時，勿嬉鬧",null,29,0],[7,47,"431","（五）等車時，跟緊爸爸媽媽",null,29,0],[7,47,"432","（六）等車時，留意安全距離",null,30,0],[7,47,"433","（七）不在車輛附近嬉鬧",null,30,0],[7,47,"434","（八）搭車時，記得繫安全帶",null,30,0],[7,47,"435","（九）小朋友應坐安全座椅",null,30,0],[7,47,"436","（十）不將頭手伸出車外",null,30,0],[7,47,"437","（十一）下車前，應留意前後有無來車",null,30,0],[7,47,"438","（十二）搭機車，小朋友該怎麼坐？",null,30,0],[7,48,"439","居家安全 前言",null,30,0],[7,48,"440","（一）小心瓦斯爐",null,30,0],[7,48,"441","（二）不亂碰熱水瓶",null,30,0],[7,48,"442","（三）小心發燙的物品",null,30,0],[7,48,"443","（四）尖銳的物品",null,30,0],[7,48,"444","（五）不玩電風扇",null,30,0],[7,48,"445","（六）小心插座",null,30,0],[7,48,"446","（七）專心吃飯",null,30,0],[7,48,"447","（八）口中含飯不奔跑",null,30,0],[7,48,"448","（九）我不爬高",null,30,0],[7,48,"449","（十）小心清潔劑",null,30,0],[7,48,"450","（十一）不隨意吞食物品",null,30,0],[8,49,"001-025","哺乳動物",null,30,0],[8,49,"026-050","水中的生物",null,30,0],[8,49,"051-075","生動的鳥類",null,30,0],[8,49,"076-100","昆蟲與兩棲類",null,30,0],[8,49,"101-125","宇宙太空",null,30,0],[8,49,"126-150","地球科學",null,30,0],[8,49,"151-175","生物科學",null,30,0],[8,49,"176-200","氣象與生態",null,30,0],[8,49,"201-225","交通與電信",null,30,0],[8,49,"226-250","基礎理化",null,30,0],[8,49,"251-275","人體百科",null,30,0],[8,49,"276-300","醫學與保健",null,30,0],[8,50,"301","哺乳動物 Q&A",null,30,0],[8,50,"302","水中的生物 Q&A",null,30,0],[8,50,"303","生動的鳥類 Q&A",null,30,0],[8,50,"304","昆蟲與兩棲類 Q&A",null,30,0],[8,50,"305","宇宙太空 Q&A",null,30,0],[8,50,"306","地球科學 Q&A",null,30,0],[8,50,"307","生物科學 Q&A",null,30,0],[8,50,"308","氣象與生態 Q&A",null,30,0],[8,50,"309","交通與電信 Q&A",null,30,0],[8,50,"310","基礎理化 Q&A",null,30,0],[8,50,"311","人體百科 Q&A",null,30,0],[8,50,"312","醫學與保健 Q&A",null,30,0],[8,51,"313","哺乳動物小知識",null,31,0],[8,51,"314","水中的生物小知識",null,31,0],[8,51,"315","生動的鳥類小知識",null,31,0],[8,51,"316","昆蟲與兩棲類小知識",null,31,0],[8,51,"317","宇宙太空小知識",null,31,0],[8,51,"318","地球科學小知識",null,31,0],[8,51,"319","生物科學小知識",null,31,0],[8,51,"320","氣象與生態小知識",null,31,0],[8,51,"321","交通與電信小知識",null,31,0],[8,51,"322","基礎理化小知識",null,31,0],[8,51,"323","人體醫學小知識",null,31,0],[8,52,"324","前言",null,31,0],[8,52,"325","爸爸",null,31,0],[8,52,"326","媽媽",null,31,0],[8,52,"327","爺爺",null,31,0],[8,52,"328","奶奶",null,31,0],[8,52,"329","哥哥",null,31,0],[8,52,"330","姊姊",null,31,0],[8,52,"331","弟弟",null,31,0],[8,52,"332","妹妹",null,31,0],[8,52,"333","外公",null,31,0],[8,52,"334","外婆",null,31,0],[8,52,"335","伯公",null,31,0],[8,52,"336","姆婆",null,31,0],[8,52,"337","姑婆",null,31,0],[8,52,"338","丈公",null,31,0],[8,52,"339","舅公",null,31,0],[8,52,"340","妗婆",null,31,0],[8,52,"341","姨婆",null,31,0],[8,52,"342","姨丈公",null,31,0],[8,52,"343","阿伯",null,31,0],[8,52,"344","阿姆",null,31,0],[8,52,"345","叔叔",null,31,0],[8,52,"346","嬸嬸",null,31,0],[8,52,"347","姑姑",null,31,0],[8,52,"348","姑丈",null,31,0],[8,52,"349","舅舅",null,31,0],[8,52,"350","舅媽",null,31,0],[8,52,"351","姨媽",null,31,0],[8,52,"352","姨丈",null,31,0],[8,52,"353","媳婦",null,31,0],[8,52,"354","女兒",null,31,0],[8,52,"355","兒子",null,31,0],[8,52,"356","老公",null,31,0],[8,52,"357","老婆",null,31,0],[8,52,"358","公公",null,31,0],[8,52,"359","婆婆",null,31,0],[8,52,"360","岳父",null,31,0],[8,52,"361","岳母",null,31,0],[8,52,"362","小孩",null,31,0],[8,52,"363","外孫",null,31,0],[8,52,"364","你",null,31,0],[8,52,"365","我",null,31,0],[8,52,"366","他",null,31,0],[8,52,"367","自己",null,31,0],[8,52,"368","你們",null,31,0],[8,52,"369","我們",null,31,0],[8,52,"370","他們",null,31,0],[8,52,"371","父母",null,31,0],[8,52,"372","朋友",null,31,0],[8,52,"373","家人",null,31,0],[8,52,"374","先生",null,31,0],[8,52,"375","小姐",null,31,0],[8,52,"376","初一",null,31,0],[8,52,"377","初二",null,31,0],[8,52,"378","初三",null,31,0],[8,52,"379","初四",null,31,0],[8,52,"380","初五",null,31,0],[8,52,"381","過年",null,31,0],[8,52,"382","春節",null,31,0],[8,52,"383","除夕",null,31,0],[8,52,"384","元旦",null,31,0],[8,52,"385","元宵節",null,31,0],[8,52,"386","情人節",null,31,0],[8,52,"387","清明節",null,31,0],[8,52,"388","母親節",null,31,0],[8,52,"389","端午節",null,31,0],[8,52,"390","父親節",null,31,0],[8,52,"391","七夕",null,31,0],[8,52,"392","中元節",null,31,0],[8,52,"393","教師節",null,31,0],[8,52,"394","中秋節",null,31,0],[8,52,"395","重陽節",null,31,0],[8,52,"396","冬至",null,31,0],[8,52,"397","今天",null,31,0],[8,52,"398","明天",null,31,0],[8,52,"399","後天",null,31,0],[8,52,"400","昨天",null,31,0],[8,52,"401","前天",null,31,0],[8,52,"402","早上",null,31,0],[8,52,"403","中午",null,31,0],[8,52,"404","下午",null,31,0],[8,52,"405","晚上",null,31,0],[8,52,"406","今年",null,31,0],[8,52,"407","明年",null,31,0],[8,52,"408","去年",null,31,0],[8,52,"409","前年",null,31,0],[8,52,"410","這禮拜",null,31,0],[8,52,"411","下禮拜",null,31,0],[8,52,"412","上禮拜",null,31,0],[8,52,"413","小時",null,31,0],[8,52,"414","分鐘",null,31,0],[8,52,"415","以前",null,31,0],[8,52,"416","古代",null,31,0],[8,52,"417","半夜",null,31,0],[8,52,"418","清晨",null,31,0],[8,52,"419","學期",null,31,0],[8,52,"420","一",null,31,0],[8,52,"421","二",null,31,0],[8,52,"422","三",null,31,0],[8,52,"423","四",null,31,0],[8,52,"424","五",null,31,0],[8,52,"425","六",null,31,0],[8,52,"426","七",null,31,0],[8,52,"427","八",null,31,0],[8,52,"428","九",null,31,0],[8,52,"429","十",null,31,0],[8,52,"430","十一",null,31,0],[8,52,"431","十二",null,31,0],[8,52,"432","十三",null,31,0],[8,52,"433","十四",null,31,0],[8,52,"434","十五",null,31,0],[8,52,"435","十六",null,31,0],[8,52,"436","十七",null,31,0],[8,52,"437","十八",null,31,0],[8,52,"438","十九",null,31,0],[8,52,"439","二十",null,31,0],[8,52,"440","三十",null,31,0],[8,52,"441","四十",null,31,0],[8,52,"442","五十",null,31,0],[8,52,"443","六十",null,31,0],[8,52,"444","七十",null,31,0],[8,52,"445","八十",null,31,0],[8,52,"446","九十",null,31,0],[8,52,"447","一百",null,31,0],[8,52,"448","兩百",null,31,0],[8,52,"449","五百",null,31,0],[8,52,"450","一千",null,31,0],[8,52,"451","一萬",null,31,0],[8,52,"452","十萬",null,31,0],[8,52,"453","百萬",null,31,0],[8,52,"454","千萬",null,31,0],[8,52,"455","億",null,31,0],[8,52,"456","一月",null,31,0],[8,52,"457","二月",null,31,0],[8,52,"458","三月",null,31,0],[8,52,"459","四月",null,31,0],[8,52,"460","五月",null,31,0],[8,52,"461","六月",null,31,0],[8,52,"462","七月",null,31,0],[8,52,"463","八月",null,31,0],[8,52,"464","九月",null,32,0],[8,52,"465","十月",null,32,0],[8,52,"466","十一月",null,32,0],[8,52,"467","十二月",null,32,0],[8,52,"468","禮拜一",null,32,0],[8,52,"469","禮拜二",null,32,0],[8,52,"470","禮拜三",null,32,0],[8,52,"471","禮拜四",null,32,0],[8,52,"472","禮拜五",null,32,0],[8,52,"473","禮拜六",null,32,0],[8,52,"474","禮拜日",null,32,0],[8,52,"475","春天",null,32,0],[8,52,"476","夏天",null,32,0],[8,52,"477","秋天",null,32,0],[8,52,"478","冬天",null,32,0],[8,52,"479","眼睛",null,32,0],[8,52,"480","耳朵",null,32,0],[8,52,"481","嘴巴",null,32,0],[8,52,"482","手掌",null,32,0],[8,52,"483","手臂",null,32,0],[8,52,"484","頭髮",null,32,0],[8,52,"485","身體",null,32,0],[8,52,"486","大腿",null,32,0],[8,52,"487","小腿",null,32,0],[8,52,"488","腳掌",null,32,0],[8,52,"489","脖子",null,32,0],[8,52,"490","肚子",null,32,0],[8,52,"491","眉毛",null,32,0],[8,52,"492","屁股",null,32,0],[8,52,"493","臉頰",null,32,0],[8,52,"494","額頭",null,32,0],[8,52,"495","鼻子",null,32,0],[8,52,"496","下巴",null,32,0],[8,52,"497","膝蓋",null,32,0],[8,52,"498","胸部",null,32,0],[8,52,"499","背",null,32,0],[8,52,"500","手指",null,32,0],[8,52,"501","腳趾",null,32,0],[8,52,"502","肚臍",null,32,0],[8,52,"503","想睡覺",null,32,0],[8,52,"504","開心",null,32,0],[8,52,"505","難過",null,32,0],[8,52,"506","生氣",null,32,0],[8,52,"507","流眼淚",null,32,0],[8,52,"508","哭",null,32,0],[8,52,"509","吃醋",null,32,0],[8,52,"510","害怕",null,32,0],[8,52,"511","驚訝",null,32,0],[8,52,"512","意外",null,32,0],[8,52,"513","害羞",null,32,0],[8,52,"514","驕傲",null,32,0],[8,52,"515","寂寞",null,32,0],[8,52,"516","關心",null,32,0],[8,52,"517","孝順",null,32,0],[8,52,"518","乖巧",null,32,0],[8,52,"519","感動",null,32,0],[8,52,"520","緊張",null,32,0],[8,52,"521","流汗",null,32,0],[8,52,"522","感冒",null,32,0],[8,52,"523","生病",null,32,0],[8,52,"524","中暑",null,32,0],[8,52,"525","受寒",null,32,0],[8,52,"526","痛苦",null,32,0],[8,52,"527","習慣",null,32,0],[8,52,"528","煩惱",null,32,0],[8,52,"529","颱風",null,32,0],[8,52,"530","太陽",null,32,0],[8,52,"531","月亮",null,32,0],[8,52,"532","打雷",null,32,0],[8,52,"533","閃電",null,32,0],[8,52,"534","下雨",null,32,0],[8,52,"535","涼快",null,32,0],[8,52,"536","炎熱",null,32,0],[8,52,"537","晴天",null,32,0],[8,52,"538","陰天",null,32,0],[8,52,"539","天氣",null,32,0],[8,52,"540","溫暖",null,32,0],[8,52,"541","星星",null,32,0],[8,52,"542","黃昏",null,32,0],[8,52,"543","風",null,32,0],[8,52,"544","水",null,32,0],[8,52,"545","火",null,32,0],[8,52,"546","泥土",null,32,0],[8,52,"547","樹木",null,32,0],[8,52,"548","花",null,32,0],[8,52,"549","草",null,32,0],[8,52,"550","台灣",null,32,0],[8,52,"551","日本",null,32,0],[8,52,"552","韓國",null,32,0],[8,52,"553","中國",null,32,0],[8,52,"554","英國",null,32,0],[8,52,"555","美國",null,32,0],[8,52,"556","法國",null,32,0],[8,52,"557","德國",null,32,0],[8,52,"558","香港",null,32,0],[8,52,"559","印度",null,32,0],[8,52,"560","泰國",null,32,0],[8,52,"561","馬來西亞",null,32,0],[8,52,"562","新加坡",null,32,0],[8,52,"563","土耳其",null,32,0],[8,52,"564","義大利",null,32,0],[8,52,"565","瑞典",null,32,0],[8,52,"566","西班牙",null,32,0],[8,52,"567","巴西",null,32,0],[8,52,"568","加拿大",null,32,0],[8,52,"569","俄羅斯",null,32,0],[8,52,"570","菲律賓",null,32,0],[8,52,"571","緬甸",null,32,0],[8,52,"572","越南",null,32,0],[8,52,"573","瑞士",null,32,0],[8,52,"574","台北",null,32,0],[8,52,"575","新北",null,32,0],[8,52,"576","宜蘭",null,32,0],[8,52,"577","桃園",null,32,0],[8,52,"578","新竹",null,32,0],[8,52,"579","苗栗",null,32,0],[8,52,"580","台中",null,32,0],[8,52,"581","南投",null,32,0],[8,52,"582","花蓮",null,32,0],[8,52,"583","彰化",null,32,0],[8,52,"584","雲林",null,32,0],[8,52,"585","嘉義",null,32,0],[8,52,"586","台南",null,32,0],[8,52,"587","高雄",null,32,0],[8,52,"588","屏東",null,32,0],[8,52,"589","台東",null,32,0],[8,52,"590","澎湖",null,32,0],[8,52,"591","金門",null,32,0],[8,52,"592","馬祖",null,32,0],[8,52,"593","總鋪師",null,32,0],[8,52,"594","學生",null,32,0],[8,52,"595","老師",null,32,0],[8,52,"596","服務生",null,32,0],[8,52,"597","老闆",null,32,0],[8,52,"598","老闆娘",null,32,0],[8,52,"599","警察",null,32,0],[8,52,"600","醫生",null,32,0],[8,52,"601","護士",null,32,0],[8,52,"602","農夫",null,32,0],[8,52,"603","漁夫",null,32,0],[8,52,"604","畫家",null,32,0],[8,52,"605","歌手",null,32,0],[8,52,"606","工人",null,32,0],[8,52,"607","司機",null,32,0],[8,52,"608","舞蹈家",null,32,0],[8,52,"609","鄰居",null,32,0],[8,52,"610","律師",null,32,0],[8,52,"611","紅色",null,32,0],[8,52,"612","橘色",null,32,0],[8,52,"613","黃色",null,32,0],[8,52,"614","綠色",null,32,0],[8,52,"615","藍色",null,32,0],[8,52,"616","紫色",null,33,0],[8,52,"617","白色",null,33,0],[8,52,"618","灰色",null,33,0],[8,52,"619","黑色",null,33,0],[8,52,"620","咖啡色",null,33,0],[8,52,"621","粉紅色",null,33,0],[8,52,"622","彩色",null,33,0],[8,52,"623","草莓",null,33,0],[8,52,"624","葡萄",null,33,0],[8,52,"625","柳丁",null,33,0],[8,52,"626","蘋果",null,33,0],[8,52,"627","香蕉",null,33,0],[8,52,"628","橘子",null,33,0],[8,52,"629","西瓜",null,33,0],[8,52,"630","柚子",null,33,0],[8,52,"631","芭樂",null,33,0],[8,52,"632","木瓜",null,33,0],[8,52,"633","棗子",null,33,0],[8,52,"634","蓮霧",null,33,0],[8,52,"635","釋迦",null,33,0],[8,52,"636","龍眼",null,33,0],[8,52,"637","櫻桃",null,33,0],[8,52,"638","荔枝",null,33,0],[8,52,"639","芒果",null,33,0],[8,52,"640","番茄",null,33,0],[8,52,"641","鳳梨",null,33,0],[8,52,"642","水蜜桃",null,33,0],[8,52,"643","柿子",null,33,0],[8,52,"644","百香果",null,33,0],[8,52,"645","水果",null,33,0],[8,52,"646","公車",null,33,0],[8,52,"647","腳踏車",null,33,0],[8,52,"648","捷運",null,33,0],[8,52,"649","機車",null,33,0],[8,52,"650","汽車",null,33,0],[8,52,"651","飛機",null,33,0],[8,52,"652","火車",null,33,0],[8,52,"653","高鐵",null,33,0],[8,52,"654","船",null,33,0],[8,52,"655","計程車",null,33,0],[8,52,"656","直升機",null,33,0],[8,52,"657","空中纜車",null,33,0],[8,52,"658","警車",null,33,0],[8,52,"659","救護車",null,33,0],[8,52,"660","消防車",null,33,0],[8,52,"661","貨車",null,33,0],[8,52,"662","遊覽車",null,33,0],[8,52,"663","垃圾車",null,33,0],[8,52,"664","休旅車",null,33,0],[8,52,"665","卡車",null,33,0],[8,52,"666","水泥車",null,33,0],[8,52,"667","跑車",null,33,0],[8,52,"668","連結車",null,33,0],[8,52,"669","台鐵",null,33,0],[8,52,"670","重型機車",null,33,0],[8,52,"671","輪船",null,33,0],[8,52,"672","挖土機",null,33,0],[8,52,"673","帆船",null,33,0],[8,52,"674","潛水艇",null,33,0],[8,52,"675","三輪車",null,33,0],[8,52,"676","雞",null,33,0],[8,52,"677","鴨",null,33,0],[8,52,"678","牛",null,33,0],[8,52,"679","豬",null,33,0],[8,52,"680","羊",null,33,0],[8,52,"681","魚",null,33,0],[8,52,"682","松鼠",null,33,0],[8,52,"683","狗",null,33,0],[8,52,"684","貓",null,33,0],[8,52,"685","鼠",null,33,0],[8,52,"686","熊",null,33,0],[8,52,"687","猴子",null,33,0],[8,52,"688","虎",null,33,0],[8,52,"689","兔",null,33,0],[8,52,"690","龍",null,33,0],[8,52,"691","蛇",null,33,0],[8,52,"692","馬",null,33,0],[8,52,"693","鳥",null,33,0],[8,52,"694","章魚",null,33,0],[8,52,"695","鯊魚",null,33,0],[8,52,"696","海豚",null,33,0],[8,52,"697","鯨魚",null,33,0],[8,52,"698","鰻魚",null,33,0],[8,52,"699","花枝",null,33,0],[8,52,"700","蛤蠣",null,33,0],[8,52,"701","螃蟹",null,33,0],[8,52,"702","烏龜",null,33,0],[8,52,"703","企鵝",null,33,0],[8,52,"704","魟魚",null,33,0],[8,52,"705","鮪魚",null,33,0],[8,52,"706","蝴蝶",null,33,0],[8,52,"707","蜜蜂",null,33,0],[8,52,"708","蒼蠅",null,33,0],[8,52,"709","蚊子",null,33,0],[8,52,"710","蜘蛛",null,33,0],[8,52,"711","蟑螂",null,33,0],[8,52,"712","螞蟻",null,33,0],[8,52,"713","蜻蜓",null,33,0],[8,52,"714","鴿子",null,33,0],[8,52,"715","蝙蝠",null,33,0],[8,52,"716","高麗菜",null,33,0],[8,52,"717","小黃瓜",null,33,0],[8,52,"718","白菜",null,33,0],[8,52,"719","菠菜",null,33,0],[8,52,"720","洋蔥",null,33,0],[8,52,"721","青椒",null,33,0],[8,52,"722","花椰菜",null,33,0],[8,52,"723","南瓜",null,33,0],[8,52,"724","玉米",null,33,0],[8,52,"725","茄子",null,33,0],[8,52,"726","蔥",null,33,0],[8,52,"727","青江菜",null,33,0],[8,52,"728","紅蘿蔔",null,33,0],[8,52,"729","白蘿蔔",null,33,0],[8,52,"730","金針菇",null,33,0],[8,52,"731","木耳",null,33,0],[8,52,"732","辣椒",null,33,0],[8,52,"733","香菇",null,33,0],[8,52,"734","馬鈴薯",null,33,0],[8,52,"735","蝦子",null,33,0],[8,52,"736","魚肉",null,33,0],[8,52,"737","雞肉",null,33,0],[8,52,"738","牛肉",null,33,0],[8,52,"739","豬肉",null,33,0],[8,52,"740","羊肉",null,33,0],[8,52,"741","紅豆",null,33,0],[8,52,"742","綠豆",null,33,0],[8,52,"743","黑豆",null,33,0],[8,52,"744","大豆",null,33,0],[8,52,"745","雞蛋",null,33,0],[8,52,"746","豆腐",null,33,0],[8,52,"747","湯圓",null,33,0],[8,52,"748","芋頭",null,33,0],[8,52,"749","地瓜",null,33,0],[8,52,"750","米粉",null,33,0],[8,52,"751","冬粉",null,33,0],[8,52,"752","飯",null,33,0],[8,52,"753","麵",null,33,0],[8,52,"754","麵包",null,33,0],[8,52,"755","蛋糕",null,33,0],[8,52,"756","糖果",null,33,0],[8,52,"757","餅乾",null,33,0],[8,52,"758","肉粽",null,33,0],[8,52,"759","香腸",null,33,0],[8,52,"760","水餃",null,33,0],[8,52,"761","包子",null,33,0],[8,52,"762","咖哩",null,33,0],[8,52,"763","火鍋",null,33,0],[8,52,"764","便當",null,33,0],[8,52,"765","開水",null,33,0],[8,52,"766","咖啡",null,33,0],[8,52,"767","甜的",null,33,0],[8,52,"768","鹹的",null,34,0],[8,52,"769","辣的",null,34,0],[8,52,"770","酸的",null,34,0],[8,52,"771","苦的",null,34,0],[8,52,"772","可愛",null,34,0],[8,52,"773","大",null,34,0],[8,52,"774","小",null,34,0],[8,52,"775","高",null,34,0],[8,52,"776","矮",null,34,0],[8,52,"777","胖",null,34,0],[8,52,"778","瘦",null,34,0],[8,52,"779","冰的",null,34,0],[8,52,"780","燙的",null,34,0],[8,52,"781","快速的",null,34,0],[8,52,"782","緩慢的",null,34,0],[8,52,"783","乾淨的",null,34,0],[8,52,"784","髒的",null,34,0],[8,52,"785","強",null,34,0],[8,52,"786","弱",null,34,0],[8,52,"787","果汁",null,34,0],[8,52,"788","飲料",null,34,0],[8,52,"789","茶",null,34,0],[8,52,"790","湯",null,34,0],[8,52,"791","自來水",null,34,0],[8,52,"792","水果攤",null,34,0],[8,52,"793","走廊",null,34,0],[8,52,"794","車站",null,34,0],[8,52,"795","醫院",null,34,0],[8,52,"796","公司",null,34,0],[8,52,"797","客廳",null,34,0],[8,52,"798","廚房",null,34,0],[8,52,"799","學校",null,34,0],[8,52,"800","商店",null,34,0],[8,52,"801","家",null,34,0],[8,52,"802","銀行",null,34,0],[8,52,"803","補習班",null,34,0],[8,52,"804","安親班",null,34,0],[8,52,"805","房間",null,34,0],[8,52,"806","教室",null,34,0],[8,52,"807","公園",null,34,0],[8,52,"808","月台",null,34,0],[8,52,"809","警察局",null,34,0],[8,52,"810","消防局",null,34,0],[8,52,"811","郵局",null,34,0],[8,52,"812","碼頭",null,34,0],[8,52,"813","廁所",null,34,0],[8,52,"814","鐵路",null,34,0],[8,52,"815","幼稚園",null,34,0],[8,52,"816","小學",null,34,0],[8,52,"817","國中",null,34,0],[8,52,"818","高中",null,34,0],[8,52,"819","大學",null,34,0],[8,52,"820","日曆",null,34,0],[8,52,"821","別針",null,34,0],[8,52,"822","放大鏡",null,34,0],[8,52,"823","玩具",null,34,0],[8,52,"824","空罐",null,34,0],[8,52,"825","雨衣",null,34,0],[8,52,"826","雨鞋",null,34,0],[8,52,"827","拖鞋",null,34,0],[8,52,"828","雨傘",null,34,0],[8,52,"829","眼鏡",null,34,0],[8,52,"830","圖畫書",null,34,0],[8,52,"831","電風扇",null,34,0],[8,52,"832","遙控器",null,34,0],[8,52,"833","鍵盤",null,34,0],[8,52,"834","手機",null,34,0],[8,52,"835","電話",null,34,0],[8,52,"836","時鐘",null,34,0],[8,52,"837","電燈泡",null,34,0],[8,52,"838","衛生紙",null,34,0],[8,52,"839","照相機",null,34,0],[8,52,"840","梳子",null,34,0],[8,52,"841","果汁機",null,34,0],[8,52,"842","吸塵器",null,34,0],[8,52,"843","吹風機",null,34,0],[8,52,"844","電鍋",null,34,0],[8,52,"845","電池",null,34,0],[8,52,"846","熱水瓶",null,34,0],[8,52,"847","飲水機",null,34,0],[8,52,"848","扇子",null,34,0],[8,52,"849","鑰匙",null,34,0],[8,52,"850","錢包",null,34,0],[8,52,"851","錢",null,34,0],[8,52,"852","手電筒",null,34,0],[8,52,"853","手推車",null,34,0],[8,52,"854","手錶",null,34,0],[8,52,"855","車票",null,34,0],[8,52,"856","新聞",null,34,0],[8,52,"857","報紙",null,34,0],[8,52,"858","信",null,34,0],[8,52,"859","床頭邊",null,34,0],[8,52,"860","網路",null,34,0],[8,52,"861","伴手禮",null,34,0],[8,52,"862","衣架",null,34,0],[8,52,"863","叉子",null,34,0],[8,52,"864","湯匙",null,34,0],[8,52,"865","筷子",null,34,0],[8,52,"866","刀子",null,34,0],[8,52,"867","水壺",null,34,0],[8,52,"868","牙籤",null,34,0],[8,52,"869","鍋子",null,34,0],[8,52,"870","鍋鏟",null,34,0],[8,52,"871","杯子",null,34,0],[8,52,"872","盤子",null,34,0],[8,52,"873","菜刀",null,34,0],[8,52,"874","碗",null,34,0],[8,52,"875","米缸",null,34,0],[8,52,"876","水龍頭",null,34,0],[8,52,"877","牙刷",null,34,0],[8,52,"878","牙膏",null,34,0],[8,52,"879","毛巾",null,34,0],[8,52,"880","肥皂",null,34,0],[8,52,"881","馬桶",null,34,0],[8,52,"882","水桶",null,34,0],[8,52,"883","抹布",null,34,0],[8,52,"884","拖把",null,34,0],[8,52,"885","掃把",null,34,0],[8,52,"886","浴缸",null,34,0],[8,52,"887","蓮蓬頭",null,34,0],[8,52,"888","糖",null,34,0],[8,52,"889","鹽",null,34,0],[8,52,"890","醬油",null,34,0],[8,52,"891","沙茶",null,34,0],[8,52,"892","烏醋",null,34,0],[8,52,"893","辣椒醬",null,34,0],[8,52,"894","味噌",null,34,0],[8,52,"895","請",null,34,0],[8,52,"896","謝謝",null,34,0],[8,52,"897","對不起",null,34,0],[8,52,"898","不要緊",null,34,0],[8,52,"899","借過",null,34,0],[8,52,"900","早安",null,34,0],[8,52,"901","午安",null,34,0],[8,52,"902","晚安",null,34,0],[8,52,"903","你好",null,34,0],[8,52,"904","請多多指教",null,34,0],[8,52,"905","好久不見",null,34,0],[8,52,"906","我好想你",null,34,0],[8,52,"907","請問",null,34,0],[8,52,"908","幾點了？",null,34,0],[8,52,"909","你在哪？",null,34,0],[8,52,"910","要去哪裡？",null,34,0],[8,52,"911","吃飽沒？",null,34,0],[8,52,"912","放心啦",null,34,0],[8,52,"913","開玩笑",null,34,0],[8,52,"914","等一下",null,34,0],[8,52,"915","沒辦法",null,34,0],[8,52,"916","怎麼了？",null,34,0],[8,52,"917","不知道",null,34,0],[8,52,"918","知道了",null,34,0],[8,52,"919","一點點",null,34,0],[8,52,"920","你會嗎？",null,35,0],[8,52,"921","會",null,35,0],[8,52,"922","不會",null,35,0],[8,52,"923","可以",null,35,0],[8,52,"924","不可以",null,35,0],[8,52,"925","有嗎？",null,35,0],[8,52,"926","有",null,35,0],[8,52,"927","沒有",null,35,0],[8,52,"928","開學",null,35,0],[8,52,"929","客氣",null,35,0],[8,52,"930","討人厭",null,35,0],[8,52,"931","真正的",null,35,0],[8,52,"932","在地人",null,35,0],[8,52,"933","再來",null,35,0],[8,52,"934","漂漂亮亮",null,35,0],[8,52,"935","好地方",null,35,0],[8,52,"936","一起",null,35,0],[8,52,"937","準備",null,35,0],[8,52,"938","真的假的",null,35,0],[8,52,"939","公平",null,35,0],[8,52,"940","恭喜",null,35,0],[8,52,"941","笑嘻嘻",null,35,0],[8,52,"942","冷颼颼",null,35,0],[8,52,"943","生日快樂",null,35,0],[8,52,"944","衣服",null,35,0],[8,52,"945","口罩",null,35,0],[8,52,"946","口袋",null,35,0],[8,52,"947","手帕",null,35,0],[8,52,"948","手套",null,35,0],[8,52,"949","外套",null,35,0],[8,52,"950","西裝",null,35,0],[8,52,"951","拉鏈",null,35,0],[8,52,"952","便服",null,35,0],[8,52,"953","床單",null,35,0],[8,52,"954","襪子",null,35,0],[8,52,"955","圍巾",null,35,0],[8,52,"956","帽子",null,35,0],[8,52,"957","內衣",null,35,0],[8,52,"958","內褲",null,35,0],[8,52,"959","洋裝",null,35,0],[8,52,"960","衣櫥",null,35,0],[8,52,"961","床",null,35,0],[8,52,"962","沙發",null,35,0],[8,52,"963","兒童床",null,35,0],[8,52,"964","垃圾桶",null,35,0],[8,52,"965","抽屜",null,35,0],[8,52,"966","書架",null,35,0],[8,52,"967","書桌",null,35,0],[8,52,"968","書櫃",null,35,0],[8,52,"969","椅子",null,35,0],[8,52,"970","桌椅",null,35,0],[8,52,"971","棉被",null,35,0],[8,52,"972","枕頭",null,35,0],[8,52,"973","電視",null,35,0],[8,52,"974","洗衣機",null,35,0],[8,52,"975","電腦",null,35,0],[8,52,"976","瓦斯爐",null,35,0],[8,52,"977","冷氣",null,35,0],[8,52,"978","窗戶",null,35,0],[8,52,"979","玻璃",null,35,0],[8,52,"980","檯燈",null,35,0],[8,52,"981","鞋櫃",null,35,0],[8,52,"982","門",null,35,0],[8,52,"983","剪刀",null,35,0],[8,52,"984","課本",null,35,0],[8,52,"985","鉛筆",null,35,0],[8,52,"986","原子筆",null,35,0],[8,52,"987","橡皮擦",null,35,0],[8,52,"988","書包",null,35,0],[8,52,"989","尺",null,35,0],[8,52,"990","膠水",null,35,0],[8,52,"991","便條紙",null,35,0],[8,52,"992","美工刀",null,35,0],[8,52,"993","黑板",null,35,0],[8,52,"994","鉛筆盒",null,35,0],[8,52,"995","釘書機",null,35,0],[8,52,"996","蠟筆",null,35,0],[8,52,"997","水彩",null,35,0],[8,52,"998","圖畫紙",null,35,0],[8,52,"999","毛筆",null,35,0],[8,52,"1000","宣紙",null,35,0],[8,52,"1001","筆記本",null,35,0],[8,52,"1002","圓規",null,35,0],[8,52,"1003","膠帶",null,35,0],[8,52,"1004","國文",null,35,0],[8,52,"1005","數學",null,35,0],[8,52,"1006","英文",null,35,0],[8,52,"1007","音樂",null,35,0],[8,52,"1008","體育",null,35,0],[8,52,"1009","理化",null,35,0],[8,52,"1010","社會",null,35,0],[8,52,"1011","自然",null,35,0],[8,52,"1012","美術",null,35,0],[8,52,"1013","足球",null,35,0],[8,52,"1014","棒球",null,35,0],[8,52,"1015","羽球",null,35,0],[8,52,"1016","桌球",null,35,0],[8,52,"1017","排球",null,35,0],[8,52,"1018","網球",null,35,0],[8,52,"1019","籃球",null,35,0],[8,52,"1020","高爾夫球",null,35,0],[8,52,"1021","游泳",null,35,0],[8,52,"1022","跑步",null,35,0],[8,52,"1023","走路",null,35,0],[8,52,"1024","體操",null,35,0],[8,52,"1025","空手道",null,35,0],[8,52,"1026","跆拳道",null,35,0],[8,52,"1027","讀書",null,35,0],[8,52,"1028","畫圖",null,35,0],[8,52,"1029","睡覺",null,35,0],[8,52,"1030","洗澡",null,35,0],[8,52,"1031","刷牙",null,35,0],[8,52,"1032","上廁所",null,35,0],[8,52,"1033","算數",null,35,0],[8,52,"1034","上課",null,35,0],[8,52,"1035","上班",null,35,0],[8,52,"1036","講電話",null,35,0],[8,52,"1037","散步",null,35,0],[8,52,"1038","逛街",null,35,0],[8,52,"1039","看電影",null,35,0],[8,52,"1040","回家",null,35,0],[8,52,"1041","玩",null,35,0],[8,52,"1042","唱歌",null,35,0],[8,52,"1043","吃飯",null,35,0],[8,52,"1044","跳舞",null,35,0],[8,52,"1045","打球",null,35,0],[8,52,"1046","喝水",null,35,0],[8,52,"1047","休息",null,35,0],[8,52,"1048","蛀牙",null,35,0],[8,52,"1049","倒車",null,35,0],[8,52,"1050","寫字",null,35,0],[8,52,"1051","打架",null,35,0],[8,52,"1052","吵架",null,35,0],[8,52,"1053","猜拳",null,35,0],[8,52,"1054","工作",null,35,0],[8,53,"1055","前言",null,36,0],[8,53,"1056","爸爸",null,36,0],[8,53,"1057","媽媽",null,36,0],[8,53,"1058","爺爺",null,36,0],[8,53,"1059","奶奶",null,36,0],[8,53,"1060","哥哥",null,36,0],[8,53,"1061","姊姊",null,36,0],[8,53,"1062","弟弟",null,36,0],[8,53,"1063","妹妹",null,36,0],[8,53,"1064","外公",null,36,0],[8,53,"1065","外婆",null,36,0],[8,53,"1066","伯公",null,36,0],[8,53,"1067","姆婆",null,36,0],[8,53,"1068","姑婆",null,36,0],[8,53,"1069","丈公",null,36,0],[8,53,"1070","舅公",null,36,0],[8,53,"1071","妗婆",null,36,0],[8,53,"1072","姨婆",null,36,0],[8,53,"1073","姨丈公",null,36,0],[8,53,"1074","阿伯",null,36,0],[8,53,"1075","阿姆",null,36,0],[8,53,"1076","叔叔",null,36,0],[8,53,"1077","嬸嬸",null,36,0],[8,53,"1078","姑姑",null,36,0],[8,53,"1079","姑丈",null,36,0],[8,53,"1080","舅舅",null,36,0],[8,53,"1081","舅媽",null,36,0],[8,53,"1082","姨媽",null,36,0],[8,53,"1083","姨丈",null,36,0],[8,53,"1084","媳婦",null,36,0],[8,53,"1085","女兒",null,36,0],[8,53,"1086","兒子",null,36,0],[8,53,"1087","老公",null,36,0],[8,53,"1088","老婆",null,36,0],[8,53,"1089","公公",null,36,0],[8,53,"1090","婆婆",null,36,0],[8,53,"1091","岳父",null,36,0],[8,53,"1092","岳母",null,36,0],[8,53,"1093","小孩",null,36,0],[8,53,"1094","外孫",null,36,0],[8,53,"1095","你",null,36,0],[8,53,"1096","我",null,36,0],[8,53,"1097","他",null,36,0],[8,53,"1098","自己",null,36,0],[8,53,"1099","你們",null,36,0],[8,53,"1100","我們",null,36,0],[8,53,"1101","他們",null,36,0],[8,53,"1102","父母",null,36,0],[8,53,"1103","朋友",null,36,0],[8,53,"1104","家人",null,36,0],[8,53,"1105","先生",null,36,0],[8,53,"1106","小姐",null,36,0],[8,53,"1107","初一",null,36,0],[8,53,"1108","初二",null,36,0],[8,53,"1109","初三",null,36,0],[8,53,"1110","初四",null,36,0],[8,53,"1111","初五",null,36,0],[8,53,"1112","過年",null,36,0],[8,53,"1113","春節",null,36,0],[8,53,"1114","除夕",null,36,0],[8,53,"1115","元旦",null,36,0],[8,53,"1116","元宵節",null,36,0],[8,53,"1117","情人節",null,36,0],[8,53,"1118","清明節",null,36,0],[8,53,"1119","母親節",null,36,0],[8,53,"1120","端午節",null,36,0],[8,53,"1121","父親節",null,36,0],[8,53,"1122","七夕",null,36,0],[8,53,"1123","中元節",null,36,0],[8,53,"1124","教師節",null,36,0],[8,53,"1125","中秋節",null,36,0],[8,53,"1126","重陽節",null,36,0],[8,53,"1127","冬至",null,36,0],[8,53,"1128","今天",null,36,0],[8,53,"1129","明天",null,36,0],[8,53,"1130","後天",null,36,0],[8,53,"1131","昨天",null,36,0],[8,53,"1132","前天",null,36,0],[8,53,"1133","早上",null,36,0],[8,53,"1134","中午",null,36,0],[8,53,"1135","下午",null,36,0],[8,53,"1136","晚上",null,36,0],[8,53,"1137","今年",null,36,0],[8,53,"1138","明年",null,36,0],[8,53,"1139","去年",null,36,0],[8,53,"1140","前年",null,36,0],[8,53,"1141","這禮拜",null,36,0],[8,53,"1142","下禮拜",null,36,0],[8,53,"1143","上禮拜",null,36,0],[8,53,"1144","小時",null,36,0],[8,53,"1145","分鐘",null,36,0],[8,53,"1146","以前",null,36,0],[8,53,"1147","古代",null,36,0],[8,53,"1148","半夜",null,36,0],[8,53,"1149","清晨",null,36,0],[8,53,"1150","學期",null,36,0],[8,53,"1151","一",null,36,0],[8,53,"1152","二",null,36,0],[8,53,"1153","三",null,36,0],[8,53,"1154","四",null,36,0],[8,53,"1155","五",null,36,0],[8,53,"1156","六",null,36,0],[8,53,"1157","七",null,36,0],[8,53,"1158","八",null,36,0],[8,53,"1159","九",null,36,0],[8,53,"1160","十",null,36,0],[8,53,"1161","十一",null,36,0],[8,53,"1162","十二",null,36,0],[8,53,"1163","十三",null,36,0],[8,53,"1164","十四",null,36,0],[8,53,"1165","十五",null,36,0],[8,53,"1166","十六",null,36,0],[8,53,"1167","十七",null,36,0],[8,53,"1168","十八",null,36,0],[8,53,"1169","十九",null,36,0],[8,53,"1170","二十",null,36,0],[8,53,"1171","三十",null,36,0],[8,53,"1172","四十",null,36,0],[8,53,"1173","五十",null,36,0],[8,53,"1174","六十",null,36,0],[8,53,"1175","七十",null,36,0],[8,53,"1176","八十",null,36,0],[8,53,"1177","九十",null,36,0],[8,53,"1178","一百",null,36,0],[8,53,"1179","兩百",null,36,0],[8,53,"1180","五百",null,36,0],[8,53,"1181","一千",null,36,0],[8,53,"1182","一萬",null,36,0],[8,53,"1183","十萬",null,36,0],[8,53,"1184","百萬",null,36,0],[8,53,"1185","千萬",null,36,0],[8,53,"1186","億",null,36,0],[8,53,"1187","一月",null,36,0],[8,53,"1188","二月",null,36,0],[8,53,"1189","三月",null,36,0],[8,53,"1190","四月",null,36,0],[8,53,"1191","五月",null,36,0],[8,53,"1192","六月",null,36,0],[8,53,"1193","七月",null,36,0],[8,53,"1194","八月",null,36,0],[8,53,"1195","九月",null,37,0],[8,53,"1196","十月",null,37,0],[8,53,"1197","十一月",null,37,0],[8,53,"1198","十二月",null,37,0],[8,53,"1199","禮拜一",null,37,0],[8,53,"1200","禮拜二",null,37,0],[8,53,"1201","禮拜三",null,37,0],[8,53,"1202","禮拜四",null,37,0],[8,53,"1203","禮拜五",null,37,0],[8,53,"1204","禮拜六",null,37,0],[8,53,"1205","禮拜日",null,37,0],[8,53,"1206","春天",null,37,0],[8,53,"1207","夏天",null,37,0],[8,53,"1208","秋天",null,37,0],[8,53,"1209","冬天",null,37,0],[8,53,"1210","眼睛",null,37,0],[8,53,"1211","耳朵",null,37,0],[8,53,"1212","嘴巴",null,37,0],[8,53,"1213","手掌",null,37,0],[8,53,"1214","手臂",null,37,0],[8,53,"1215","頭髮",null,37,0],[8,53,"1216","身體",null,37,0],[8,53,"1217","大腿",null,37,0],[8,53,"1218","小腿",null,37,0],[8,53,"1219","腳掌",null,37,0],[8,53,"1220","脖子",null,37,0],[8,53,"1221","肚子",null,37,0],[8,53,"1222","眉毛",null,37,0],[8,53,"1223","屁股",null,37,0],[8,53,"1224","臉頰",null,37,0],[8,53,"1225","額頭",null,37,0],[8,53,"1226","鼻子",null,37,0],[8,53,"1227","下巴",null,37,0],[8,53,"1228","膝蓋",null,37,0],[8,53,"1229","胸部",null,37,0],[8,53,"1230","背",null,37,0],[8,53,"1231","想睡覺",null,37,0],[8,53,"1232","開心",null,37,0],[8,53,"1233","難過",null,37,0],[8,53,"1234","生氣",null,37,0],[8,53,"1235","流眼淚",null,37,0],[8,53,"1236","哭",null,37,0],[8,53,"1237","吃醋",null,37,0],[8,53,"1238","害怕",null,37,0],[8,53,"1239","驚訝",null,37,0],[8,53,"1240","意外",null,37,0],[8,53,"1241","害羞",null,37,0],[8,53,"1242","驕傲",null,37,0],[8,53,"1243","寂寞",null,37,0],[8,53,"1244","關心",null,37,0],[8,53,"1245","孝順",null,37,0],[8,53,"1246","乖巧",null,37,0],[8,53,"1247","感動",null,37,0],[8,53,"1248","緊張",null,37,0],[8,53,"1249","流汗",null,37,0],[8,53,"1250","感冒",null,37,0],[8,53,"1251","生病",null,37,0],[8,53,"1252","中暑",null,37,0],[8,53,"1253","受寒",null,37,0],[8,53,"1254","痛苦",null,37,0],[8,53,"1255","習慣",null,37,0],[8,53,"1256","煩惱",null,37,0],[8,53,"1257","颱風",null,37,0],[8,53,"1258","太陽",null,37,0],[8,53,"1259","月亮",null,37,0],[8,53,"1260","打雷",null,37,0],[8,53,"1261","閃電",null,37,0],[8,53,"1262","下雨",null,37,0],[8,53,"1263","涼快",null,37,0],[8,53,"1264","炎熱",null,37,0],[8,53,"1265","晴天",null,37,0],[8,53,"1266","陰天",null,37,0],[8,53,"1267","天氣",null,37,0],[8,53,"1268","溫暖",null,37,0],[8,53,"1269","台灣",null,37,0],[8,53,"1270","日本",null,37,0],[8,53,"1271","韓國",null,37,0],[8,53,"1272","中國",null,37,0],[8,53,"1273","英國",null,37,0],[8,53,"1274","美國",null,37,0],[8,53,"1275","法國",null,37,0],[8,53,"1276","德國",null,37,0],[8,53,"1277","香港",null,37,0],[8,53,"1278","印度",null,37,0],[8,53,"1279","泰國",null,37,0],[8,53,"1280","馬來西亞",null,37,0],[8,53,"1281","新加坡",null,37,0],[8,53,"1282","土耳其",null,37,0],[8,53,"1283","義大利",null,37,0],[8,53,"1284","瑞典",null,37,0],[8,53,"1285","西班牙",null,37,0],[8,53,"1286","巴西",null,37,0],[8,53,"1287","加拿大",null,37,0],[8,53,"1288","俄羅斯",null,37,0],[8,53,"1289","菲律賓",null,37,0],[8,53,"1290","緬甸",null,37,0],[8,53,"1291","越南",null,37,0],[8,53,"1292","瑞士",null,37,0],[8,53,"1293","台北",null,37,0],[8,53,"1294","新北",null,37,0],[8,53,"1295","宜蘭",null,37,0],[8,53,"1296","桃園",null,37,0],[8,53,"1297","新竹",null,37,0],[8,53,"1298","苗栗",null,37,0],[8,53,"1299","台中",null,37,0],[8,53,"1300","南投",null,37,0],[8,53,"1301","花蓮",null,37,0],[8,53,"1302","彰化",null,37,0],[8,53,"1303","雲林",null,37,0],[8,53,"1304","嘉義",null,37,0],[8,53,"1305","台南",null,37,0],[8,53,"1306","高雄",null,37,0],[8,53,"1307","屏東",null,37,0],[8,53,"1308","台東",null,37,0],[8,53,"1309","澎湖",null,37,0],[8,53,"1310","金門",null,37,0],[8,53,"1311","馬祖",null,37,0],[8,53,"1312","總舖師",null,37,0],[8,53,"1313","學生",null,37,0],[8,53,"1314","老師",null,37,0],[8,53,"1315","老闆",null,37,0],[8,53,"1316","警察",null,37,0],[8,53,"1317","醫生",null,37,0],[8,53,"1318","護士",null,37,0],[8,53,"1319","農夫",null,37,0],[8,53,"1320","漁夫",null,37,0],[8,53,"1321","畫家",null,37,0],[8,53,"1322","歌手",null,37,0],[8,53,"1323","工人",null,37,0],[8,53,"1324","司機",null,37,0],[8,53,"1325","舞蹈家",null,37,0],[8,53,"1326","鄰居",null,37,0],[8,53,"1327","律師",null,37,0],[8,53,"1328","紅色",null,37,0],[8,53,"1329","橘色",null,37,0],[8,53,"1330","黃色",null,37,0],[8,53,"1331","綠色",null,37,0],[8,53,"1332","藍色",null,37,0],[8,53,"1333","紫色",null,37,0],[8,53,"1334","白色",null,37,0],[8,53,"1335","灰色",null,37,0],[8,53,"1336","黑色",null,37,0],[8,53,"1337","咖啡色",null,37,0],[8,53,"1338","粉紅色",null,37,0],[8,53,"1339","彩色",null,37,0],[8,53,"1340","草莓",null,37,0],[8,53,"1341","葡萄",null,37,0],[8,53,"1342","柳丁",null,37,0],[8,53,"1343","蘋果",null,38,0],[8,53,"1344","香蕉",null,38,0],[8,53,"1345","橘子",null,38,0],[8,53,"1346","西瓜",null,38,0],[8,53,"1347","柚子",null,38,0],[8,53,"1348","芭樂",null,38,0],[8,53,"1349","木瓜",null,38,0],[8,53,"1350","棗子",null,38,0],[8,53,"1351","蓮霧",null,38,0],[8,53,"1352","釋迦",null,38,0],[8,53,"1353","龍眼",null,38,0],[8,53,"1354","櫻桃",null,38,0],[8,53,"1355","荔枝",null,38,0],[8,53,"1356","芒果",null,38,0],[8,53,"1357","番茄",null,38,0],[8,53,"1358","鳳梨",null,38,0],[8,53,"1359","水蜜桃",null,38,0],[8,53,"1360","柿子",null,38,0],[8,53,"1361","百香果",null,38,0],[8,53,"1362","水果",null,38,0],[8,53,"1363","公車",null,38,0],[8,53,"1364","腳踏車",null,38,0],[8,53,"1365","捷運",null,38,0],[8,53,"1366","機車",null,38,0],[8,53,"1367","汽車",null,38,0],[8,53,"1368","飛機",null,38,0],[8,53,"1369","火車",null,38,0],[8,53,"1370","高鐵",null,38,0],[8,53,"1371","船",null,38,0],[8,53,"1372","計程車",null,38,0],[8,53,"1373","直升機",null,38,0],[8,53,"1374","空中纜車",null,38,0],[8,53,"1375","警車",null,38,0],[8,53,"1376","救護車",null,38,0],[8,53,"1377","消防車",null,38,0],[8,53,"1378","貨車",null,38,0],[8,53,"1379","遊覽車",null,38,0],[8,53,"1380","垃圾車",null,38,0],[8,53,"1381","台鐵",null,38,0],[8,53,"1382","甜的",null,38,0],[8,53,"1383","鹹的",null,38,0],[8,53,"1384","辣的",null,38,0],[8,53,"1385","酸的",null,38,0],[8,53,"1386","苦的",null,38,0],[8,53,"1387","可愛",null,38,0],[8,53,"1388","大",null,38,0],[8,53,"1389","小",null,38,0],[8,53,"1390","高",null,38,0],[8,53,"1391","矮",null,38,0],[8,53,"1392","胖",null,38,0],[8,53,"1393","瘦",null,38,0],[8,53,"1394","冰的",null,38,0],[8,53,"1395","燙的",null,38,0],[8,53,"1396","快速的",null,38,0],[8,53,"1397","緩慢的",null,38,0],[8,53,"1398","乾淨的",null,38,0],[8,53,"1399","髒的",null,38,0],[8,53,"1400","強",null,38,0],[8,53,"1401","弱",null,38,0],[8,53,"1402","走廊",null,38,0],[8,53,"1403","車站",null,38,0],[8,53,"1404","醫院",null,38,0],[8,53,"1405","公司",null,38,0],[8,53,"1406","客廳",null,38,0],[8,53,"1407","廚房",null,38,0],[8,53,"1408","學校",null,38,0],[8,53,"1409","商店",null,38,0],[8,53,"1410","家",null,38,0],[8,53,"1411","銀行",null,38,0],[8,53,"1412","補習班",null,38,0],[8,53,"1413","安親班",null,38,0],[8,53,"1414","房間",null,38,0],[8,53,"1415","教室",null,38,0],[8,53,"1416","公園",null,38,0],[8,53,"1417","警察局",null,38,0],[8,53,"1418","消防局",null,38,0],[8,53,"1419","廁所",null,38,0],[8,53,"1420","幼稚園",null,38,0],[8,53,"1421","小學",null,38,0],[8,53,"1422","國中",null,38,0],[8,53,"1423","高中",null,38,0],[8,53,"1424","大學",null,38,0],[8,53,"1425","請",null,38,0],[8,53,"1426","謝謝",null,38,0],[8,53,"1427","對不起",null,38,0],[8,53,"1428","不要緊",null,38,0],[8,53,"1429","借過",null,38,0],[8,53,"1430","早安",null,38,0],[8,53,"1431","午安",null,38,0],[8,53,"1432","晚安",null,38,0],[8,53,"1433","你好",null,38,0],[8,53,"1434","請多多指教",null,38,0],[8,53,"1435","好久不見",null,38,0],[8,53,"1436","我好想你",null,38,0],[8,53,"1437","請問",null,38,0],[8,53,"1438","幾點了？",null,38,0],[8,53,"1439","你在哪？",null,38,0],[8,53,"1440","要去哪裡？",null,38,0],[8,53,"1441","吃飽沒？",null,38,0],[8,53,"1442","放心啦",null,38,0],[8,53,"1443","開玩笑",null,38,0],[8,53,"1444","等一下",null,38,0],[8,53,"1445","沒辦法",null,38,0],[8,53,"1446","怎麼了？",null,38,0],[8,53,"1447","不知道",null,38,0],[8,53,"1448","知道了",null,38,0],[8,53,"1449","一點點",null,38,0],[8,53,"1450","你會嗎？",null,38,0],[8,53,"1451","會",null,38,0],[8,53,"1452","不會",null,38,0],[8,53,"1453","可以",null,38,0],[8,53,"1454","不可以",null,38,0],[8,53,"1455","有嗎？",null,38,0],[8,53,"1456","有",null,38,0],[8,53,"1457","沒有",null,38,0],[8,53,"1458","開學",null,38,0],[8,53,"1459","客氣",null,38,0],[8,53,"1460","討人厭",null,38,0],[8,53,"1461","真正的",null,38,0],[8,53,"1462","在地人",null,38,0],[8,53,"1463","再來",null,38,0],[8,53,"1464","很漂亮",null,38,0],[8,53,"1465","好地方",null,38,0],[8,53,"1466","一起",null,38,0],[8,53,"1467","準備",null,38,0],[8,53,"1468","真的假的",null,38,0],[8,53,"1469","公平",null,38,0],[8,53,"1470","恭喜",null,38,0],[8,53,"1471","笑嘻嘻",null,38,0],[8,53,"1472","冷颼颼",null,38,0],[8,53,"1473","生日快樂",null,38,0],[8,53,"1474","剪刀",null,38,0],[8,53,"1475","課本",null,38,0],[8,53,"1476","鉛筆",null,38,0],[8,53,"1477","原子筆",null,38,0],[8,53,"1478","橡皮擦",null,38,0],[8,53,"1479","書包",null,38,0],[8,53,"1480","尺",null,38,0],[8,53,"1481","膠水",null,38,0],[8,53,"1482","便條紙",null,38,0],[8,53,"1483","美工刀",null,38,0],[8,53,"1484","黑板",null,38,0],[8,53,"1485","鉛筆盒",null,38,0],[8,53,"1486","釘書機",null,38,0],[8,53,"1487","蠟筆",null,38,0],[8,53,"1488","水彩",null,38,0],[8,53,"1489","圖畫紙",null,38,0],[8,53,"1490","毛筆",null,38,0],[8,53,"1491","宣紙",null,39,0],[8,53,"1492","筆記本",null,39,0],[8,53,"1493","圓規",null,39,0],[8,53,"1494","膠帶",null,39,0],[8,53,"1495","國文",null,39,0],[8,53,"1496","數學",null,39,0],[8,53,"1497","英文",null,39,0],[8,53,"1498","音樂",null,39,0],[8,53,"1499","體育",null,39,0],[8,53,"1500","理化",null,39,0],[8,53,"1501","社會",null,39,0],[8,53,"1502","自然",null,39,0],[8,53,"1503","美術",null,39,0],[8,53,"1504","足球",null,39,0],[8,53,"1505","棒球",null,39,0],[8,53,"1506","羽球",null,39,0],[8,53,"1507","桌球",null,39,0],[8,53,"1508","排球",null,39,0],[8,53,"1509","網球",null,39,0],[8,53,"1510","籃球",null,39,0],[8,53,"1511","高爾夫球",null,39,0],[8,53,"1512","游泳",null,39,0],[8,53,"1513","跑步",null,39,0],[8,53,"1514","走路",null,39,0],[8,53,"1515","體操",null,39,0],[8,53,"1516","空手道",null,39,0],[8,53,"1517","跆拳道",null,39,0],[8,53,"1518","讀書",null,39,0],[8,53,"1519","畫圖",null,39,0],[8,53,"1520","睡覺",null,39,0],[8,53,"1521","洗澡",null,39,0],[8,53,"1522","刷牙",null,39,0],[8,53,"1523","上廁所",null,39,0],[8,53,"1524","算數",null,39,0],[8,53,"1525","上課",null,39,0],[8,53,"1526","上班",null,39,0],[8,53,"1527","講電話",null,39,0],[8,53,"1528","散步",null,39,0],[8,53,"1529","逛街",null,39,0],[8,53,"1530","看電影",null,39,0],[8,53,"1531","回家",null,39,0],[8,53,"1532","玩",null,39,0],[8,53,"1533","唱歌",null,39,0],[8,53,"1534","吃飯",null,39,0],[8,53,"1535","跳舞",null,39,0],[8,53,"1536","打球",null,39,0],[8,53,"1537","喝水",null,39,0],[8,53,"1538","休息",null,39,0],[8,53,"1539","蛀牙",null,39,0],[8,53,"1540","倒車",null,39,0],[8,53,"1541","寫字",null,39,0],[8,53,"1542","打架",null,39,0],[8,53,"1543","吵架",null,39,0],[8,53,"1544","猜拳",null,39,0],[8,53,"1545","工作",null,39,0],[9,54,"001","巴赫",null,39,0],[9,54,"002","貝多芬",null,39,0],[9,54,"003","蕭邦",null,39,0],[9,54,"004","舒伯特",null,39,0],[9,54,"005","莫札特",null,39,0],[9,54,"006","海頓",null,39,0],[9,54,"007","柴可夫斯基",null,39,0],[9,54,"008","蘇格拉底",null,39,0],[9,54,"009","穆罕默德",null,39,0],[9,54,"010","莎士比亞",null,39,0],[9,54,"011","安徒生",null,39,0],[9,54,"012","孔子",null,39,0],[9,54,"013","老子",null,39,0],[9,54,"014","李白",null,39,0],[9,54,"015","林肯",null,39,0],[9,54,"016","邱吉爾",null,39,0],[9,54,"017","孫中山",null,39,0],[9,54,"018","拿破崙",null,39,0],[9,54,"019","凱薩",null,39,0],[9,54,"020","華盛頓",null,39,0],[9,54,"021","羅斯福",null,39,0],[9,54,"022","李世民",null,39,0],[9,54,"023","乾隆",null,39,0],[9,54,"024","朱元璋",null,39,0],[9,54,"025","成吉思汗",null,39,0],[9,54,"026","趙匡胤",null,39,0],[9,54,"027","秦始皇",null,39,0],[9,54,"028","武則天",null,39,0],[9,54,"029","賈伯斯",null,39,0],[9,54,"030","阿道夫達斯勒",null,39,0],[9,54,"031","克里斯蒂安森",null,39,0],[9,54,"032","雷克羅克",null,39,0],[9,54,"033","桑德斯",null,39,0],[9,54,"034","路易威登",null,39,0],[9,54,"035","王永慶",null,39,0],[9,54,"036","諾貝爾",null,39,0],[9,54,"037","愛迪生",null,39,0],[9,54,"038","牛頓",null,39,0],[9,54,"039","達爾文",null,39,0],[9,54,"040","瓦特",null,39,0],[9,54,"041","居禮夫人",null,39,0],[9,54,"042","愛因斯坦",null,39,0],[9,55,"043","音樂家 Q&A",null,39,0],[9,55,"044","文學家 Q&A",null,39,0],[9,55,"045","世界領袖 Q&A",null,39,0],[9,55,"046","古代皇帝 Q&A",null,39,0],[9,55,"047","企業家 Q&A",null,39,0],[9,55,"048","科學家 Q&A",null,39,0],[10,56,"001","海洋",null,40,1],[10,56,"002","河流",null,40,1],[10,56,"003","陽光",null,40,1],[10,56,"004","森林",null,40,1],[10,56,"005","曠野",null,40,1],[10,57,"006","鱒魚",null,40,0],[10,57,"007","天鵝湖",null,40,0],[10,57,"008","G 弦之歌",null,40,0],[10,57,"009","夢幻曲",null,40,0],[10,57,"010","月光奏鳴曲",null,40,0],[10,57,"011","布拉姆斯-搖籃曲",null,40,0],[10,57,"012","F 大調浪漫曲",null,40,0],[10,57,"013","G 大調小步舞曲",null,40,0],[10,57,"014","卡農",null,40,0],[10,57,"015","藍色多瑙河",null,40,0],[10,57,"016","春之歌",null,40,0],[10,57,"017","四隻小天鵝",null,40,0],[10,57,"018","莫札特鋼琴奏鳴曲",null,40,0],[10,57,"019","給愛麗絲",null,40,0],[10,57,"020","月光曲",null,40,0],[10,57,"021","睡美人",null,40,0],[10,57,"022","快樂頌",null,40,0],[10,57,"023","水上世界",null,40,0],[10,57,"024","小夜曲",null,40,0],[10,57,"025","少女的祈禱",null,40,0],[10,57,"026","愛的禮讚",null,40,0],[10,57,"027","天鵝",null,40,0],[10,57,"028","清晨",null,40,0],[10,57,"029","波麗露",null,40,0],[10,57,"030","樂興之時",null,40,0],[10,57,"031","土耳其進行曲",null,40,0],[10,57,"032","野玫瑰",null,40,0],[10,57,"033","G 大調小夜曲",null,40,0],[10,57,"034","糖梅仙子",null,40,0],[10,57,"035","小星星變奏曲",null,40,0],[10,58,"036","搖籃曲-I",null,40,0],[10,58,"037","搖籃曲-II",null,40,0],[10,58,"038","搖籃曲-III",null,40,0],[10,58,"039","搖籃曲-IV",null,40,0],[10,58,"040","早晨之歌",null,40,0],[10,58,"041","紅河谷",null,40,0],[10,58,"042","愛的禮讚",null,40,0],[10,58,"043","童年情景",null,40,0],[10,58,"044","胡桃鉗",null,40,0],[10,58,"045","如歌的行板",null,40,0],[10,58,"046","到你的窗前來",null,40,0],[10,58,"047","舒伯特小夜曲",null,40,0],[10,58,"048","乘著歌聲的翅膀",null,40,0],[10,58,"049","小白花",null,40,0],[10,58,"050","鱒魚",null,40,0],[10,58,"051","快樂的鐵匠",null,40,0],[10,58,"052","到哪裡去",null,40,0],[10,58,"053","陶賽里小夜曲",null,40,0],[10,58,"054","散塔露琪亞",null,40,0],[10,58,"055","水上之歌",null,40,0],[10,58,"056","野玫瑰",null,40,0],[10,58,"057","茉莉花",null,40,0],[10,58,"058","太湖船",null,40,0],[10,58,"059","小陀螺",null,40,0],[10,58,"060","阿里郎",null,40,0],[10,58,"061","一根手指動一動",null,40,0],[10,58,"062","不倒翁",null,40,0],[10,58,"063","鳳陽花鼓",null,40,0],[10,58,"064","天鵝湖之歌",null,40,0],[10,58,"065","樂興時節",null,40,0],[10,58,"066","多娜多娜",null,40,0],[10,58,"067","搖啊搖",null,40,0],[10,58,"068","紫竹調",null,40,0],[10,58,"069","老黑爵",null,40,0],[10,58,"070","歸來吧！蘇珊娜",null,40,0],[10,58,"071","顛倒歌",null,40,0],[10,58,"072","四海之星",null,40,0],[10,58,"073","藍色多瑙河",null,40,0],[10,58,"074","鳳尾草",null,40,0],[10,58,"075","水邊的阿狄麗娜",null,40,0],[10,58,"076","溫柔的夜",null,40,0],[10,58,"077","巴赫 G 大調前奏曲",null,40,0],[10,58,"078","卡爾卡西練習曲",null,40,0],[10,58,"079","柴可夫斯基 胡桃鉗",null,40,0],[10,58,"080","聖桑 天鵝",null,40,0],[10,58,"081","蕭邦 雨滴前奏曲",null,41,0],[10,58,"082","蕭邦 第十號圓舞曲",null,41,0],[10,58,"083","蕭邦 圓舞曲",null,41,0],[10,58,"084","G 調小步舞曲",null,41,0],[10,58,"085","山塔路奇亞",null,41,0],[10,58,"086","卡農",null,41,0],[10,58,"087","平安夜",null,41,0],[10,58,"088","阿拉貝克斯",null,41,0],[10,58,"089","春之歌",null,41,0],[10,58,"090","第三號安慰曲",null,41,0],[10,58,"091","給愛麗絲",null,41,0],[10,58,"092","夢幻曲",null,41,0],[10,58,"093","羅曼史第一號",null,41,0],[10,58,"094","Twinkle, Twinkle, Little Star",null,41,0],[10,58,"095","The Quiet Rain",null,41,0],[10,58,"096","Sounds of the Sea with Peaceful Piano",null,41,0],[10,58,"097","Calming Wind and Music",null,41,0],[10,58,"098","Sounds of the Rainforest",null,41,0],[10,59,"099","Hip Hop",null,41,0],[10,59,"100","Samba",null,41,0],[10,59,"101","西班牙鬥牛舞",null,41,0],[10,59,"102","可愛舞曲",null,41,0],[10,59,"103","電音",null,41,0],[11,60,"001","說哈囉","60",41,0],[11,60,"002","郊遊","60",41,0],[11,60,"003","潑水歌","60",41,0],[11,60,"004","大象","60",41,0],[11,60,"005","蝴蝶","60",41,0],[11,60,"006","醜小鴨","60",41,0],[11,60,"007","小小姑娘","60",41,0],[11,60,"008","小花貓","61",41,0],[11,60,"009","哈巴狗","61",41,0],[11,60,"010","跳舞歌","61",41,0],[11,60,"011","春神來了","61",41,0],[11,60,"012","生日快樂","61",41,0],[11,60,"013","不怕大野狼","61",41,0],[11,60,"014","我來唱一首歌","61",41,0],[11,60,"015","Goodbye 記得我","61",41,0],[11,60,"016","拇指歌","61",41,0],[11,60,"017","倫敦鐵橋","62",41,0],[11,60,"018","拔蘿蔔","62",41,0],[11,60,"019","小老鼠上燈台","62",41,0],[11,60,"020","下雨不愁","62",41,0],[11,60,"021","頭兒肩膀膝腳趾","62",41,0],[11,60,"022","大野狼","62",41,0],[11,60,"023","世界真是小小小","62",41,0],[11,60,"024","猜拳歌","62",41,0],[11,60,"025","找朋友","62",41,0],[11,60,"026","小牛津九九乘法律動歌","63",41,0],[11,60,"027","哞哞家族主題曲","63",41,0],[11,60,"028","快樂人生","67",41,0],[11,60,"029","我願做個好小孩","67",41,0],[11,60,"030","太陽出來了","67",41,0],[11,60,"031","歡樂歌","67",41,0],[11,60,"032","我的朋友在哪裡","67",41,0],[11,60,"033","舉你的右手擺一擺","67",41,0],[11,60,"034","握緊拳頭","68",41,0],[11,60,"035","放風箏","68",41,0],[11,60,"036","數蛤蟆","68",41,0],[11,60,"037","鴿子","68",41,0],[11,60,"038","馬","68",41,0],[11,60,"039","我是隻小小鳥","68",41,0],[11,60,"040","牽牛花","68",41,0],[11,60,"041","魚兒魚兒水中游","69",41,0],[11,60,"042","布穀","69",41,0],[11,60,"043","虹彩妹妹","69",42,0],[11,60,"044","農家好","69",42,0],[11,60,"045","螞蟻搬豆","69",42,0],[11,60,"046","沙里洪巴","69",42,0],[11,60,"047","伊比ㄚㄚ","69",42,0],[11,60,"048","手腳愛乾淨","69",42,0],[11,60,"049","123 拔蘿蔔","70",42,0],[11,60,"050","起床號","70",42,0],[11,60,"051","河馬大嘴巴","70",42,0],[11,60,"052","蚱蜢教跳高","70",42,0],[11,60,"053","母親節","71",42,0],[11,60,"054","端午節","71",42,0],[11,60,"055","中秋節","71",42,0],[11,60,"056","平安夜","71",42,0],[11,60,"057","聖誕老公公","71",42,0],[11,60,"058","聖誕樹","71",42,0],[11,60,"059","新年到","72",42,0],[11,60,"060","過新年","72",42,0],[11,60,"061","過年","72",42,0],[11,60,"062","元宵節","72",42,0],[11,60,"063","蘋果","72",42,0],[11,60,"064","鴨子妞妞","72",42,0],[11,60,"065","愛跳舞的毛毛蟲","72",42,0],[11,60,"066","小樹蛙","73",42,0],[11,60,"067","胖小豬","73",42,0],[11,60,"068","多汁的西瓜","73",42,0],[11,60,"069","可愛的松鼠","73",42,0],[11,60,"070","大老鷹","73",42,0],[11,60,"071","蟋蟀愛唱歌","73",42,0],[11,60,"072","小狗追尾巴","73",42,0],[11,60,"073","愛心鯨魚","73",42,0],[11,60,"074","貓熊玩呼拉圈","74",42,0],[11,60,"075","遇見貓頭鷹博士","74",42,0],[11,60,"076","長頸鹿數星星","74",42,0],[11,60,"077","斑馬音樂會","74",42,0],[11,60,"078","瓢蟲模特兒","74",42,0],[11,60,"079","努力的烏龜","74",42,0],[11,60,"080","國王企鵝愛玩耍","74",42,0],[11,60,"081","愛睡覺的無尾熊","74",42,0],[11,60,"082","愛吃的山羊","74",42,0],[11,60,"083","牛牛愛跳舞","75",42,0],[11,60,"084","老虎棒棒愛跳高","75",42,0],[11,60,"085","不迷路的鴿子","75",42,0],[11,60,"086","袋鼠拳擊手","75",42,0],[11,60,"087","像寶石的葡萄","75",42,0],[11,60,"088","金剛鸚鵡","75",42,0],[11,60,"089","跳舞的螢火蟲","75",42,0],[11,60,"090","帥氣的雄獅","75",42,0],[11,60,"091","美味的香蕉","75",42,0],[11,60,"092","滿天的海鷗","76",42,0],[11,60,"093","一隻大野狼","76",42,0],[11,60,"094","兩把斧頭","76",42,0],[11,60,"095","三隻小豬","76",42,0],[11,60,"096","四個好朋友","76",42,0],[11,60,"097","五顆魔豆","76",42,0],[11,60,"098","國王的六件新衣","76",42,0],[11,60,"099","七個小矮人","77",42,0],[11,60,"100","八隻小老鼠","77",42,0],[11,60,"101","九隻螞蟻忙做工","77",42,0],[11,60,"102","十個小錫兵","77",42,0],[11,60,"103","十一位仙女","77",42,0],[11,60,"104","十二生肖的由來","77",42,0],[11,2,"105","新年的怪獸","78",42,1],[11,2,"106","元宵提燈籠","78",42,1],[11,2,"107","快樂兒童節","78",42,1],[11,2,"108","清明節飲水思源","78",42,1],[11,2,"109","媽媽我愛您","78",42,1],[11,2,"110","端午吃粽子","79",42,1],[11,2,"111","中元普渡節","79",42,1],[11,2,"112","八八爸爸節","79",42,1],[11,2,"113","七夕情人節","79",42,1],[11,2,"114","嫦娥奔月","79",42,1],[11,2,"115","教師節的由來","79",42,1],[11,2,"116","9 月 9 重陽節","80",42,1],[11,2,"117","冬至吃湯圓","80",42,1],[11,2,"118","二月十四情人節","80",42,1],[11,2,"119","溫馨的聖誕節","80",43,1],[11,2,"120","最早的聖誕老公公","80",43,1],[11,2,"121","豐收感恩節","80",43,1],[11,2,"122","幸運萬聖派對","81",43,1],[11,2,"123","傑克南瓜燈","81",43,1],[11,2,"124","復活彩蛋節","81",43,1],[11,3,"125","吃多少，拿多少","81",43,1],[11,3,"126","吃飽了，收拾好","81",43,1],[11,3,"127","病菌，掰掰","82",43,1],[11,3,"128","我是禮貌小天使","82",43,1],[11,3,"129","我會說對不起","82",43,1],[11,3,"130","我會控制音量","82",43,1],[11,3,"131","我會自己上廁所","82",43,1],[11,3,"132","我會保護自己","82",43,1],[11,3,"133","我不亂丟垃圾","83",43,1],[11,3,"134","我會遵守約定","83",43,1],[11,3,"135","我會吹吹再吃","83",43,1],[11,3,"136","我會吃魚","83",43,1],[11,3,"137","我喜歡喝水","83",43,1],[11,3,"138","我愛刷牙","83",43,1],[11,3,"139","我會擦鼻涕","84",43,1],[11,3,"140","坐好了，再出發","84",43,1],[11,3,"141","搭手扶梯要小心","84",43,1],[11,3,"142","搭電梯的安全","84",43,1],[11,3,"143","我會小心車子","84",43,1],[11,3,"144","在浴室要小心","84",43,1],[11,61,"145","ABC's Song","85",43,0],[11,61,"146","Twinkle, Twinkle, Little Star","85",43,0],[11,61,"147","Do Re Mi","85",43,0],[11,61,"148","Bingo","86",43,0],[11,61,"149","Head, Shoulders, Knees and Toes","86",43,0],[11,61,"150","Where Is Thumbkin","86",43,0],[11,61,"151","Rain, Rain, Go Away","87",43,0],[11,61,"152","Are You Sleeping","87",43,0],[11,61,"153","Happy Birthday","87",43,0],[11,61,"154","One, Two, Three, Four, Five","87",43,0],[11,61,"155","The Wheels on the Bus","88",43,0],[11,61,"156","Buckle My Shoe","88",43,0],[11,61,"157","Hickory, Dickory, Dock","88",43,0],[11,61,"158","Five Little Speckled Frogs","89",43,0],[11,61,"159","Itsy Bitsy Spider","90",43,0],[11,61,"160","Mary Had a Little Lamb","90",43,0],[11,61,"161","London Bridge","90",43,0],[11,61,"162","If Your're Happy","90",43,0],[11,61,"163","Baa Baa Black Sheep","91",43,0],[11,61,"164","Goodbye to You","92",43,0],[11,61,"165","The Animals Went in Two by Two","92",43,0],[11,61,"166","Down by the Bay","92",43,0],[11,61,"167","Little Cat","93",44,0],[11,61,"168","I Have a Little Nut Tree","93",44,0],[11,61,"169","Little Bunny Foo Foo","93",44,0],[11,61,"170","Go In and Out the Window","94",44,0],[11,61,"171","The Farmer in the Dell","94",44,0],[11,61,"172","I Saw Three Ships","94",44,0],[11,61,"173","Sing Together","94",44,0],[11,61,"174","The Train Is A-Coming","94",44,0],[11,61,"175","Farm Song","95",44,0],[11,61,"176","Michael, Row Your Boat","95",44,0],[11,61,"177","Two Little Eyes","95",44,0],[11,61,"178","The Muffin Man","95",44,0],[11,61,"179","Pop Gose the Weasel","96",44,0],[11,61,"180","Jingle Bells","96",44,0],[11,61,"181","Hot Cross Buns","96",44,0],[11,61,"182","Johnny Work with One Hammer","97",44,0],[11,61,"183","Blue Bird","97",44,0],[11,61,"184","Bee","97",44,0],[11,61,"185","Monkey","97",44,0],[11,61,"186","Cat","98",44,0],[11,61,"187","Sheep","98",44,0],[11,61,"188","Wolf","98",44,0],[11,61,"189","Rabbit","98",44,0],[11,61,"190","Hippo","99",44,0],[11,61,"191","Elephant","99",44,0],[11,61,"192","Ant","99",44,0],[11,61,"193","Fish","99",44,0],[11,62,"194","丟丟鋼","101",44,0],[11,62,"195","火金姑","101",44,0],[11,62,"196","西北雨","101",44,0],[11,62,"197","點仔膠","101",44,0],[11,62,"198","天烏烏","101",44,0],[11,62,"199","羞羞羞","101",44,0],[11,62,"200","暗公獅","102",44,0],[11,62,"201","數字歌","102",44,0],[11,62,"202","排骨仔隊","102",44,0],[11,62,"203","水咚咚","102",44,0],[11,62,"204","秀才騎馬","102",44,0],[11,62,"205","一的炒米香","102",44,0],[11,62,"206","一隻狗一隻猴","103",44,0],[11,62,"207","十二生肖歌","103",44,0],[11,62,"208","無代誌","103",44,0],[11,62,"209","笨惰仙","103",44,0],[11,62,"210","草螟仔弄雞公","103",44,0],[11,62,"211","六月茉莉","103",44,0],[11,62,"212","大頭旺仔一粒珠","103",44,0],[11,62,"213","白鴿鷥","104",44,0],[11,62,"214","新娘","104",45,0],[11,62,"215","ABC 狗咬豬","104",45,0],[11,62,"216","人插花伊插草","104",45,0],[11,62,"217","台灣出甜粿","104",45,0],[11,62,"218","月娘月光光","104",45,0],[11,62,"219","阿才阿才","104",45,0],[11,62,"220","點仔點叮噹","105",45,0],[11,62,"221","一年仔倥倥","105",45,0],[11,62,"222","蝴蝶","105",45,0],[11,62,"223","海豚","105",45,0],[11,62,"224","冬瓜","105",45,0],[11,62,"225","金龜","105",45,0],[11,62,"226","中秋暝","105",45,0],[11,62,"227","五月節","106",45,0],[11,62,"228","火車過山洞","106",45,0],[11,62,"229","春天慈母心","106",45,0],[11,62,"230","數字歌","106",45,0],[11,62,"231","火車","106",45,0],[11,62,"232","龍眼乾","106",45,0],[11,62,"233","搖金仔","106",45,0],[11,63,"234","月光光","108",45,0],[11,63,"235","嘴嘟嘟","108",45,0],[11,63,"236","阿平鼻","108",45,0],[11,63,"237","扇仔撥啊撥","108",45,0],[11,63,"238","落雨毛","108",45,0],[11,63,"239","婦人家","108",45,0],[11,63,"240","釘仔釘鉤","108",45,0],[11,63,"241","阿鵲仔","108",45,0],[11,63,"242","揚蝶仔","108",45,0],[11,63,"243","頭放雞","108",45,0],[11,64,"244","五十音","109",45,0],[11,64,"245","桃太郎","109",45,0],[11,64,"246","春天來了","109",45,0],[11,64,"247","蝸牛","109",45,0],[11,64,"248","蟲鳴","110",45,0],[11,64,"249","橡果滾阿滾","110",45,0],[11,64,"250","花開了花開了","110",45,0],[11,64,"251","兔子兔子","111",45,0],[11,64,"252","下雨歌","111",45,0],[11,64,"253","鴿子","111",45,0],[12,65,"001","國立故宮博物院",null,46,1],[12,65,"003","陽明山國家公園",null,46,1],[12,65,"005","台北 101",null,46,1],[12,65,"007","行天宮",null,46,1],[12,65,"009","中正紀念堂",null,46,1],[12,65,"011","臺北市立動物園",null,46,1],[12,65,"013","台北車站",null,46,1],[12,65,"015","艋舺龍山寺",null,46,1],[12,65,"017","兒童新樂園",null,46,1],[12,65,"019","中華民國總統府",null,46,1],[12,65,"021","西門町",null,46,1],[12,65,"023","士林官邸",null,46,1],[12,66,"025","正濱漁港",null,46,1],[12,66,"027","大武崙砲台",null,46,1],[12,67,"029","野柳女王頭",null,46,1],[12,67,"031","九份老街",null,46,1],[12,67,"033","黃金博物館",null,46,1],[12,67,"035","猴硐",null,46,1],[12,67,"037","鶯歌陶瓷博物館",null,46,1],[12,67,"039","深坑老街",null,46,1],[12,67,"041","烘爐地南山福德宮",null,46,1],[12,67,"043","富貴角燈塔",null,46,1],[12,67,"045","淡水老街",null,46,1],[12,67,"047","十三行博物館",null,46,1],[12,67,"049","關渡大橋",null,46,1],[12,67,"051","烏來",null,46,1],[12,67,"053","淡水紅毛城",null,46,1],[12,67,"055","林本源園邸",null,46,1],[12,68,"057","大溪老街",null,46,1],[12,68,"059","石門水庫",null,46,1],[12,68,"061","拉拉山",null,46,1],[12,68,"063","桃園國際機場",null,46,1],[12,68,"065","龍潭大池",null,46,1],[12,68,"067","小人國主題樂園",null,46,1],[12,68,"069","Xpark",null,46,1],[12,68,"071","味全埔心牧場",null,46,1],[12,69,"073","新竹都城隍廟",null,46,1],[12,69,"075","小叮噹科學主題樂園",null,46,1],[12,69,"077","六福村主題遊樂園",null,46,1],[12,69,"079","內灣老街",null,46,1],[12,69,"081","司馬庫斯",null,46,1],[12,69,"083","十七公里海岸線",null,46,1],[12,69,"085","新竹車站",null,46,1],[12,69,"087","綠世界生態農場",null,46,1],[12,69,"089","新竹市立動物園",null,46,1],[12,70,"091","客家圓樓",null,46,1],[12,70,"093","三義木雕博物館",null,46,1],[12,70,"095","龍騰斷橋",null,46,1],[12,70,"097","雪霸國家公園",null,46,1],[12,70,"099","南庄老街",null,46,1],[12,71,"101","高美溼地",null,46,1],[12,71,"103","大甲鎮瀾宮",null,46,1],[12,71,"105","后里馬場",null,46,1],[12,71,"107","新社花海",null,46,1],[12,71,"109","彩虹眷村",null,46,1],[12,71,"111","臺中國家歌劇院",null,46,1],[12,71,"113","逢甲夜市",null,46,1],[12,71,"115","武陵農場",null,46,1],[12,71,"117","自然科學博物館",null,46,1],[12,71,"119","921 地震教育園區",null,47,1],[12,71,"121","路思義教堂",null,47,1],[12,72,"123","彰化扇形車庫",null,47,1],[12,72,"125","鹿港天后宮",null,47,1],[12,72,"127","王功漁港",null,47,1],[12,72,"129","八卦山大佛風景區",null,47,1],[12,72,"131","溪湖糖廠",null,47,1],[12,72,"133","百果山探索樂園",null,47,1],[12,73,"135","西螺延平老街",null,47,1],[12,73,"137","劍湖山世界主題樂園",null,47,1],[12,73,"139","北港朝天宮",null,47,1],[12,73,"141","古坑綠色隧道",null,47,1],[12,73,"143","古坑",null,47,1],[12,73,"145","雲林布袋戲館",null,47,1],[12,74,"147","合歡山",null,47,1],[12,74,"149","清境農場",null,47,1],[12,74,"151","奧萬大國家森林遊樂區",null,47,1],[12,74,"153","臺灣地理中心碑",null,47,1],[12,74,"155","玉山國家公園",null,47,1],[12,74,"157","九族文化村",null,47,1],[12,74,"159","溪頭自然教育園區",null,47,1],[12,74,"161","妖怪村",null,47,1],[12,74,"163","猴探井天空之橋",null,47,1],[12,74,"165","集集車站",null,47,1],[12,74,"167","日月潭",null,47,1],[12,74,"169","鳳凰谷鳥園",null,47,1],[12,75,"171","國立故宮博物院南部院區",null,47,1],[12,75,"173","東石漁人碼頭",null,47,1],[12,75,"175","阿里山國家風景區",null,47,1],[12,75,"177","高跟鞋教堂",null,47,1],[12,75,"179","中央噴水池",null,47,1],[12,75,"181","奮起湖",null,47,1],[12,75,"183","曾文水庫",null,47,1],[12,76,"185","鹽水武廟",null,47,1],[12,76,"187","七股鹽山",null,47,1],[12,76,"189","安平古堡",null,47,1],[12,76,"191","台南孔廟",null,47,1],[12,76,"193","奇美博物館",null,47,1],[12,76,"195","赤崁樓",null,47,1],[12,76,"197","台江國家公園",null,47,1],[12,76,"199","頑皮世界野生動物園",null,47,1],[12,77,"201","世紀大峽谷",null,47,1],[12,77,"203","六龜彩碟谷",null,47,1],[12,77,"205","義大遊樂世界",null,47,1],[12,77,"207","美濃民俗村",null,47,1],[12,77,"209","田寮月世界",null,47,1],[12,77,"211","佛光山佛陀紀念館",null,47,1],[12,77,"213","澄清湖",null,47,1],[12,77,"215","蓮池潭",null,47,1],[12,77,"217","愛河之心",null,47,1],[12,77,"219","西子灣風景區",null,47,1],[12,77,"221","旗津漁港",null,47,1],[12,77,"223","衛武營國家藝術文化中心",null,47,1],[12,77,"225","美麗島站",null,47,1],[12,77,"227","壽山動物園",null,47,1],[12,78,"229","萬金聖母聖殿",null,47,1],[12,78,"231","東港碼頭",null,47,1],[12,78,"233","大鵬灣國家風景區",null,47,1],[12,78,"235","國立海洋生物博物館",null,47,1],[12,78,"237","旭海大草原",null,47,1],[12,78,"239","鵝鑾鼻燈塔",null,47,1],[12,78,"241","墾丁國家公園",null,47,1],[12,79,"243","羅東運動公園",null,47,1],[12,79,"245","三星青蔥文化館",null,47,1],[12,79,"247","太平山",null,47,1],[12,79,"249","蜜月灣",null,47,1],[12,79,"251","雪山隧道",null,47,1],[12,79,"253","草嶺古道",null,48,1],[12,79,"255","礁溪",null,48,1],[12,79,"257","國立傳統藝術中心",null,48,1],[12,79,"259","蘇澳冷泉公園",null,48,1],[12,79,"261","冬山河親水公園",null,48,1],[12,80,"263","清水斷崖",null,48,1],[12,80,"265","太魯閣國家公園",null,48,1],[12,80,"267","鯉魚潭",null,48,1],[12,80,"269","新光兆豐休閒農場",null,48,1],[12,80,"271","石梯坪",null,48,1],[12,80,"273","北回歸線標誌公園",null,48,1],[12,80,"275","秀姑巒溪",null,48,1],[12,80,"277","瑞穗牧場",null,48,1],[12,80,"279","六十石山",null,48,1],[12,80,"281","遠雄海洋公園",null,48,1],[12,80,"283","蘇花公路",null,48,1],[12,81,"285","三仙台",null,48,1],[12,81,"287","伯朗大道",null,48,1],[12,81,"289","樟原長老教會",null,48,1],[12,81,"291","嘉明湖",null,48,1],[12,81,"293","鹿野高台",null,48,1],[12,81,"295","初鹿牧場",null,48,1],[12,81,"297","知本溫泉",null,48,1],[12,81,"299","太麻里金針山",null,48,1],[12,81,"301","紅葉少棒紀念館",null,48,1],[12,82,"303","馬祖 - 藍眼淚生態館",null,48,1],[12,82,"305","馬祖 - 八八坑道",null,48,1],[12,82,"307","金門 - 八二三戰史館",null,48,1],[12,82,"309","金門 - 金門國家公園",null,48,1],[12,82,"311","澎湖 - 跨海大橋",null,48,1],[12,82,"313","澎湖 - 雙心石滬",null,48,1],[12,82,"315","小琉球",null,48,1],[12,82,"317","綠島 - 朝日溫泉",null,48,1],[12,82,"319","蘭嶼",null,48,1],[12,83,"321","賽夏族",null,48,1],[12,83,"322","賽德克族",null,48,1],[12,83,"323","邵族",null,48,1],[12,83,"324","鄒族",null,48,1],[12,83,"325","卡那卡那富族",null,48,1],[12,83,"326","拉阿魯哇族",null,48,1],[12,83,"327","布農族",null,48,1],[12,83,"328","魯凱族",null,48,1],[12,83,"329","泰雅族",null,48,1],[12,83,"330","太魯閣族",null,48,1],[12,83,"331","撒奇萊雅族",null,48,1],[12,83,"332","噶瑪蘭族",null,48,1],[12,83,"333","阿美族",null,48,1],[12,83,"334","卑南族",null,48,1],[12,83,"335","排灣族",null,48,1],[12,83,"336","達悟族",null,48,1]];
+
+    const CAT_MAP = {};
+    CATS.forEach(c => { CAT_MAP[c.id] = c; });
+
+    const normalizeText = (s) => (s || '')
+      .toLowerCase()
+      .replace(/臺/g, '台')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const TRACKS = RAW_TRACKS.map((r, i) => {
+      const cat = CAT_MAP[r[0]];
+      const sub = SUBS[r[1]];
+      const no = r[2];
+      const title = r[3];
+      const lp = r[4];
+      const bp = r[5];
+      const isNew = !!r[6];
+      const id = `f${String(r[0]).padStart(2, '0')}_${no}`;
+      const noClean = no.replace(/^0+(?=\d)/, '');
+      let rStart = null, rEnd = null;
+      const mRange = no.match(/^(\d+)-(\d+)$/);
+      if (mRange) {
+        rStart = parseInt(mRange[1], 10);
+        rEnd = parseInt(mRange[2], 10);
+      }
+      const searchStr = normalizeText(`${no} ${noClean} ${title} ${cat.name} ${cat.short} ${sub}`);
+      return { idx: i, id, catId: r[0], cat, sub, no, rStart, rEnd, title, lp, bp, isNew, searchStr };
+    });
+
+    const TRACK_BY_ID = {};
+    TRACKS.forEach(t => { TRACK_BY_ID[t.id] = t; });
+
+    // State
+    const STORAGE_KEY = 'newwis365_playlists_v1';
+    const HISTORY_KEY = 'newwis365_search_history_v1';
+    const DEFAULT_QUICK_TAGS = ['刷牙', '三隻小豬', '晚安', '胎教', 'YOYO', '台語', '唐詩', '動物園'];
+    const EMOJIS = ['⭐', '🌙', '❤️', '🧸', '🎵', '🚗', '🛁', '📖', '🌈', '🦁', '🍎', '🎉'];
+
+    function loadPlaylists() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [
+        { id: 'pl_xuan', name: '軒仔最愛', emoji: '⭐', tracks: [] },
+        { id: 'pl_sleep', name: '睡前音樂', emoji: '🌙', tracks: [] }
+      ];
+    }
+
+    function savePlaylists() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.playlists));
+      } catch (e) {}
+      updateNavBadge();
+    }
+
+    function loadSearchHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed.filter(x => x && typeof x.q === 'string' && x.q.trim());
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveSearchHistory() {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(state.searchHistory));
+      } catch (e) {}
+    }
+
+    let searchRecordTimer = null;
+    function recordSearchTerm(rawQuery) {
+      const q = (rawQuery || '').trim();
+      if (!q || q.length > 24) return;
+      const now = Date.now();
+      const norm = normalizeText(q);
+      // Merge if user just typed a longer extension of a prefix recorded within last 6s
+      const recentPrefixIdx = state.searchHistory.findIndex(
+        x => (now - (x.lastAt || 0)) < 6000 && norm !== normalizeText(x.q) && norm.startsWith(normalizeText(x.q))
+      );
+      if (recentPrefixIdx >= 0) {
+        state.searchHistory.splice(recentPrefixIdx, 1);
+      }
+      const existing = state.searchHistory.find(x => normalizeText(x.q) === norm);
+      if (existing) {
+        existing.q = q;
+        existing.count = (existing.count || 1) + 1;
+        existing.lastAt = now;
+      } else {
+        state.searchHistory.unshift({ q, count: 1, lastAt: now });
+      }
+      // Sort by frequency desc, then recency desc; keep top 12
+      state.searchHistory.sort((a, b) => (b.count - a.count) || (b.lastAt - a.lastAt));
+      if (state.searchHistory.length > 12) state.searchHistory = state.searchHistory.slice(0, 12);
+      saveSearchHistory();
+      renderQuickTags();
+    }
+
+    function renderQuickTags() {
+      const wrap = $('quickTags');
+      if (!wrap) return;
+      if (state.searchHistory.length > 0) {
+        const items = state.searchHistory.slice(0, 8);
+        wrap.innerHTML =
+          `<span class="qtag-label">常用：</span>` +
+          items.map(x => `<button class="qtag" data-q="${escHtml(x.q)}">${escHtml(x.q)}</button>`).join('') +
+          `<button class="qtag-clear" id="clearHistoryBtn" title="清除常用紀錄">清除</button>`;
+      } else {
+        wrap.innerHTML =
+          `<span class="qtag-label">試試：</span>` +
+          DEFAULT_QUICK_TAGS.map(q => `<button class="qtag" data-q="${escHtml(q)}">${escHtml(q)}</button>`).join('');
+      }
+    }
+
+    const state = {
+      tab: 'search',
+      query: '',
+      catId: 0,
+      sub: '',
+      newOnly: false,
+      pageSize: 60,
+      filtered: TRACKS,
+      playlists: loadPlaylists(),
+      searchHistory: loadSearchHistory(),
+      activePlId: null,
+      sheetTrackId: null,
+      editingPlId: null,
+      modalEmoji: '⭐'
+    };
+    state.activePlId = state.playlists[0]?.id || null;
+
+    // DOM refs
+    const $ = (id) => document.getElementById(id);
+    const scrollArea = $('scrollArea');
+    const searchInput = $('searchInput');
+    const clearSearchBtn = $('clearSearchBtn');
+    const catChips = $('catChips');
+    const subChips = $('subChips');
+    const resultStats = $('resultStats');
+    const newOnlyBtn = $('newOnlyBtn');
+    const trackList = $('trackList');
+    const loadMoreBtn = $('loadMoreBtn');
+    const plTabs = $('plTabs');
+    const plContent = $('plContent');
+    const plNavBadge = $('plNavBadge');
+    const folderGrid = $('folderGrid');
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    function getTrackPlaylists(trackId) {
+      return state.playlists.filter(p => p.tracks.includes(trackId));
+    }
+
+    function updateNavBadge() {
+      const unique = new Set();
+      state.playlists.forEach(p => p.tracks.forEach(id => unique.add(id)));
+      plNavBadge.textContent = unique.size;
+      plNavBadge.classList.toggle('show', unique.size > 0);
+    }
+
+    function highlightText(text, tokens) {
+      let safe = escHtml(text);
+      if (!tokens.length) return safe;
+      const escapedTokens = tokens
+        .filter(t => t.length > 0)
+        .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      if (!escapedTokens.length) return safe;
+      const re = new RegExp(`(${escapedTokens.join('|')})`, 'gi');
+      return safe.replace(re, '<mark>$1</mark>');
+    }
+
+    function buildTrackCardHtml(t, tokens = [], extraRemovePlId = null) {
+      const inLists = getTrackPlaylists(t.id);
+      const isSaved = inLists.length > 0;
+      const isRange = t.no.includes('-');
+      const listTags = (!extraRemovePlId && isSaved)
+        ? `<div class="track-lists-row">${inLists.map(p => `<span class="in-list-tag">${escHtml(p.emoji)} ${escHtml(p.name)}</span>`).join('')}</div>`
+        : '';
+      const lpHtml = t.lp ? `<span class="meta-lp">歌詞 P.${escHtml(t.lp)}</span>` : '';
+      const newHtml = t.isNew ? `<span class="badge-new">NEW</span>` : '';
+      const actionBtn = extraRemovePlId
+        ? `<button class="fav-btn" data-remove-pl="${escHtml(extraRemovePlId)}" data-track="${escHtml(t.id)}" title="從清單移除">✕</button>`
+        : `<button class="fav-btn ${isSaved ? 'saved' : ''}" data-fav="${escHtml(t.id)}" title="加入自訂清單">${isSaved ? '❤️' : '🤍'}</button>`;
+
+      return `
+        <div class="track-card" data-open-track="${escHtml(t.id)}">
+          <div class="track-no-box" style="background:${t.cat.soft}; color:${t.cat.color};">
+            <span class="track-no-num ${isRange ? 'range' : ''}">${escHtml(t.no)}</span>
+            <span class="track-no-folder">夾 ${String(t.catId).padStart(2, '0')}</span>
+          </div>
+          <div class="track-info">
+            <div class="track-title-row">
+              ${newHtml}
+              <span class="track-title">${highlightText(t.title, tokens)}</span>
+            </div>
+            <div class="track-meta">
+              <span class="meta-folder-pill" style="background:${t.cat.soft}; color:${t.cat.color};">${escHtml(t.cat.icon)} ${escHtml(t.cat.short)}</span>
+              <span>${escHtml(t.sub)}</span>
+              ${lpHtml}
+            </div>
+            ${listTags}
+          </div>
+          ${actionBtn}
+        </div>
+      `;
+    }
+
+    // Search & filter
+    function renderCatChips() {
+      let html = `<button class="cat-chip ${state.catId === 0 ? 'active' : ''}" data-cat="0">全部 (${TRACKS.length})</button>`;
+      CATS.forEach(c => {
+        const active = state.catId === c.id;
+        const style = active ? `background:${c.color}; border-color:${c.color}; color:#FFF;` : '';
+        html += `<button class="cat-chip ${active ? 'active' : ''}" data-cat="${c.id}" style="${style}">${c.icon} ${escHtml(c.short)}</button>`;
+      });
+      catChips.innerHTML = html;
+    }
+
+    function renderSubChips() {
+      if (state.catId === 0) {
+        subChips.style.display = 'none';
+        subChips.innerHTML = '';
+        return;
+      }
+      const subsSet = [];
+      TRACKS.forEach(t => {
+        if (t.catId === state.catId && !subsSet.includes(t.sub)) subsSet.push(t.sub);
+      });
+      if (subsSet.length <= 1) {
+        subChips.style.display = 'none';
+        return;
+      }
+      subChips.style.display = 'flex';
+      let html = `<button class="sub-chip ${state.sub === '' ? 'active' : ''}" data-sub="">全部分類</button>`;
+      subsSet.forEach(s => {
+        html += `<button class="sub-chip ${state.sub === s ? 'active' : ''}" data-sub="${escHtml(s)}">${escHtml(s)}</button>`;
+      });
+      subChips.innerHTML = html;
+    }
+
+    function applyFilter(resetPage = true) {
+      if (resetPage) state.pageSize = 60;
+      const qNorm = normalizeText(state.query);
+      const tokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+
+      state.filtered = TRACKS.filter(t => {
+        if (state.catId && t.catId !== state.catId) return false;
+        if (state.sub && t.sub !== state.sub) return false;
+        if (state.newOnly && !t.isNew) return false;
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (!t.searchStr.includes(tok)) {
+            if (/^\d+$/.test(tok) && t.rStart !== null) {
+              const n = parseInt(tok, 10);
+              if (n >= t.rStart && n <= t.rEnd) continue;
+            }
+            return false;
+          }
+        }
+        return true;
+      });
+
+      clearSearchBtn.classList.toggle('show', state.query.length > 0);
+      newOnlyBtn.classList.toggle('active', state.newOnly);
+      renderTrackList(tokens);
+    }
+
+    function renderTrackList(tokens = null) {
+      if (tokens === null) {
+        const qNorm = normalizeText(state.query);
+        tokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+      }
+      const total = state.filtered.length;
+      const shown = Math.min(total, state.pageSize);
+      const catLabel = state.catId ? CAT_MAP[state.catId].name : '全部資料夾';
+      resultStats.textContent = `${catLabel} · 找到 ${total.toLocaleString()} 筆`;
+
+      if (total === 0) {
+        trackList.innerHTML = `
+          <div class="empty-card">
+            <div class="empty-emoji">🐻</div>
+            <div class="empty-title">找不到符合的曲目</div>
+            <div class="empty-desc">試試看換個關鍵字，或點上方「全部」取消資料夾篩選。</div>
+          </div>`;
+        loadMoreBtn.style.display = 'none';
+        return;
+      }
+
+      const slice = state.filtered.slice(0, shown);
+      trackList.innerHTML = slice.map(t => buildTrackCardHtml(t, tokens)).join('');
+
+      if (shown < total) {
+        loadMoreBtn.style.display = 'block';
+        loadMoreBtn.textContent = `載入更多（已顯示 ${shown} / ${total} 筆）`;
+      } else {
+        loadMoreBtn.style.display = 'none';
+      }
+    }
+
+    // Custom Playlists
+    function renderPlaylistsView() {
+      if (!state.playlists.find(p => p.id === state.activePlId)) {
+        state.activePlId = state.playlists[0]?.id || null;
+      }
+
+      plTabs.innerHTML = state.playlists.map(p => `
+        <button class="pl-tab ${p.id === state.activePlId ? 'active' : ''}" data-pl-tab="${escHtml(p.id)}">
+          <span>${escHtml(p.emoji)} ${escHtml(p.name)}</span>
+          <span class="pl-tab-count">${p.tracks.length}</span>
+        </button>
+      `).join('');
+
+      const pl = state.playlists.find(p => p.id === state.activePlId);
+      if (!pl) {
+        plContent.innerHTML = `
+          <div class="empty-card">
+            <div class="empty-emoji">✨</div>
+            <div class="empty-title">還沒有自訂清單</div>
+            <div class="empty-desc">點右上角「＋ 新增清單」建立專屬於寶貝的點播歌單吧！</div>
+          </div>`;
+        return;
+      }
+
+      const validTracks = pl.tracks.map(id => TRACK_BY_ID[id]).filter(Boolean);
+      const bannerHtml = `
+        <div class="pl-banner">
+          <div class="pl-banner-left">
+            <div class="pl-emoji-big">${escHtml(pl.emoji)}</div>
+            <div style="min-width:0;">
+              <div class="pl-banner-name">${escHtml(pl.name)}</div>
+              <div class="pl-banner-sub">共 ${validTracks.length} 首曲目 · 點擊卡片可放大編號</div>
+            </div>
+          </div>
+          <div class="pl-banner-actions">
+            <button class="icon-btn" id="editActivePlBtn">編輯</button>
+            <button class="icon-btn danger" id="delActivePlBtn">刪除</button>
+          </div>
+        </div>
+      `;
+
+      if (validTracks.length === 0) {
+        plContent.innerHTML = bannerHtml + `
+          <div class="empty-card">
+            <div class="empty-emoji">${escHtml(pl.emoji)}</div>
+            <div class="empty-title">「${escHtml(pl.name)}」目前還是空的</div>
+            <div class="empty-desc">去「🔍 找曲目」搜尋喜歡的兒歌、故事或睡前音樂，點擊右側愛心 🤍 就能一鍵加進這個清單！</div>
+            <button class="btn-primary-sm" id="goSearchFromEmptyBtn">前往挑選曲目</button>
+          </div>`;
+      } else {
+        plContent.innerHTML = bannerHtml +
+          `<div class="track-list">${validTracks.map(t => buildTrackCardHtml(t, [], pl.id)).join('')}</div>`;
+      }
+    }
+
+    // Folders overview
+    function renderFoldersView() {
+      const counts = {};
+      TRACKS.forEach(t => { counts[t.catId] = (counts[t.catId] || 0) + 1; });
+      folderGrid.innerHTML = CATS.map(c => `
+        <div class="folder-card" data-jump-cat="${c.id}">
+          <div class="folder-top">
+            <div class="folder-icon-wrap" style="background:${c.soft};">${c.icon}</div>
+            <span class="folder-num-tag" style="background:${c.soft}; color:${c.color};">資料夾 ${String(c.id).padStart(2, '0')}</span>
+          </div>
+          <div class="folder-name">${escHtml(c.name)}</div>
+          <div class="folder-meta">${counts[c.id] || 0} 筆 · 原冊 ${c.pages}</div>
+        </div>
+      `).join('');
+    }
+
+    // Sheet: Track spotlight & playlist toggle
+    function openTrackSheet(trackId) {
+      const t = TRACK_BY_ID[trackId];
+      if (!t) return;
+      state.sheetTrackId = trackId;
+      const isRange = t.no.includes('-');
+      $('spotlightBox').style.background = t.cat.soft;
+      $('spotlightBox').innerHTML = `
+        <div class="spotlight-folder" style="color:${t.cat.color};">${t.cat.icon} 第 ${String(t.catId).padStart(2, '0')} 資料夾 · ${escHtml(t.cat.name)}</div>
+        <div class="spotlight-no ${isRange ? 'range' : ''}" style="color:${t.cat.color};">${escHtml(t.no)}</div>
+        <div class="spotlight-title">${t.isNew ? '<span class="badge-new" style="margin-right:6px;">NEW</span>' : ''}${escHtml(t.title)}</div>
+        <div class="spotlight-meta">${escHtml(t.sub)} · 目錄 P.${t.bp}${t.lp ? ` · 歌詞本 P.${escHtml(t.lp)}` : ''}</div>
+      `;
+      renderSheetPlChecks();
+      $('quickPlInput').value = '';
+      $('trackSheet').classList.add('open');
+    }
+
+    function renderSheetPlChecks() {
+      const tid = state.sheetTrackId;
+      $('sheetPlChecks').innerHTML = state.playlists.map(p => {
+        const checked = p.tracks.includes(tid);
+        return `
+          <div class="pl-check-row ${checked ? 'checked' : ''}" data-toggle-pl="${escHtml(p.id)}">
+            <div class="pl-check-left">
+              <span>${escHtml(p.emoji)}</span>
+              <span>${escHtml(p.name)}</span>
+              <span style="font-size:12px; color:var(--text-sub); font-weight:600;">(${p.tracks.length})</span>
+            </div>
+            <span class="pl-check-box">${checked ? '✓' : ''}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleTrackInPlaylist(plId, trackId) {
+      const pl = state.playlists.find(p => p.id === plId);
+      if (!pl) return;
+      const idx = pl.tracks.indexOf(trackId);
+      if (idx >= 0) {
+        pl.tracks.splice(idx, 1);
+        showToast(`已從「${pl.name}」移除`);
+      } else {
+        pl.tracks.unshift(trackId);
+        showToast(`已加入「${pl.name}」${pl.emoji}`);
+      }
+      savePlaylists();
+      renderSheetPlChecks();
+      renderTrackList();
+      if (state.tab === 'playlists') renderPlaylistsView();
+    }
+
+    // Create / Edit Playlist Modal
+    function openPlModal(editPl = null) {
+      state.editingPlId = editPl ? editPl.id : null;
+      state.modalEmoji = editPl ? editPl.emoji : '⭐';
+      $('plModalTitle').textContent = editPl ? '編輯自訂清單' : '新增自訂清單';
+      $('plNameInput').value = editPl ? editPl.name : '';
+      renderEmojiPicker();
+      $('plModal').classList.add('open');
+      setTimeout(() => $('plNameInput').focus(), 100);
+    }
+
+    function renderEmojiPicker() {
+      $('emojiPicker').innerHTML = EMOJIS.map(e => `
+        <button type="button" class="emoji-opt ${e === state.modalEmoji ? 'active' : ''}" data-emoji="${e}">${e}</button>
+      `).join('');
+    }
+
+    // Tab switching
+    function switchTab(tabName) {
+      state.tab = tabName;
+      document.querySelectorAll('.view-pane').forEach(el => el.classList.remove('active'));
+      $(`pane-${tabName}`).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      if (tabName === 'playlists') renderPlaylistsView();
+      if (tabName === 'folders') renderFoldersView();
+      scrollArea.scrollTop = 0;
+    }
+
+    // Event bindings
+    searchInput.addEventListener('input', (e) => {
+      state.query = e.target.value;
+      applyFilter(true);
+      clearTimeout(searchRecordTimer);
+      const qTrim = state.query.trim();
+      if (qTrim && state.filtered.length > 0) {
+        searchRecordTimer = setTimeout(() => {
+          if (state.query.trim() === qTrim && state.filtered.length > 0) {
+            recordSearchTerm(qTrim);
+          }
+        }, 1400);
+      }
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        clearTimeout(searchRecordTimer);
+        const qTrim = state.query.trim();
+        if (qTrim) recordSearchTerm(qTrim);
+        searchInput.blur();
+      }
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      clearTimeout(searchRecordTimer);
+      state.query = '';
+      searchInput.value = '';
+      applyFilter(true);
+      searchInput.focus();
+    });
+
+    $('quickTags').addEventListener('click', (e) => {
+      if (e.target.closest('#clearHistoryBtn')) {
+        state.searchHistory = [];
+        saveSearchHistory();
+        renderQuickTags();
+        showToast('已清除常用搜尋紀錄');
+        return;
+      }
+      const btn = e.target.closest('.qtag');
+      if (!btn) return;
+      state.query = btn.dataset.q;
+      searchInput.value = state.query;
+      applyFilter(true);
+      recordSearchTerm(state.query);
+    });
+
+    catChips.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-chip');
+      if (!btn) return;
+      state.catId = Number(btn.dataset.cat);
+      state.sub = '';
+      renderCatChips();
+      renderSubChips();
+      applyFilter(true);
+    });
+
+    subChips.addEventListener('click', (e) => {
+      const btn = e.target.closest('.sub-chip');
+      if (!btn) return;
+      state.sub = btn.dataset.sub;
+      renderSubChips();
+      applyFilter(true);
+    });
+
+    newOnlyBtn.addEventListener('click', () => {
+      state.newOnly = !state.newOnly;
+      applyFilter(true);
+    });
+
+    loadMoreBtn.addEventListener('click', () => {
+      state.pageSize += 80;
+      renderTrackList();
+    });
+
+    // Global delegated clicks for track cards & playlist buttons
+    document.body.addEventListener('click', (e) => {
+      const favBtn = e.target.closest('[data-fav]');
+      if (favBtn) {
+        e.stopPropagation();
+        if (state.tab === 'search' && state.query.trim()) recordSearchTerm(state.query);
+        openTrackSheet(favBtn.dataset.fav);
+        return;
+      }
+
+      const remBtn = e.target.closest('[data-remove-pl]');
+      if (remBtn) {
+        e.stopPropagation();
+        toggleTrackInPlaylist(remBtn.dataset.removePl, remBtn.dataset.track);
+        return;
+      }
+
+      const card = e.target.closest('[data-open-track]');
+      if (card) {
+        if (state.tab === 'search' && state.query.trim()) recordSearchTerm(state.query);
+        openTrackSheet(card.dataset.openTrack);
+        return;
+      }
+
+      const plTab = e.target.closest('[data-pl-tab]');
+      if (plTab) {
+        state.activePlId = plTab.dataset.plTab;
+        renderPlaylistsView();
+        return;
+      }
+
+      const togglePl = e.target.closest('[data-toggle-pl]');
+      if (togglePl && state.sheetTrackId) {
+        toggleTrackInPlaylist(togglePl.dataset.togglePl, state.sheetTrackId);
+        return;
+      }
+
+      const jumpCat = e.target.closest('[data-jump-cat]');
+      if (jumpCat) {
+        state.catId = Number(jumpCat.dataset.jumpCat);
+        state.sub = '';
+        state.query = '';
+        searchInput.value = '';
+        renderCatChips();
+        renderSubChips();
+        applyFilter(true);
+        switchTab('search');
+        return;
+      }
+
+      const emojiOpt = e.target.closest('[data-emoji]');
+      if (emojiOpt) {
+        state.modalEmoji = emojiOpt.dataset.emoji;
+        renderEmojiPicker();
+        return;
+      }
+
+      if (e.target.id === 'goSearchFromEmptyBtn') {
+        switchTab('search');
+      } else if (e.target.id === 'editActivePlBtn') {
+        const pl = state.playlists.find(p => p.id === state.activePlId);
+        if (pl) openPlModal(pl);
+      } else if (e.target.id === 'delActivePlBtn') {
+        const pl = state.playlists.find(p => p.id === state.activePlId);
+        if (!pl) return;
+        if (confirm(`確定要刪除清單「${pl.name}」嗎？（不會影響原目錄曲目）`)) {
+          state.playlists = state.playlists.filter(p => p.id !== pl.id);
+          state.activePlId = state.playlists[0]?.id || null;
+          savePlaylists();
+          renderPlaylistsView();
+          renderTrackList();
+          showToast(`已刪除清單「${pl.name}」`);
+        }
+      }
+    });
+
+    // Bottom nav
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Sheet close handlers
+    $('trackSheet').addEventListener('click', () => $('trackSheet').classList.remove('open'));
+    $('closeTrackSheetBtn').addEventListener('click', () => $('trackSheet').classList.remove('open'));
+
+    $('quickPlAddBtn').addEventListener('click', () => {
+      const name = $('quickPlInput').value.trim();
+      if (!name) return;
+      const newPl = {
+        id: 'pl_' + Date.now(),
+        name,
+        emoji: '🧸',
+        tracks: state.sheetTrackId ? [state.sheetTrackId] : []
+      };
+      state.playlists.push(newPl);
+      state.activePlId = newPl.id;
+      savePlaylists();
+      $('quickPlInput').value = '';
+      renderSheetPlChecks();
+      renderTrackList();
+      showToast(`已建立「${name}」並加入曲目！`);
+    });
+
+    // Playlist Modal handlers
+    $('openNewPlBtn').addEventListener('click', () => openPlModal(null));
+    $('plModal').addEventListener('click', () => $('plModal').classList.remove('open'));
+    $('closePlModalBtn').addEventListener('click', () => $('plModal').classList.remove('open'));
+    $('savePlModalBtn').addEventListener('click', () => {
+      const name = $('plNameInput').value.trim();
+      if (!name) {
+        showToast('請輸入清單名稱');
+        return;
+      }
+      if (state.editingPlId) {
+        const pl = state.playlists.find(p => p.id === state.editingPlId);
+        if (pl) {
+          pl.name = name;
+          pl.emoji = state.modalEmoji;
+        }
+        showToast(`已更新清單「${name}」`);
+      } else {
+        const newPl = { id: 'pl_' + Date.now(), name, emoji: state.modalEmoji, tracks: [] };
+        state.playlists.push(newPl);
+        state.activePlId = newPl.id;
+        showToast(`已新增清單「${name}」`);
+      }
+      savePlaylists();
+      $('plModal').classList.remove('open');
+      renderPlaylistsView();
+      renderTrackList();
+    });
+
+    // Sync / Export / Import
+    $('exportPlBtn').addEventListener('click', async () => {
+      const payload = state.playlists.map(p => ({ n: p.name, e: p.emoji, t: p.tracks }));
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast('已複製清單同步碼！可貼到 LINE 分享');
+      } catch (err) {
+        prompt('請手動複製下方同步碼：', code);
+      }
+    });
+
+    $('importPlBtn').addEventListener('click', () => {
+      $('importCodeInput').value = '';
+      $('importModal').classList.add('open');
+    });
+    $('importModal').addEventListener('click', () => $('importModal').classList.remove('open'));
+    $('closeImportModalBtn').addEventListener('click', () => $('importModal').classList.remove('open'));
+    $('confirmImportBtn').addEventListener('click', () => {
+      const raw = $('importCodeInput').value.trim();
+      if (!raw) return;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!Array.isArray(decoded)) throw new Error('bad format');
+        let addedCount = 0;
+        decoded.forEach(item => {
+          if (!item.n || !Array.isArray(item.t)) return;
+          const validIds = item.t.filter(id => !!TRACK_BY_ID[id]);
+          const existing = state.playlists.find(p => p.name === item.n);
+          if (existing) {
+            validIds.forEach(id => {
+              if (!existing.tracks.includes(id)) {
+                existing.tracks.push(id);
+                addedCount++;
+              }
+            });
+          } else {
+            state.playlists.push({
+              id: 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              name: String(item.n).slice(0, 20),
+              emoji: item.e || '⭐',
+              tracks: validIds
+            });
+            addedCount += validIds.length;
+          }
+        });
+        savePlaylists();
+        $('importModal').classList.remove('open');
+        renderPlaylistsView();
+        renderTrackList();
+        showToast(`匯入成功！（共更新 ${addedCount} 首曲目）`);
+      } catch (e) {
+        showToast('同步碼格式不正確，請重新複製');
+      }
+    });
+
+    // Init
+    updateNavBadge();
+    renderQuickTags();
+    renderCatChips();
+    applyFilter(true);
+    renderFoldersView();
+  </script>
+</body>
+</html>
