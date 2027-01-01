@@ -6,6 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="theme-color" content="#FFFFFF">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="apple-mobile-web-app-title" content="帽T熊目錄">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png?v=2">
   <link rel="icon" type="image/png" href="icon.png?v=2">
@@ -1268,7 +1269,7 @@
               <svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sage-dark)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
               <span>同步或備份自訂清單</span>
             </h3>
-            <p class="utility-desc">清單自動儲存在這支手機裡。如果想把「軒仔最愛」「睡前音樂」傳到另一支手機，複製同步碼傳到 LINE 再貼上匯入即可。</p>
+            <p class="utility-desc">清單自動儲存在這支手機裡。如果想把「我的最愛」「睡前音樂」傳到另一支手機，複製同步碼傳到 LINE 再貼上匯入即可。</p>
             <div class="utility-btns">
               <button class="btn-outline" id="exportPlBtn">
                 <svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -1328,7 +1329,7 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <h3 style="margin:0 0 12px 0; font-size:16.5px; font-weight:800;" id="plModalTitle">新增自訂清單</h3>
-      <input id="plNameInput" class="text-input" style="width:100%;" type="text" placeholder="清單名稱（例如：軒仔最愛、車上故事）" maxlength="20">
+      <input id="plNameInput" class="text-input" style="width:100%;" type="text" placeholder="清單名稱（例如：我的最愛、車上故事）" maxlength="20">
       <div class="sheet-label">選擇圖示</div>
       <div class="icon-picker" id="iconPicker"></div>
       <button class="btn-block" id="savePlModalBtn">儲存清單</button>
@@ -1455,7 +1456,7 @@
         }
       } catch (e) {}
       return [
-        { id: 'pl_xuan', name: '軒仔最愛', icon: 'star', tracks: [] },
+        { id: 'pl_fav', name: '我的最愛', icon: 'star', tracks: [] },
         { id: 'pl_sleep', name: '睡前音樂', icon: 'moon', tracks: [] }
       ];
     }
